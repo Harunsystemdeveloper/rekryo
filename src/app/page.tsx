@@ -244,20 +244,30 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Så fungerar det: tre steg, vart och ett med ett litet utsnitt av produkten ── */}
+      {/* ── Så fungerar det: tre steg och en bild från en genomgång ── */}
       <section className="px-6 py-20 lg:py-24">
         <div className="mx-auto max-w-6xl">
           <SectionHeader title="Så kommer du igång" description="Räkna med ungefär fem minuter, det mesta av tiden går åt till att hitta CV:t." />
 
-          <ol className="max-w-3xl border-t border-border">
-            {steps.map(s => (
-              <li key={s.step} className="grid gap-2 border-b border-border py-6 sm:grid-cols-[3rem_12rem_1fr] sm:gap-6">
-                <span className="font-mono text-sm text-muted-foreground">0{s.step}</span>
-                <h3 className="font-semibold">{s.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-              </li>
-            ))}
-          </ol>
+          <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+            <ol className="border-t border-border">
+              {steps.map(s => (
+                <li key={s.step} className="grid gap-2 border-b border-border py-6 sm:grid-cols-[3rem_10rem_1fr] sm:gap-6">
+                  <span className="font-mono text-sm text-muted-foreground">0{s.step}</span>
+                  <h3 className="font-semibold">{s.title}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+                </li>
+              ))}
+            </ol>
+            <Image
+              src="/images/genomgang-vid-bord.jpg"
+              alt="Två kollegor går igenom en lista på en laptop vid ett litet bord"
+              width={1264}
+              height={848}
+              sizes="(min-width: 1024px) 480px, 100vw"
+              className="photo aspect-[4/3] w-full rounded-xl border border-border object-cover max-lg:max-h-80"
+            />
+          </div>
         </div>
       </section>
 
@@ -485,13 +495,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Avslutning: ingen ny scen, bara samma två ingångar som heron ── */}
+      {/* ── Avslutning: samma två ingångar som heron, med en lugn bild bredvid ── */}
       <section className="px-6 py-20 lg:py-28">
-        <div className="mx-auto grid max-w-6xl gap-8 border-t border-border pt-12 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-          <h2 className="max-w-xl text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
-            Gratis under betan. Börja med ett CV eller en annons.
-          </h2>
+        <div className="mx-auto grid max-w-6xl gap-10 border-t border-border pt-12 md:grid-cols-[1fr_0.8fr] md:items-center lg:gap-16">
           <div>
+            <h2 className="mb-8 max-w-md text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+              Gratis under betan. Börja med ett CV eller en annons.
+            </h2>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" asChild className="h-11 px-5">
                 <Link href="/register?roll=jobbsokare">Jag söker jobb</Link>
@@ -505,6 +515,14 @@ export default function HomePage() {
               <Link href="/login" className="text-foreground underline-offset-4 hover:underline">Logga in</Link>
             </p>
           </div>
+          <Image
+            src="/images/vid-fonstret.jpg"
+            alt="En kvinna med en laptop under armen läser på sin mobil vid ett fönster"
+            width={1264}
+            height={848}
+            sizes="(min-width: 768px) 440px, 100vw"
+            className="photo aspect-[4/3] w-full rounded-xl border border-border object-cover object-[40%_center] max-md:max-h-72"
+          />
         </div>
       </section>
 
