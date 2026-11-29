@@ -167,10 +167,10 @@
      (knappar, badges, flikar, accordion) undantas, annars får de en skugga utan kant. */
   :root .border:not([class*="border-transparent"]),
   :root [class*="rounded"][class*="border"]:not([class*="border-transparent"]) {
-    box-shadow: 0 1px 2px rgb(52 38 26 / 4%), 0 6px 16px -8px rgb(52 38 26 / 8%);
+    box-shadow: 0 1px 2px rgb(28 24 20 / 5%);
   }
   .dark [class*="rounded"][class*="border"]:not([class*="border-transparent"]) {
-    box-shadow: 0 1px 2px rgb(0 0 0 / 35%), 0 10px 28px -14px rgb(0 0 0 / 55%);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
   }
 }
 
@@ -246,48 +246,12 @@
   /* Varannan sektion i ljust läge får en något djupare varm ton, så att sidan får rytm i
      stället för en enda vit yta. Mörkt läge behåller sin bakgrund. */
   :root:not(.dark) .section-alt {
-    background-color: #F4EFE7;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 70%);
+    background-color: #EFEDE8;
+    border-block: 1px solid #E2DED6;
   }
   .dark .section-alt {
-    background-color: rgb(255 244 232 / 2.5%);
-  }
-
-  /* Färgplatta bakom heron-produkten: tre mjuka färgfält som flyter ihop, som en
-     målad fotobakgrund, i stället för att produkten svävar fritt på sidan */
-  .cinema-plate {
-    position: relative;
-    background-color: #F1EBE2;
-    background-image:
-      radial-gradient(85% 70% at 0% 0%, rgb(201 190 248 / 75%), transparent 62%),
-      radial-gradient(70% 65% at 100% 8%, rgb(176 230 212 / 60%), transparent 60%),
-      radial-gradient(90% 75% at 85% 100%, rgb(250 205 172 / 70%), transparent 62%);
-    box-shadow: inset 0 0 0 1px rgb(52 38 26 / 6%), 0 30px 70px -40px rgb(76 62 190 / 35%);
-  }
-  .dark .cinema-plate {
-    background-color: #1A1825;
-    background-image:
-      radial-gradient(85% 70% at 0% 0%, rgb(108 92 231 / 30%), transparent 62%),
-      radial-gradient(70% 65% at 100% 8%, rgb(0 184 148 / 14%), transparent 60%),
-      radial-gradient(90% 75% at 85% 100%, rgb(255 170 120 / 12%), transparent 62%);
-    box-shadow: inset 0 0 0 1px rgb(255 244 232 / 7%), 0 30px 70px -40px rgb(0 0 0 / 70%);
-  }
-
-  /* Svag papperstextur över startsidan, så att ytorna inte ser helt digitalt släta ut.
-     Bruset ritas av en SVG-turbulens och ligger över allt utan att ta emot klick. */
-  .grain::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.045;
-    mix-blend-mode: multiply;
-  }
-  .dark .grain::after {
-    opacity: 0.07;
-    mix-blend-mode: overlay;
+    background-color: rgb(255 255 255 / 2%);
+    border-block: 1px solid rgb(255 255 255 / 6%);
   }
 
   /* Prickrutnät */
@@ -340,35 +304,30 @@
   /* I ljust läge räcker inte kanten för att skilja ett vitt kort från en ljusgrå yta.
      Två lager skugga ger korten tyngd, och hover lyfter med en svag lila ton. */
   :root:not(.dark) .panel {
-    border-color: #E7E1D7;
-    box-shadow: 0 1px 2px rgb(52 38 26 / 5%), 0 10px 28px -14px rgb(52 38 26 / 14%);
+    border-color: #E2DED6;
+    box-shadow: 0 1px 2px rgb(28 24 20 / 6%);
   }
   /* Menyn och kortens inre ytor i ljust läge: en egen ton och kant, annars flyter de
      ihop med det vita kortet de ligger i */
   :root:not(.dark) .site-header {
-    background-color: rgb(255 254 251 / 94%);
-    box-shadow: 0 1px 0 #E7E1D7, 0 8px 24px -18px rgb(52 38 26 / 22%);
+    background-color: rgb(247 246 242 / 94%);
+    box-shadow: 0 1px 0 #E2DED6;
   }
   :root:not(.dark) .inset-surface {
-    background-color: #F4F0E9;
-    border-color: #E7E1D7;
+    background-color: #EFEDE8;
+    border-color: #E2DED6;
   }
   :root:not(.dark) .panel-hover:hover {
-    box-shadow: 0 2px 4px rgb(52 38 26 / 5%), 0 20px 40px -18px rgb(108 92 231 / 32%);
+    box-shadow: 0 1px 2px rgb(28 24 20 / 6%), 0 8px 20px -12px rgb(28 24 20 / 16%);
   }
 
-  /* Scen bakom produktutsnitten: prickrutnät och en lila glöd i ljust läge, och ett
-     kort som ligger tydligt ovanpå. Mörkt läge använder sin egen muted-yta. */
+  /* Scen bakom produktutsnitten: en lugn yta och ett kort med vanlig kant */
   :root:not(.dark) .mockup-stage {
-    background-color: #F4EFE7;
-    background-image:
-      radial-gradient(60% 70% at 50% 40%, rgb(108 92 231 / 9%), transparent 70%),
-      radial-gradient(rgb(108 92 231 / 12%) 1px, transparent 1px);
-    background-size: auto, 22px 22px;
+    background-color: #F1EFEA;
   }
   :root:not(.dark) .mockup-card {
-    border-color: #E7E1D7;
-    box-shadow: 0 1px 1px rgb(52 38 26 / 6%), 0 4px 10px -4px rgb(52 38 26 / 10%), 0 24px 44px -22px rgb(76 62 190 / 26%);
+    border-color: #DFDBD3;
+    box-shadow: 0 1px 2px rgb(28 24 20 / 6%);
   }
 
   /* Långsamt pulserande röd glöd, för demots resultat vid mycket låg matchning */

@@ -84,10 +84,10 @@ export function Navbar() {
 
           {/* Logo — alltid länk till startsidan */}
           <Link href="/" className="flex items-center gap-2 font-heading font-semibold text-xl shrink-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-primary shadow-sm shadow-primary/30">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
               <Briefcase className="h-4 w-4 text-white" />
             </div>
-            <span className="gradient-text">Rekryo</span>
+            <span>Rekryo</span>
           </Link>
 
           {/* Desktop nav */}

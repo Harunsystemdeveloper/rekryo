@@ -9,7 +9,6 @@ import { MatchCardMockup } from '@/components/landing/match-card-mockup'
 import { SectionHeader } from '@/components/landing/section-header'
 import { DualViewMockup } from '@/components/landing/dual-view-mockup'
 import { TrustSection } from '@/components/landing/trust-section'
-import { Scribble } from '@/components/landing/scribble'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -193,18 +192,18 @@ export default function HomePage() {
 
           <p className="mx-auto mt-16 max-w-3xl text-balance text-center text-xl leading-[1.55] text-foreground/80 sm:text-2xl">
             Det finns tillräckligt med kompetens i Sverige. Det som saknas är ett bättre sätt att hitta den.{' '}
-            <strong className="font-semibold text-foreground"><Scribble tone="primary">Det är det vi bygger.</Scribble></strong>
+            <strong className="font-semibold text-foreground">Det är det vi bygger.</strong>
           </p>
         </div>
       </section>
 
       {/* ── Övergång från problem till lösning: samma matchning sedd från båda håll ── */}
-      <section className="hero-mesh px-6 py-20 lg:py-24">
+      <section className="px-6 py-20 lg:py-24">
         <div className="mx-auto max-w-6xl">
           <ScrollReveal>
             <SectionHeader
               eyebrow="Samma matchning, två håll"
-              title={<>Sverige har kompetensen. Vi ser till att den <Scribble tone="primary">hittar rätt.</Scribble></>}
+              title={<>Sverige har kompetensen. Vi ser till att den hittar rätt.</>}
               description="Jobbsökaren ser varför jobbet passar och vad som saknas. Rekryteraren ser samma bedömning, gjord utan att AI:n känner till kandidatens namn, och bestämmer själv vad som händer sedan."
             />
           </ScrollReveal>
@@ -219,40 +218,13 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl">
           <SectionHeader align="left" eyebrow="Så går det till" title={<>Tre steg, <span className="text-muted-foreground">och ungefär fem minuter</span></>} />
 
-          <ol className="grid gap-6 md:grid-cols-3 md:items-start">
-            {steps.map((s, i) => (
-              <ScrollReveal key={s.step} delay={i * 100} className={['', 'md:mt-10', 'md:mt-5'][i]}>
-                <li className="panel panel-hover flex h-full flex-col p-7">
-                  <span className="mb-4 text-5xl font-semibold leading-none tracking-tight text-primary/25" aria-hidden>{s.step}</span>
-                  <h3 className="mb-2 text-lg font-semibold">{s.title}</h3>
-                  <p className="mb-7 flex-1 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-
-                  <div className="inset-surface rounded-lg border border-border bg-muted/50 p-3" aria-hidden>
-                    {i === 0 && (
-                      <div className="grid grid-cols-2 gap-2 text-xs font-medium">
-                        <span className="rounded-md border border-primary/40 bg-primary/10 px-2 py-2 text-center text-primary">Jobbsökare</span>
-                        <span className="rounded-md border border-border bg-card px-2 py-2 text-center text-muted-foreground">Rekryterare</span>
-                      </div>
-                    )}
-                    {i === 1 && (
-                      <div className="flex flex-wrap gap-1.5 text-xs">
-                        {['Triage', 'Projektledning', 'Excel', 'Kundservice'].map(skill => (
-                          <span key={skill} className="rounded-md bg-card px-2 py-1 text-foreground/80 ring-1 ring-border">{skill}</span>
-                        ))}
-                      </div>
-                    )}
-                    {i === 2 && (
-                      <div className="flex items-center gap-3">
-                        <span className="text-xl font-semibold tabular-nums">87</span>
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
-                          <div className="h-full w-[87%] rounded-full bg-gradient-to-r from-primary to-mint" />
-                        </div>
-                        <span className="text-xs font-medium text-mint-foreground">Stark</span>
-                      </div>
-                    )}
-                  </div>
-                </li>
-              </ScrollReveal>
+          <ol className="max-w-3xl border-t border-border">
+            {steps.map(s => (
+              <li key={s.step} className="grid gap-2 border-b border-border py-6 sm:grid-cols-[3rem_12rem_1fr] sm:gap-6">
+                <span className="font-mono text-sm text-muted-foreground">0{s.step}</span>
+                <h3 className="font-semibold">{s.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+              </li>
             ))}
           </ol>
         </div>
@@ -260,7 +232,6 @@ export default function HomePage() {
 
       {/* ── Live Demo ── */}
       <section id="demo" className="section-alt relative scroll-mt-20 overflow-hidden px-6 py-20 lg:py-24">
-        <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-80 bg-[radial-gradient(60%_100%_at_50%_0%,rgb(108_92_231/14%),transparent)]" aria-hidden />
         <div className="relative mx-auto max-w-6xl">
           <ScrollReveal>
             <SectionHeader
@@ -322,9 +293,9 @@ export default function HomePage() {
 
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Jobbsökare: lila genomgående */}
-            <div className="panel panel-hover flex flex-col overflow-hidden">
+            <div className="panel flex flex-col overflow-hidden">
               <div className="mockup-stage border-b border-border bg-muted/40 p-6 sm:p-8 lg:min-h-[24rem]" aria-hidden>
-                <div className="mockup-card -rotate-[0.8deg] rounded-xl border border-border bg-card p-4 sm:p-5">
+                <div className="mockup-card rounded-xl border border-border bg-card p-4 sm:p-5">
                   <p className="mb-4 text-xs font-medium text-muted-foreground">Dina bästa matchningar</p>
                   <div className="space-y-3.5">
                     {[
@@ -341,7 +312,7 @@ export default function HomePage() {
                           <span className={`text-sm font-semibold tabular-nums ${i === 0 ? 'text-mint-foreground' : 'text-foreground/80'}`}>{job.score}</span>
                         </div>
                         <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                          <div className={`h-full rounded-full ${i === 0 ? 'bg-gradient-to-r from-primary to-mint' : 'bg-primary/60'}`} style={{ width: `${job.score}%` }} />
+                          <div className={`h-full rounded-full ${i === 0 ? 'bg-mint' : 'bg-primary/60'}`} style={{ width: `${job.score}%` }} />
                         </div>
                       </div>
                     ))}
@@ -371,7 +342,7 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <Button asChild size="lg" className="h-11 w-full shadow-lg shadow-primary/25">
+                <Button asChild size="lg" className="h-11 w-full">
                   <Link href="/register?roll=jobbsokare"><Upload className="mr-2 h-4 w-4" aria-hidden />Ladda upp ditt CV</Link>
                 </Button>
                 <p className="mt-2.5 text-center text-xs text-muted-foreground">Gratis för jobbsökare, inget kort behövs</p>
@@ -379,9 +350,9 @@ export default function HomePage() {
             </div>
 
             {/* Rekryterare: mint genomgående */}
-            <div className="panel panel-hover flex flex-col overflow-hidden">
+            <div className="panel flex flex-col overflow-hidden">
               <div className="mockup-stage border-b border-border bg-muted/40 p-6 sm:p-8 lg:min-h-[24rem]" aria-hidden>
-                <div className="mockup-card rotate-[0.6deg] rounded-xl border border-border bg-card p-4 sm:p-5">
+                <div className="mockup-card rounded-xl border border-border bg-card p-4 sm:p-5">
                   <p className="mb-4 text-xs font-medium text-muted-foreground">Sökande · Undersköterska, akutmottagning</p>
                   <div className="space-y-2">
                     {[
@@ -421,7 +392,7 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <Button asChild size="lg" className="h-11 w-full bg-mint text-[#13121C] shadow-lg shadow-mint/25 hover:bg-mint/90">
+                <Button asChild size="lg" className="h-11 w-full bg-mint text-[#13121C] hover:bg-mint/90">
                   <Link href="/register?roll=rekryterare"><Briefcase className="mr-2 h-4 w-4" aria-hidden />Publicera en annons</Link>
                 </Button>
                 <p className="mt-2.5 text-center text-xs text-muted-foreground">Gratis att publicera och matcha</p>
@@ -487,34 +458,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Slut-CTA: samma mörka band och samma två ingångar som heron ── */}
-      <section className="px-6 py-20 lg:py-24">
-        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/10 hero-dark px-8 py-16 text-center sm:px-16 sm:py-20">
-          <div className="absolute inset-0 dot-grid-light opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
-          <div className="relative">
-            <h2 className="mx-auto mb-4 max-w-2xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Redo att matcha på kompetens i stället för kontakter?
-            </h2>
-            <p className="mx-auto mb-9 max-w-xl text-base leading-relaxed text-white/65 sm:text-lg">
-              Det är gratis under betan. Välj hur du vill börja, så tar vi det därifrån.
-            </p>
-            <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button size="lg" asChild className="h-12 bg-[#6C5CE7] px-7 text-base text-white shadow-lg shadow-[#6C5CE7]/30 hover:bg-[#5B4BD8]">
-                <Link href="/register?roll=jobbsokare">
-                  <Search className="mr-2 h-4 w-4" />
-                  Jag söker jobb
-                </Link>
+      {/* ── Avslutning: ingen ny scen, bara samma två ingångar som heron ── */}
+      <section className="px-6 py-20 lg:py-28">
+        <div className="mx-auto grid max-w-6xl gap-8 border-t border-border pt-12 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <h2 className="max-w-xl text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+            Gratis under betan. Börja med ett CV eller en annons.
+          </h2>
+          <div>
+            <div className="flex flex-wrap gap-3">
+              <Button size="lg" asChild className="h-11 px-5">
+                <Link href="/register?roll=jobbsokare">Jag söker jobb</Link>
               </Button>
-              <Button size="lg" variant="outline" asChild className="h-12 border-white/20 bg-white/[0.04] px-7 text-base text-white hover:bg-white/10 hover:text-white">
-                <Link href="/register?roll=rekryterare">
-                  <Users className="mr-2 h-4 w-4" />
-                  Jag rekryterar
-                </Link>
+              <Button size="lg" variant="outline" asChild className="h-11 px-5">
+                <Link href="/register?roll=rekryterare">Jag rekryterar</Link>
               </Button>
             </div>
-            <p className="mt-7 text-sm text-white/50">
+            <p className="mt-4 text-sm text-muted-foreground">
               Har du redan ett konto?{' '}
-              <Link href="/login" className="font-medium text-white/80 underline-offset-4 hover:underline">Logga in</Link>
+              <Link href="/login" className="text-foreground underline-offset-4 hover:underline">Logga in</Link>
             </p>
           </div>
         </div>

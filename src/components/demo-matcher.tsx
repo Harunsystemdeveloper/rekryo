@@ -218,7 +218,7 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
   const level = result ? matchLevel(result.score) : null
 
   return (
-    <div className="grid w-full overflow-hidden rounded-2xl border border-primary/25 bg-card text-left shadow-xl shadow-primary/10 lg:grid-cols-[1fr_1.05fr]">
+    <div className="grid w-full overflow-hidden rounded-2xl border border-border bg-card text-left lg:grid-cols-[1fr_1.05fr]">
       {/* Inmatning */}
       <div className="p-6 sm:p-8">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-3">

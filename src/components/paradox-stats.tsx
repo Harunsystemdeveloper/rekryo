@@ -41,7 +41,7 @@ export function ParadoxStats() {
             role="img"
             aria-label={`${s.end} procent`}
           >
-            <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500" style={{ width: `${s.end}%` }} />
+            <div className="h-full rounded-full bg-amber-500" style={{ width: `${s.end}%` }} />
           </div>
 
           <p className="mb-5 flex-1 text-sm leading-relaxed text-foreground/85">{s.label}</p>
