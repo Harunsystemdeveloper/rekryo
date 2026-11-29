@@ -120,23 +120,34 @@ export default function HomePage() {
           <SectionHeader
             eyebrow="Varför vi bygger Rekryo"
             title="Den som söker jobb och den som anställer missar ofta varandra"
-            description="Nyexaminerade skickar ansökan efter ansökan utan att höra något. Samtidigt sitter arbetsgivare med tjänster de inte får tillsatta. Båda gör sitt bästa. Det är kopplingen mellan dem som inte fungerar."
+            description="Det har blivit svårare att få fäste på arbetsmarknaden efter examen. Samtidigt säger arbetsgivare att de inte hittar rätt kompetens. Båda sidor letar, men hittar inte fram till varandra."
           />
 
-          <ScrollReveal className="mx-auto mb-16 grid max-w-5xl gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-16">
-            <figure>
-              <figcaption className="mb-3 text-sm text-muted-foreground">Ett påhittat exempel, men kanske känner du igen det.</figcaption>
-              <blockquote className="text-pretty text-xl leading-[1.55] text-foreground/90 sm:text-2xl">
-                Sara tog examen i juni. Hon har skickat 46 ansökningar och fått tre svar, alla automatiska.
-                Hon vet inte om det är CV:t, utbildningen eller bara otur.
-              </blockquote>
-            </figure>
-            <figure className="md:mt-20">
-              <blockquote className="text-pretty text-lg leading-[1.6] text-foreground/75">
-                Två mil bort letar Johan efter en junior ekonom. Han har 212 ansökningar i inkorgen och
-                hinner läsa kanske en tredjedel. Sara är inte bland dem.
-              </blockquote>
-            </figure>
+          {/* Siffrorna kommer från SCB:s registerstatistik så som Realtid återger den
+              (9 september 2026). Inga egna exempel eller uppskattningar. */}
+          <ScrollReveal className="mb-16 max-w-5xl">
+            <div className="grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-16">
+              <p className="text-pretty text-xl leading-[1.55] text-foreground/90 sm:text-2xl">
+                Av dem som tog högskoleexamen 2022 var 86 procent förankrade på arbetsmarknaden sex
+                månader senare. Sedan dess har andelen sjunkit, både för högskolan och yrkeshögskolan.
+              </p>
+              <p className="text-pretty text-lg leading-[1.6] text-foreground/75">
+                Tolv månader efter examen syns en tydlig nedgång för dem som tog examen 2023 och 2024,
+                inom alla inriktningar utom hälso- och sjukvård. På yrkeshögskolan är tappet störst
+                inom data och it.
+              </p>
+            </div>
+            <p className="mt-6 text-sm text-muted-foreground">
+              Källa: SCB, registerbaserad statistik, via{' '}
+              <a
+                href="https://www.realtid.se/karriar-ledarskap/nyutexaminerade-har-svart-att-fa-jobb-varden-trotsar-trenden/"
+                className="underline underline-offset-4 hover:text-foreground"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Realtid, 9 september 2026
+              </a>
+            </p>
           </ScrollReveal>
 
           <ScrollReveal className="mb-6">
