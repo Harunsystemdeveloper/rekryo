@@ -51,8 +51,8 @@ export function TrustSection() {
     <section id="fortroende" className="scroll-mt-20 px-6 py-20 lg:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
-          eyebrow="Därför kan du lita på det"
-          title="AI som du kan granska"
+          eyebrow="AI-förordningen och GDPR"
+          title="Du ska kunna se hur poängen kom till"
           description="AI i rekrytering räknas som högrisk enligt EU:s AI-förordning, och det med rätta. Därför har vi byggt in förklaringar, mänsklig kontroll och spårbarhet från första början."
         />
 

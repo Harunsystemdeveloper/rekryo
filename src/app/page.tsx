@@ -118,8 +118,8 @@ export default function HomePage() {
       <section id="problemet" className="scroll-mt-20 px-6 py-20 lg:py-24">
         <div className="mx-auto max-w-6xl">
           <SectionHeader
-            eyebrow="Kompetensparadoxen"
-            title={<>Två sidor <span className="text-muted-foreground">som letar efter varandra</span></>}
+            eyebrow="Varför vi bygger Rekryo"
+            title="Den som söker jobb och den som anställer missar ofta varandra"
             description="Nyexaminerade skickar ansökan efter ansökan utan att höra något. Samtidigt sitter arbetsgivare med tjänster de inte får tillsatta. Båda gör sitt bästa. Det är kopplingen mellan dem som inte fungerar."
           />
 
@@ -190,7 +190,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <p className="mx-auto mt-16 max-w-3xl text-balance text-center text-xl leading-[1.55] text-foreground/80 sm:text-2xl">
+          <p className="mt-16 max-w-2xl text-xl leading-[1.55] text-foreground/80">
             Det finns tillräckligt med kompetens i Sverige. Det som saknas är ett bättre sätt att hitta den.{' '}
             <strong className="font-semibold text-foreground">Det är det vi bygger.</strong>
           </p>
@@ -202,8 +202,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl">
           <ScrollReveal>
             <SectionHeader
-              eyebrow="Samma matchning, två håll"
-              title={<>Sverige har kompetensen. Vi ser till att den hittar rätt.</>}
+              title="En bedömning, två håll"
               description="Jobbsökaren ser varför jobbet passar och vad som saknas. Rekryteraren ser samma bedömning, gjord utan att AI:n känner till kandidatens namn, och bestämmer själv vad som händer sedan."
             />
           </ScrollReveal>
@@ -216,7 +215,7 @@ export default function HomePage() {
       {/* ── Så fungerar det: tre steg, vart och ett med ett litet utsnitt av produkten ── */}
       <section className="px-6 py-20 lg:py-24">
         <div className="mx-auto max-w-6xl">
-          <SectionHeader align="left" eyebrow="Så går det till" title={<>Tre steg, <span className="text-muted-foreground">och ungefär fem minuter</span></>} />
+          <SectionHeader title="Så kommer du igång" description="Räkna med ungefär fem minuter, det mesta av tiden går åt till att hitta CV:t." />
 
           <ol className="max-w-3xl border-t border-border">
             {steps.map(s => (
@@ -235,8 +234,7 @@ export default function HomePage() {
         <div className="relative mx-auto max-w-6xl">
           <ScrollReveal>
             <SectionHeader
-              eyebrow="Prova själv"
-              title="Testa med ett jobb du är nyfiken på"
+              title="Prova med ett jobb du funderar på"
               description="Du behöver inget konto. Skriv in ett jobb och några av dina kompetenser, så ser du på några sekunder hur väl de passar ihop."
             />
             <Tabs defaultValue="seeker" className="items-center">
@@ -261,9 +259,7 @@ export default function HomePage() {
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <SectionHeader
-                align="left"
-                eyebrow="Vad Rekryo gör"
-                title={<>Mindre gissande, <span className="text-muted-foreground">för båda sidor</span></>}
+                title="Vad Rekryo gör"
                 description="Från första CV:t till intervjun, med samma tanke hela vägen: du ska alltid kunna se varför."
               />
             </div>
@@ -286,8 +282,7 @@ export default function HomePage() {
       <section className="section-alt px-6 py-20 lg:py-24">
         <div className="mx-auto max-w-6xl">
           <SectionHeader
-            eyebrow="För båda sidor"
-            title="En plattform, två perspektiv"
+            title="Om du söker jobb, och om du anställer"
             description="Samma förklarade matchning, men olika frågor. Som jobbsökare vill du veta om du passar. Som rekryterare vill du veta vem som passar bäst."
           />
 
@@ -407,7 +402,7 @@ export default function HomePage() {
       {/* ── FAQ ── */}
       <section className="section-alt px-6 py-20 lg:py-24">
         <div className="mx-auto max-w-2xl">
-          <SectionHeader eyebrow="Vanliga frågor" title={<>Det här <span className="text-muted-foreground">brukar folk undra</span></>} />
+          <SectionHeader title="Vanliga frågor" />
           <Accordion className="space-y-3">
             {[
               {
