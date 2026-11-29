@@ -330,6 +330,12 @@
     box-shadow: 0 1px 2px rgb(28 24 20 / 6%);
   }
 
+  /* Fotografier: i mörkt läge dras ljuset ner något, så att de ljusa kontorsbilderna
+     inte lyser starkare än resten av sidan */
+  .dark .photo {
+    filter: brightness(0.82) saturate(0.9) contrast(1.04);
+  }
+
   /* Långsamt pulserande röd glöd, för demots resultat vid mycket låg matchning */
   .stat-glow {
     animation: stat-glow-pulse 2.4s ease-in-out infinite;
