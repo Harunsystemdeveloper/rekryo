@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
@@ -158,14 +157,6 @@ export default function HomePage() {
           <div className="mb-6 grid gap-6 lg:grid-cols-2">
             <div className="panel overflow-hidden p-7 sm:p-8">
               <div className="-mx-7 -mt-7 mb-7 sm:-mx-8 sm:-mt-8">
-                <Image
-                  src="/images/jobbsokare-pa-cafe.jpg"
-                  alt="En ung kvinna i stickad tröja skriver på sin laptop vid ett cafébord"
-                  width={1408}
-                  height={768}
-                  sizes="(min-width: 1024px) 560px, 100vw"
-                  className="photo aspect-[16/9] w-full object-cover object-[60%_30%]"
-                />
               </div>
               <div className="mb-6 flex items-center gap-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
@@ -193,14 +184,6 @@ export default function HomePage() {
 
             <div className="panel overflow-hidden p-7 sm:p-8">
               <div className="-mx-7 -mt-7 mb-7 sm:-mx-8 sm:-mt-8">
-                <Image
-                  src="/images/rekryterare-vid-skrivbord.jpg"
-                  alt="En kvinna i grön tröja går igenom en lista med sökande på sin laptop i ett kontor med trädetaljer"
-                  width={1408}
-                  height={768}
-                  sizes="(min-width: 1024px) 560px, 100vw"
-                  className="photo aspect-[16/9] w-full object-cover object-[55%_35%]"
-                />
               </div>
               <div className="mb-6 flex items-center gap-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden />
@@ -259,14 +242,6 @@ export default function HomePage() {
                 </li>
               ))}
             </ol>
-            <Image
-              src="/images/genomgang-vid-bord.jpg"
-              alt="Två kollegor går igenom en lista på en laptop vid ett litet bord"
-              width={1264}
-              height={848}
-              sizes="(min-width: 1024px) 480px, 100vw"
-              className="photo aspect-[4/3] w-full rounded-xl border border-border object-cover max-lg:max-h-80"
-            />
           </div>
         </div>
       </section>
@@ -515,14 +490,6 @@ export default function HomePage() {
               <Link href="/login" className="text-foreground underline-offset-4 hover:underline">Logga in</Link>
             </p>
           </div>
-          <Image
-            src="/images/vid-fonstret.jpg"
-            alt="En kvinna med en laptop under armen läser på sin mobil vid ett fönster"
-            width={1264}
-            height={848}
-            sizes="(min-width: 768px) 440px, 100vw"
-            className="photo aspect-[4/3] w-full rounded-xl border border-border object-cover object-[40%_center] max-md:max-h-72"
-          />
         </div>
       </section>
 
