@@ -227,22 +227,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Så fungerar det: tre steg och en bild från en genomgång ── */}
+      {/* ── Så fungerar det: tre steg i en numrerad lista ── */}
       <section className="px-6 py-20 lg:py-24">
         <div className="mx-auto max-w-6xl">
           <SectionHeader title="Så kommer du igång" description="Räkna med ungefär fem minuter, det mesta av tiden går åt till att hitta CV:t." />
 
-          <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
-            <ol className="border-t border-border">
-              {steps.map(s => (
-                <li key={s.step} className="grid gap-2 border-b border-border py-6 sm:grid-cols-[3rem_10rem_1fr] sm:gap-6">
-                  <span className="font-mono text-sm text-muted-foreground">0{s.step}</span>
-                  <h3 className="font-semibold">{s.title}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <ol className="max-w-3xl border-t border-border">
+            {steps.map(s => (
+              <li key={s.step} className="grid gap-2 border-b border-border py-6 sm:grid-cols-[3rem_12rem_1fr] sm:gap-6">
+                <span className="font-mono text-sm text-muted-foreground">0{s.step}</span>
+                <h3 className="font-semibold">{s.title}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -470,13 +468,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── Avslutning: samma två ingångar som heron, med en lugn bild bredvid ── */}
+      {/* ── Avslutning: samma två ingångar som heron ── */}
       <section className="px-6 py-20 lg:py-28">
-        <div className="mx-auto grid max-w-6xl gap-10 border-t border-border pt-12 md:grid-cols-[1fr_0.8fr] md:items-center lg:gap-16">
+        <div className="mx-auto grid max-w-6xl gap-8 border-t border-border pt-12 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <h2 className="max-w-xl text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+            Gratis under betan. Börja med ett CV eller en annons.
+          </h2>
           <div>
-            <h2 className="mb-8 max-w-md text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
-              Gratis under betan. Börja med ett CV eller en annons.
-            </h2>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" asChild className="h-11 px-5">
                 <Link href="/register?roll=jobbsokare">Jag söker jobb</Link>
