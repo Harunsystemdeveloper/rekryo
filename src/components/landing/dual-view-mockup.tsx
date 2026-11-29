@@ -1,8 +1,5 @@
-'use client'
-
-import { Check, AlertTriangle, Lock, Search, BarChart3, MapPin, Sparkles, Star, SlidersHorizontal, EyeOff, UserCheck, ChevronDown } from 'lucide-react'
+import { Check, AlertTriangle, MapPin, Sparkles, Star, SlidersHorizontal, EyeOff, UserCheck, ChevronDown } from 'lucide-react'
 import { ScoreRing } from '@/components/match/score-ring'
-import { usePlayback, useCountUp, reveal } from '@/components/landing/use-playback'
 
 // Samma matchning sedd från båda håll, byggd med appens egna komponenter och färger så
 // att den ser ut som produkten i båda temana. Innehållet speglar den riktiga matchningen:
@@ -11,9 +8,6 @@ import { usePlayback, useCountUp, reveal } from '@/components/landing/use-playba
 // namnen, AI:n gör det inte. Vyerna spelas upp en gång, sida vid sida, när de syns: samma
 // poäng räknas fram i båda, sedan förklaringen till var och en.
 
-// 1 poängen, 2 skälen, 3 kompetensgapet, 4 AI-bedömningen, 5 fler sökande
-const TIMELINE = [300, 1500, 1900, 2300, 2700]
-
 const categories = [
   { label: 'Kompetens', value: 92 },
   { label: 'Erfarenhet', value: 85 },
@@ -21,44 +15,22 @@ const categories = [
   { label: 'Mjuka kompetenser', value: 76 },
 ]
 
-function WindowChrome({ url }: { url: string }) {
-  return (
-    <div className="flex items-center gap-1.5 border-b border-border bg-muted/40 px-4 py-2.5">
-      <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-[#FF5F57]/70" />
-      <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-[#FEBC2E]/70" />
-      <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-[#28C840]/70" />
-      <span className="mx-auto flex min-w-0 items-center gap-1.5 rounded-md bg-background/70 px-3 py-1 text-[11px] text-muted-foreground ring-1 ring-border">
-        <Lock className="h-2.5 w-2.5 flex-shrink-0" /><span className="truncate">{url}</span>
-      </span>
-      <span className="w-6 flex-shrink-0" />
-    </div>
-  )
-}
-
-function ViewLabel({ icon: Icon, children, tone }: { icon: typeof Search; children: string; tone: 'primary' | 'mint' }) {
-  const cls = tone === 'primary' ? 'bg-primary/10 text-primary ring-primary/20' : 'bg-mint/10 text-mint-foreground ring-mint/25'
-  return (
-    <span className={`mb-3 inline-flex self-start items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${cls}`}>
-      <Icon className="h-3.5 w-3.5" aria-hidden />
-      {children}
-    </span>
-  )
+function ViewLabel({ children }: { children: string }) {
+  return <figcaption className="mb-3 text-sm text-muted-foreground">{children}</figcaption>
 }
 
 export function DualViewMockup() {
-  const { ref, step, animated } = usePlayback(TIMELINE)
-  const score = useCountUp(87, step >= 1, animated, 1200)
+  const score = 87
 
   return (
-    <div ref={ref} className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+    <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
       {/* Jobbsökarens vy */}
       <figure className="flex min-w-0 flex-col">
-        <ViewLabel icon={Search} tone="primary">Jobbsökaren ser</ViewLabel>
-        <div className="mockup-card flex-1 overflow-hidden rounded-2xl border border-border bg-card" aria-hidden>
-          <WindowChrome url="rekryo.com/jobb/underskoterska-akutmottagning" />
+        <ViewLabel>Det jobbsökaren ser</ViewLabel>
+        <div className="flex-1 overflow-hidden rounded-lg border border-border bg-card" aria-hidden>
           <div className="space-y-5 p-5 sm:p-6">
             <div className="flex items-start gap-4">
-              <span className="gradient-primary flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white">NV</span>
+              <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground">NV</span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold leading-snug">Undersköterska, akutmottagning</p>
                 <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
@@ -69,13 +41,13 @@ export function DualViewMockup() {
 
             <div className="flex items-center gap-4 rounded-xl border border-border bg-muted/30 p-4">
               <ScoreRing score={score} size="lg" />
-              <div className={`min-w-0 ${reveal(step >= 2)}`}>
+              <div className={`min-w-0 `}>
                 <p className="text-sm font-semibold text-mint-foreground">Stark matchning</p>
                 <p className="mt-1 text-sm leading-snug text-muted-foreground">Du uppfyller 5 av 6 krav och har mer erfarenhet än tjänsten kräver.</p>
               </div>
             </div>
 
-            <div className={reveal(step >= 2)}>
+            <div >
               <p className="mb-2 text-xs font-semibold">Varför du matchar</p>
               <ul className="space-y-2 text-[13px] leading-snug">
                 <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-mint-foreground" />Akutsjukvård, triage och läkemedelshantering finns i ditt CV</li>
@@ -83,7 +55,7 @@ export function DualViewMockup() {
               </ul>
             </div>
 
-            <div className={`rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-3.5 ${reveal(step >= 3)}`}>
+            <div className={`rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-3.5 `}>
               <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
                 <AlertTriangle className="h-3.5 w-3.5" />Det här saknas
               </p>
@@ -104,9 +76,8 @@ export function DualViewMockup() {
 
       {/* Rekryterarens vy */}
       <figure className="flex min-w-0 flex-col">
-        <ViewLabel icon={BarChart3} tone="mint">Rekryteraren ser</ViewLabel>
-        <div className="mockup-card flex-1 overflow-hidden rounded-2xl border border-border bg-card" aria-hidden>
-          <WindowChrome url="rekryo.com/rekryterare/kandidater" />
+        <ViewLabel>Det rekryteraren ser, för samma tjänst</ViewLabel>
+        <div className="flex-1 overflow-hidden rounded-lg border border-border bg-card" aria-hidden>
           <div className="space-y-5 p-5 sm:p-6">
             <div className="flex items-start gap-4">
               <ScoreRing score={score} size="md" />
@@ -122,7 +93,7 @@ export function DualViewMockup() {
             </div>
 
             <div className="grid grid-cols-2 gap-x-5 gap-y-3">
-              {categories.map((c, i) => (
+              {categories.map(c => (
                 <div key={c.label}>
                   <div className="mb-1.5 flex items-baseline justify-between text-xs">
                     <span className="text-muted-foreground">{c.label}</span>
@@ -130,15 +101,15 @@ export function DualViewMockup() {
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                     <div
-                      className={`h-full rounded-full transition-[width] duration-1000 ease-out ${c.value >= 75 ? 'bg-mint' : 'bg-primary'}`}
-                      style={{ width: step >= 1 ? `${c.value}%` : '0%', transitionDelay: `${i * 120}ms` }}
+                      className={`h-full rounded-full ${c.value >= 75 ? 'bg-mint' : 'bg-primary'}`}
+                      style={{ width: `${c.value}%` }}
                     />
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className={`rounded-xl border border-primary/15 bg-primary/5 p-3.5 ${reveal(step >= 4)}`}>
+            <div className={`rounded-xl border border-primary/15 bg-primary/5 p-3.5 `}>
               <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
                 <Sparkles className="h-3.5 w-3.5" />AI-bedömning
                 <span className="ml-auto font-normal text-muted-foreground">för 2 tim sedan</span>
@@ -155,7 +126,7 @@ export function DualViewMockup() {
               </span>
             </div>
 
-            <div className={reveal(step >= 5)}>
+            <div >
               <p className="mb-2 text-xs font-semibold">Fler sökande</p>
               <div className="divide-y divide-border rounded-xl border border-border">
                 {[
