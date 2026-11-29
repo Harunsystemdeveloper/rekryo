@@ -155,9 +155,7 @@ export default function HomePage() {
           </ScrollReveal>
 
           <div className="mb-6 grid gap-6 lg:grid-cols-2">
-            <div className="panel overflow-hidden p-7 sm:p-8">
-              <div className="-mx-7 -mt-7 mb-7 sm:-mx-8 sm:-mt-8">
-              </div>
+            <div className="panel p-7 sm:p-8">
               <div className="mb-6 flex items-center gap-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
                 <h3 className="text-lg font-semibold">Den som söker jobb</h3>
@@ -182,9 +180,7 @@ export default function HomePage() {
               </blockquote>
             </div>
 
-            <div className="panel overflow-hidden p-7 sm:p-8">
-              <div className="-mx-7 -mt-7 mb-7 sm:-mx-8 sm:-mt-8">
-              </div>
+            <div className="panel p-7 sm:p-8">
               <div className="mb-6 flex items-center gap-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden />
                 <h3 className="text-lg font-semibold">Den som anställer</h3>
