@@ -9,7 +9,6 @@ import { MatchCardMockup } from '@/components/landing/match-card-mockup'
 import { SectionHeader } from '@/components/landing/section-header'
 import { DualViewMockup } from '@/components/landing/dual-view-mockup'
 import { TrustSection } from '@/components/landing/trust-section'
-import { TrustBadges } from '@/components/landing/trust-badges'
 import { Scribble } from '@/components/landing/scribble'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -74,78 +73,46 @@ const steps = [
 
 export default function HomePage() {
   return (
-    <div className="grain flex flex-col min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
 
-      {/* ── Hero: budskap och två ingångar till vänster, produkten själv till höger ── */}
-      <section className="relative overflow-hidden hero-band px-6 pt-20 pb-16 lg:pt-24 lg:pb-20">
-        <div className="absolute inset-0 -z-10 hero-dots opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent dark:via-white/20" />
-
-        <div className="mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-[1fr_1.15fr] lg:gap-12">
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <p className="mb-7 flex items-center gap-2.5 text-sm font-medium text-muted-foreground dark:text-white/60">
-              <span className="h-2 w-2 rounded-full bg-mint shadow-[0_0_0_4px_rgb(0_184_148/15%)]" aria-hidden />
-              Gjord för den svenska arbetsmarknaden
-            </p>
-
-            <h1 className="mb-7 text-balance text-5xl font-semibold leading-[1.06] tracking-[-0.03em] text-foreground sm:text-6xl lg:text-[3.3rem] xl:text-[3.75rem] dark:text-white">
-              Kompetensen finns.{' '}
-              <Scribble>Matchningen</Scribble>
-              {' '}är trasig.
+      {/* ── Hero: text i en kolumn, sedan produkten i full bredd under ── */}
+      <section className="px-6 pt-16 pb-16 sm:pt-24 lg:pb-24">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
+            <h1 className="max-w-3xl text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]">
+              Ett CV är mer än nyckelorden i det.
             </h1>
-
-            <p className="mb-9 max-w-xl text-pretty text-lg leading-[1.7] text-foreground/75 sm:text-[1.2rem] dark:text-white/70">
-              Rekryo läser ditt CV ungefär som en erfaren rekryterare skulle göra och säger ärligt
-              hur väl du passar ett jobb, och vad som saknas. Den som anställer får samma förklaring
-              och tar själv besluten.
-            </p>
-
-            <div className="mb-6 flex flex-col gap-3 sm:flex-row">
-              <Button size="lg" asChild className="h-12 bg-[#6C5CE7] px-7 text-base text-white shadow-lg shadow-[#6C5CE7]/30 hover:bg-[#5B4BD8]">
-                <Link href="/register?roll=jobbsokare">
-                  <Search className="mr-2 h-4 w-4" />
-                  Jag söker jobb
+            <div className="lg:pb-2">
+              <p className="mb-6 max-w-md text-[1.075rem] leading-[1.65] text-foreground/75">
+                Rekryo läser CV:t och annonsen ungefär som en erfaren rekryterare och säger hur
+                väl de passar, och vad som fattas. Den som anställer ser samma bedömning och
+                bestämmer själv.
+              </p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Button size="lg" asChild className="h-11 px-5">
+                  <Link href="/register?roll=jobbsokare">Jag söker jobb</Link>
+                </Button>
+                <Button size="lg" variant="outline" asChild className="h-11 px-5">
+                  <Link href="/register?roll=rekryterare">Jag rekryterar</Link>
+                </Button>
+                <Link href="#demo" className="inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  eller prova utan konto <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild className="h-12 border-border bg-card px-7 text-base text-foreground hover:bg-muted dark:border-white/20 dark:bg-white/[0.04] dark:text-white dark:hover:bg-white/10 dark:hover:text-white">
-                <Link href="/register?roll=rekryterare">
-                  <Users className="mr-2 h-4 w-4" />
-                  Jag rekryterar
-                </Link>
-              </Button>
+              </div>
             </div>
-
-            <Link href="#demo" className="mb-10 inline-flex items-center gap-1.5 rounded text-sm font-medium text-mint-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mint dark:text-[#5EEAD4] dark:focus-visible:outline-[#5EEAD4]">
-              <Zap className="h-3.5 w-3.5" />
-              Prova utan att skapa konto
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-
-            {/* Paradoxen i två stora siffror, med källa */}
-            <dl className="grid max-w-lg grid-cols-2 gap-8 border-t border-foreground/10 pt-6 dark:border-white/10">
-              <div>
-                <dt className="sr-only">Arbetsgivare med kompetensbrist</dt>
-                <dd className="text-4xl font-semibold tabular-nums tracking-tight text-foreground dark:text-white">76%</dd>
-                <dd className="mt-2 text-sm leading-snug text-muted-foreground dark:text-white/60">av svenska arbetsgivare hittar inte rätt kompetens</dd>
-                <dd className="mt-1 text-xs text-muted-foreground/70 dark:text-white/35">ManpowerGroup</dd>
-              </div>
-              <div>
-                <dt className="sr-only">Nyexaminerade under studiemedelsnivån</dt>
-                <dd className="text-4xl font-semibold tabular-nums tracking-tight text-foreground dark:text-white">1 av 4</dd>
-                <dd className="mt-2 text-sm leading-snug text-muted-foreground dark:text-white/60">nyexaminerade akademiker tjänar under studiemedelsnivån</dd>
-                <dd className="mt-1 text-xs text-muted-foreground/70 dark:text-white/35">Saco</dd>
-              </div>
-            </dl>
           </div>
 
-          {/* Produkten på en mjuk färgplatta, som ett inramat filmklipp */}
-          <div className="cinema-plate animate-in fade-in slide-in-from-bottom-6 rounded-[2rem] px-4 pb-5 pt-8 duration-1000 delay-200 sm:px-10 sm:pb-7 sm:pt-12">
+          <div className="mt-14 lg:mt-20">
             <MatchCardMockup />
           </div>
-        </div>
 
-        <TrustBadges variant="adaptive" className="mx-auto mt-14 max-w-6xl justify-center lg:mt-16" />
+          <p className="mt-10 max-w-2xl border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
+            Uppgifterna lagras i EU. Varje AI-bedömning loggas, namn skickas aldrig till modellen,
+            och det är alltid en människa som fattar beslutet.{' '}
+            <Link href="#fortroende" className="text-foreground underline-offset-4 hover:underline">Så fungerar det</Link>
+          </p>
+        </div>
       </section>
 
       {/* ── Paradoxen: samma problem sett från två håll ── */}
