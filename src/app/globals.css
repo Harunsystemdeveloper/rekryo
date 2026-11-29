@@ -67,7 +67,7 @@
   --navy: #13121C;
   --navy-elevated: #1C1B28;
 
-  --background: #F7F6F2;
+  --background: #F4F3EF;
   --foreground: #1C1830;
   --card: #FFFFFF;
   --card-foreground: #1C1830;
@@ -75,15 +75,15 @@
   --popover-foreground: #1C1830;
   --primary: #6C5CE7;
   --primary-foreground: #FFFFFF;
-  --secondary: #EFEDE8;
+  --secondary: #ECEAE4;
   --secondary-foreground: #2A2540;
-  --muted: #EFEDE8;
-  --muted-foreground: #56525C;
+  --muted: #ECEAE4;
+  --muted-foreground: #4D4954;
   --accent: #F0ECFB;
   --accent-foreground: #3B2FA8;
   --destructive: #DC2626;
-  --border: #E2DED6;
-  --input: #D6D1C7;
+  --border: #DEDAD1;
+  --input: #D2CDC2;
   --ring: #6C5CE7;
   --chart-1: #6C5CE7;
   --chart-2: #00B894;
@@ -97,7 +97,7 @@
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #F0ECFB;
   --sidebar-accent-foreground: #3B2FA8;
-  --sidebar-border: #E2DED6;
+  --sidebar-border: #DEDAD1;
   --sidebar-ring: #6C5CE7;
 }
 
@@ -246,8 +246,8 @@
   /* Varannan sektion i ljust läge får en något djupare varm ton, så att sidan får rytm i
      stället för en enda vit yta. Mörkt läge behåller sin bakgrund. */
   :root:not(.dark) .section-alt {
-    background-color: #EFEDE8;
-    border-block: 1px solid #E2DED6;
+    background-color: #ECEAE4;
+    border-block: 1px solid #DEDAD1;
   }
   .dark .section-alt {
     background-color: rgb(255 255 255 / 2%);
@@ -304,18 +304,18 @@
   /* I ljust läge räcker inte kanten för att skilja ett vitt kort från en ljusgrå yta.
      Två lager skugga ger korten tyngd, och hover lyfter med en svag lila ton. */
   :root:not(.dark) .panel {
-    border-color: #E2DED6;
-    box-shadow: 0 1px 2px rgb(28 24 20 / 6%);
+    border-color: #DEDAD1;
+    box-shadow: 0 1px 2px rgb(28 24 20 / 6%), 0 6px 16px -10px rgb(28 24 20 / 12%);
   }
   /* Menyn och kortens inre ytor i ljust läge: en egen ton och kant, annars flyter de
      ihop med det vita kortet de ligger i */
   :root:not(.dark) .site-header {
-    background-color: rgb(247 246 242 / 94%);
-    box-shadow: 0 1px 0 #E2DED6;
+    background-color: rgb(244 243 239 / 94%);
+    box-shadow: 0 1px 0 #DEDAD1;
   }
   :root:not(.dark) .inset-surface {
-    background-color: #EFEDE8;
-    border-color: #E2DED6;
+    background-color: #ECEAE4;
+    border-color: #DEDAD1;
   }
   :root:not(.dark) .panel-hover:hover {
     box-shadow: 0 1px 2px rgb(28 24 20 / 6%), 0 8px 20px -12px rgb(28 24 20 / 16%);
