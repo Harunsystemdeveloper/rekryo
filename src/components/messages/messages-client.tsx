@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Send, MessageSquare, ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import type { Profile } from '@/types/database'
@@ -153,39 +152,51 @@ export function MessagesClient({
     setMobileView('chat')
   }
 
+  const isRecruiter = currentUser.user_type === 'recruiter'
+
   return (
     <div className="flex flex-1 overflow-hidden">
-      {/* Conversation list — hidden on mobile when chat is open */}
-      <div className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} w-full md:w-72 border-r flex-col flex-shrink-0`}>
-        <div className="p-4 border-b">
-          <h2 className="font-semibold">Meddelanden</h2>
+      {/* Konversationslista: dold på mobil när en chatt är öppen */}
+      <div className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} w-full flex-shrink-0 flex-col border-r md:w-72`}>
+        <div className="border-b px-4 py-4">
+          <h1 className="font-medium">Meddelanden</h1>
         </div>
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto p-2">
           {conversations.length === 0 ? (
-            <div className="p-6 text-center text-muted-foreground text-sm">
-              <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-30" />
-              Inga konversationer ännu
-            </div>
+            <p className="px-2 py-4 text-sm leading-relaxed text-muted-foreground">
+              {isRecruiter
+                ? 'Inga konversationer än. Du kan starta en med en kandidat som har sökt någon av dina tjänster, eller med någon i talangpoolen.'
+                : 'Inga konversationer än. Du kan skriva till rekryteraren från dina ansökningar.'}
+            </p>
           ) : (
             conversations.map(conv => {
-              const other = currentUser.user_type === 'recruiter' ? conv.seeker : conv.recruiter
+              const other = isRecruiter ? conv.seeker : conv.recruiter
+              const active = activeConv === conv.id
               return (
                 <button
                   key={conv.id}
                   onClick={() => openConversation(conv.id)}
-                  className={`w-full flex items-center gap-3 p-4 text-left hover:bg-accent transition-colors border-b ${
-                    activeConv === conv.id ? 'bg-accent' : ''
+                  aria-current={active ? 'true' : undefined}
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors focus-visible:outline-2 ${
+                    active ? 'bg-muted' : 'hover:bg-muted/60'
                   }`}
                 >
-                  <Avatar className="h-10 w-10 flex-shrink-0">
+                  <Avatar className="h-9 w-9 flex-shrink-0">
                     <AvatarImage src={other?.avatar_url ?? ''} />
-                    <AvatarFallback className="gradient-primary text-white text-xs">
+                    <AvatarFallback className="bg-muted text-xs text-foreground ring-1 ring-border">
                       {getInitials(other?.full_name ?? null)}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="min-w-0">
-                    <p className="font-medium text-sm truncate">{other?.full_name ?? 'Okänd'}</p>
-                    <p className="text-xs text-muted-foreground truncate">{other?.headline ?? ''}</p>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="truncate text-sm font-medium">{other?.full_name ?? 'Okänd'}</p>
+                      {conv.last_message_at && (
+                        <span className="flex-shrink-0 text-xs tabular-nums text-muted-foreground">
+                          {formatListTime(conv.last_message_at)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="truncate text-xs text-muted-foreground">{other?.headline ?? ''}</p>
                   </div>
                 </button>
               )
@@ -194,82 +205,126 @@ export function MessagesClient({
         </div>
       </div>
 
-      {/* Chat window — hidden on mobile when list is shown */}
-      <div className={`${mobileView === 'list' ? 'hidden md:flex' : 'flex'} flex-1 flex-col`}>
+      {/* Chattfönster: dolt på mobil när listan visas */}
+      <div className={`${mobileView === 'list' ? 'hidden md:flex' : 'flex'} min-w-0 flex-1 flex-col`}>
         {!activeConv || !otherUser ? (
-          <div className="flex-1 flex items-center justify-center text-muted-foreground">
-            <div className="text-center">
-              <MessageSquare className="h-12 w-12 mx-auto mb-3 opacity-30" />
-              <p>Välj en konversation</p>
-            </div>
+          <div className="flex flex-1 items-center justify-center p-6">
+            <p className="text-sm text-muted-foreground">Välj en konversation i listan</p>
           </div>
         ) : (
           <>
-            {/* Header */}
-            <div className="p-4 border-b flex items-center gap-3">
+            {/* Rubrik över hela bredden */}
+            <div className="flex items-center gap-3 border-b px-4 py-3">
               <button
-                className="md:hidden text-muted-foreground hover:text-foreground mr-1"
+                className="mr-1 rounded text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 md:hidden"
                 onClick={() => setMobileView('list')}
-                aria-label="Tillbaka"
               >
-                <ArrowLeft className="h-5 w-5" />
+                Tillbaka
               </button>
               <Avatar className="h-9 w-9">
                 <AvatarImage src={otherUser.avatar_url ?? ''} />
-                <AvatarFallback className="gradient-primary text-white text-xs">
+                <AvatarFallback className="bg-muted text-xs text-foreground ring-1 ring-border">
                   {getInitials(otherUser.full_name)}
                 </AvatarFallback>
               </Avatar>
-              <div>
-                <p className="font-medium text-sm">{otherUser.full_name}</p>
-                <p className="text-xs text-muted-foreground">{otherUser.headline}</p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{otherUser.full_name}</p>
+                <p className="truncate text-xs text-muted-foreground">{otherUser.headline}</p>
               </div>
             </div>
 
-            {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {messages.length === 0 ? (
-                <div className="text-center text-muted-foreground text-sm py-8">
-                  Ingen meddelandehistorik. Skicka ett meddelande för att börja!
-                </div>
-              ) : (
-                messages.map(msg => {
-                  const isOwn = msg.sender_id === currentUser.id
-                  return (
-                    <div key={msg.id} className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`max-w-xs lg:max-w-md px-4 py-2.5 rounded-2xl text-sm ${
-                        isOwn
-                          ? 'gradient-primary text-white rounded-br-sm'
-                          : 'bg-muted rounded-bl-sm'
-                      }`}>
-                        <p>{msg.content}</p>
-                        <p className={`text-xs mt-1 ${isOwn ? 'text-white/70' : 'text-muted-foreground'}`}>
-                          {new Date(msg.created_at).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}
-                        </p>
-                      </div>
-                    </div>
-                  )
-                })
-              )}
-              <div ref={messagesEndRef} />
+            {/* Meddelanden i en centrerad läskolumn */}
+            <div className="flex-1 overflow-y-auto">
+              <div className="mx-auto w-full max-w-[720px] px-4 py-6">
+                {messages.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-muted-foreground">Inga meddelanden än</p>
+                ) : (
+                  <ol className="space-y-3">
+                    {messages.map((msg, i) => {
+                      const isOwn = msg.sender_id === currentUser.id
+                      const day = dayKey(msg.created_at)
+                      const newDay = i === 0 || dayKey(messages[i - 1].created_at) !== day
+                      return (
+                        <li key={msg.id}>
+                          {newDay && (
+                            <div className="flex items-center gap-3 pb-3 pt-2 first:pt-0" role="separator" aria-label={formatDay(msg.created_at)}>
+                              <span className="h-px flex-1 bg-border" />
+                              <span className="text-xs text-muted-foreground">{formatDay(msg.created_at)}</span>
+                              <span className="h-px flex-1 bg-border" />
+                            </div>
+                          )}
+                          <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
+                            <div className={`max-w-[80%] rounded-xl px-4 py-2.5 text-sm ${
+                              isOwn ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                            }`}>
+                              <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                              <p className={`mt-1 text-xs tabular-nums ${isOwn ? 'text-primary-foreground/75' : 'text-muted-foreground'}`}>
+                                {new Date(msg.created_at).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}
+                              </p>
+                            </div>
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ol>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
             </div>
 
-            {/* Input */}
-            <div className="p-4 border-t flex gap-3">
-              <Input
-                placeholder="Skriv ett meddelande..."
-                value={input}
-                onChange={e => setInput(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() } }}
-                className="flex-1"
-              />
-              <Button onClick={sendMessage} disabled={sending || !input.trim()} size="icon">
-                <Send className="h-4 w-4" />
-              </Button>
+            {/* Skrivfält i samma kolumn */}
+            <div className="border-t">
+              <div className="mx-auto flex w-full max-w-[720px] gap-2 px-4 py-4">
+                <Input
+                  placeholder="Skriv ett meddelande"
+                  aria-label="Meddelande"
+                  value={input}
+                  onChange={e => setInput(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() } }}
+                  className="h-10 flex-1"
+                />
+                <Button onClick={sendMessage} disabled={sending || !input.trim()} className="h-10 px-4">
+                  Skicka
+                </Button>
+              </div>
             </div>
           </>
         )}
       </div>
     </div>
   )
+}
+
+// Lokalt datum som jämförelsenyckel, så att dagsavdelaren följer användarens tidszon
+function dayKey(iso: string) {
+  const d = new Date(iso)
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
+}
+
+function daysAgo(iso: string) {
+  const d = new Date(iso)
+  const today = new Date()
+  const a = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
+  const b = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+  return Math.round((b - a) / 86_400_000)
+}
+
+// Dagsavdelare: "Idag", "Igår", "5 december" (med år om det inte är i år)
+function formatDay(iso: string) {
+  const diff = daysAgo(iso)
+  if (diff === 0) return 'Idag'
+  if (diff === 1) return 'Igår'
+  const d = new Date(iso)
+  const sameYear = d.getFullYear() === new Date().getFullYear()
+  return d.toLocaleDateString('sv-SE', sameYear ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+// Senaste aktivitet i listan: "10:02", "igår", "3 dec"
+function formatListTime(iso: string) {
+  const diff = daysAgo(iso)
+  const d = new Date(iso)
+  if (diff === 0) return d.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })
+  if (diff === 1) return 'igår'
+  const sameYear = d.getFullYear() === new Date().getFullYear()
+  return d.toLocaleDateString('sv-SE', sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '')
 }
