@@ -1,4 +1,3 @@
-import { ShieldCheck, UserCheck, ScrollText, EyeOff, Scale, Download } from 'lucide-react'
 import { SectionHeader } from '@/components/landing/section-header'
 import { ScrollReveal } from '@/components/scroll-reveal'
 import { AuditLogMockup } from '@/components/landing/audit-log-mockup'
@@ -9,37 +8,31 @@ import { AuditLogMockup } from '@/components/landing/audit-log-mockup'
 // uppföljning och export/radering av data (gdpr-routerna).
 const pillars = [
   {
-    icon: ScrollText,
     title: 'Förklarad bedömning',
     text: 'Varje poäng delas upp i kompetens, erfarenhet, utbildning och mjuka kompetenser, med en motivering till varje del.',
     tag: 'AI-förordningen · transparens',
   },
   {
-    icon: UserCheck,
     title: 'Människan beslutar',
     text: 'AI:n föreslår en rangordning, men rekryteraren fattar beslutet. Ett ändrat poäng kräver en motivering och loggas.',
     tag: 'AI-förordningen art. 14',
   },
   {
-    icon: ShieldCheck,
     title: 'Varje AI-beslut loggas',
     text: 'Matchningar, CV-analyser och överstyrningar sparas i en granskningslogg som inte går att ändra i efterhand.',
     tag: 'AI-förordningen art. 12',
   },
   {
-    icon: EyeOff,
-    title: 'Namn skickas inte till AI:n',
+    title: 'Namn skickas inte till AI:n vid matchning',
     text: 'Vid matchning får modellen kompetenser och erfarenhet, aldrig namnet, så att kön eller ursprung inte påverkar poängen.',
     tag: 'Biashantering',
   },
   {
-    icon: Scale,
     title: 'Uppföljning av rättvisa',
     text: 'Rekryterare kan se om poängen skiljer sig systematiskt mellan grupper, baserat på frivilliga och anonymiserade uppgifter.',
     tag: 'Fairness',
   },
   {
-    icon: Download,
     title: 'Din data, ditt val',
     text: 'Exportera allt vi har om dig, inklusive AI-besluten, eller radera kontot helt. Talangpoolen kräver ditt samtycke.',
     tag: 'GDPR art. 7, 15 och 17',
@@ -65,8 +58,7 @@ export function TrustSection() {
           {pillars.map((p, i) => (
             <li key={p.title} className="border-t border-border py-7">
               <ScrollReveal delay={(i % 3) * 60}>
-                <h3 className="mb-2 flex items-center gap-2 text-base font-semibold">
-                  <p.icon className="h-4 w-4 flex-shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+                <h3 className="mb-2 text-base font-semibold">
                   {p.title}
                 </h3>
                 <p className="text-sm leading-[1.7] text-muted-foreground">{p.text}</p>
