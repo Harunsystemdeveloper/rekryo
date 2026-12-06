@@ -66,11 +66,11 @@ export function TrustSection() {
             <li key={p.title} className="border-t border-border py-7">
               <ScrollReveal delay={(i % 3) * 60}>
                 <h3 className="mb-2 flex items-center gap-2 text-base font-semibold">
-                  <p.icon className="h-4 w-4 flex-shrink-0 text-mint-foreground" aria-hidden />
+                  <p.icon className="h-4 w-4 flex-shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
                   {p.title}
                 </h3>
                 <p className="text-sm leading-[1.7] text-muted-foreground">{p.text}</p>
-                <p className="mt-3 text-xs text-muted-foreground/80">{p.tag}</p>
+                <p className="mt-3 font-mono text-xs text-muted-foreground">{p.tag}</p>
               </ScrollReveal>
             </li>
           ))}
