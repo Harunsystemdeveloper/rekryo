@@ -212,19 +212,6 @@
     border: 1px solid rgb(255 255 255 / 8%);
   }
 
-  /* Bakgrund med svag lila och mint ton för större sektioner */
-  .hero-mesh {
-    background-color: var(--background);
-    background-image:
-      radial-gradient(at 12% 15%, rgb(108 92 231 / 7%) 0px, transparent 50%),
-      radial-gradient(at 90% 8%, rgb(0 184 148 / 5%) 0px, transparent 50%);
-  }
-  .dark .hero-mesh {
-    background-image:
-      radial-gradient(at 15% 20%, rgb(108 92 231 / 14%) 0px, transparent 55%),
-      radial-gradient(at 85% 10%, rgb(0 184 148 / 7%) 0px, transparent 55%);
-  }
-
   /* Varannan sektion i ljust läge får en något djupare varm ton, så att sidan får rytm i
      stället för en enda vit yta. Mörkt läge behåller sin bakgrund. */
   :root:not(.dark) .section-alt {
@@ -234,36 +221,6 @@
   .dark .section-alt {
     background-color: rgb(255 255 255 / 2%);
     border-block: 1px solid rgb(255 255 255 / 6%);
-  }
-
-  /* Prickrutnät */
-  .dot-grid {
-    background-image: radial-gradient(rgb(108 92 231 / 9%) 1px, transparent 1px);
-    background-size: 28px 28px;
-  }
-  .dark .dot-grid {
-    background-image: radial-gradient(rgb(139 124 246 / 11%) 1px, transparent 1px);
-    background-size: 28px 28px;
-  }
-
-  /* Glöd */
-  .glow-primary {
-    box-shadow: 0 0 32px -10px rgb(108 92 231 / 45%);
-  }
-  .dark .glow-primary {
-    box-shadow: 0 0 36px -10px rgb(139 124 246 / 50%);
-  }
-
-  /* Hover på kort */
-  .card-hover {
-    transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
-  }
-  .card-hover:hover {
-    box-shadow: 0 12px 28px -12px rgb(108 92 231 / 22%), 0 0 0 1px rgb(108 92 231 / 18%);
-    transform: translateY(-2px);
-  }
-  .dark .card-hover:hover {
-    box-shadow: 0 12px 28px -10px rgb(0 0 0 / 50%), 0 0 0 1px rgb(139 124 246 / 28%);
   }
 
   /* Panel: standardkortet med neutral yta, riktig kant och återhållsam elevation */
