@@ -109,7 +109,7 @@ export default function HomePage() {
                 Av dem som tog högskoleexamen 2022 var 86 procent förankrade på arbetsmarknaden sex
                 månader senare. Sedan dess har andelen sjunkit, både för högskolan och yrkeshögskolan.
               </p>
-              <p className="text-pretty text-lg leading-[1.6] text-muted-foreground">
+              <p className="text-pretty text-lg leading-[1.6] text-body">
                 Tolv månader efter examen syns en tydlig nedgång för dem som tog examen 2023 och 2024,
                 inom alla inriktningar utom hälso- och sjukvård. På yrkeshögskolan är tappet störst
                 inom data och it.
@@ -142,7 +142,7 @@ export default function HomePage() {
                 ].map(row => (
                   <div key={row.value} className="flex items-baseline gap-5">
                     <dt className="w-20 flex-shrink-0 text-2xl font-semibold tabular-nums tracking-tight">{row.value}</dt>
-                    <dd className="text-sm leading-relaxed text-muted-foreground">{row.text}</dd>
+                    <dd className="text-sm leading-relaxed text-body">{row.text}</dd>
                   </div>
                 ))}
               </dl>
@@ -166,14 +166,14 @@ export default function HomePage() {
                 ].map(row => (
                   <div key={row.value} className="flex items-baseline gap-5">
                     <dt className="w-20 flex-shrink-0 text-2xl font-semibold tabular-nums tracking-tight">{row.value}</dt>
-                    <dd className="text-sm leading-relaxed text-muted-foreground">{row.text}</dd>
+                    <dd className="text-sm leading-relaxed text-body">{row.text}</dd>
                   </div>
                 ))}
               </dl>
             </div>
           </div>
 
-          <p className="mt-16 max-w-2xl text-xl leading-[1.55] text-muted-foreground">
+          <p className="mt-16 max-w-2xl text-xl leading-[1.55] text-body">
             Det finns tillräckligt med kompetens i Sverige. Det som saknas är ett bättre sätt att hitta den.{' '}
             <strong className="font-semibold text-foreground">Det är det vi bygger.</strong>
           </p>
@@ -198,17 +198,20 @@ export default function HomePage() {
       {/* ── Så fungerar det: tre steg i en numrerad lista ── */}
       <section className="px-6 py-20 lg:py-24">
         <div className="mx-auto max-w-6xl">
-          <SectionHeader title="Så kommer du igång" description="Räkna med ungefär fem minuter, det mesta av tiden går åt till att hitta CV:t." />
-
-          <ol className="max-w-3xl border-t border-border">
-            {steps.map(s => (
-              <li key={s.step} className="grid gap-2 border-b border-border py-6 sm:grid-cols-[3rem_12rem_1fr] sm:gap-6">
-                <span className="font-mono text-sm text-muted-foreground">0{s.step}</span>
-                <h3 className="font-semibold">{s.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-              </li>
-            ))}
-          </ol>
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <SectionHeader title="Så kommer du igång" description="Räkna med ungefär fem minuter, det mesta av tiden går åt till att hitta CV:t." />
+            </div>
+            <ol className="border-t border-border">
+              {steps.map(s => (
+                <li key={s.step} className="grid gap-2 border-b border-border py-6 sm:grid-cols-[3rem_11rem_1fr] sm:gap-6">
+                  <span className="font-mono text-sm text-muted-foreground">0{s.step}</span>
+                  <h3 className="font-semibold">{s.title}</h3>
+                  <p className="text-[15px] leading-relaxed text-body">{s.desc}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -220,7 +223,7 @@ export default function HomePage() {
               title="Prova med ett jobb du funderar på"
               description="Du behöver inget konto. Skriv in ett jobb och några av dina kompetenser, så ser du på några sekunder hur väl de passar ihop."
             />
-            <Tabs defaultValue="seeker" className="items-center">
+            <Tabs defaultValue="seeker" className="items-start">
               <TabsList className="mb-6">
                 <TabsTrigger value="seeker">Jag söker jobb</TabsTrigger>
                 <TabsTrigger value="recruiter">Jag rekryterar</TabsTrigger>
@@ -251,7 +254,7 @@ export default function HomePage() {
                 <li key={f.title} className="border-t border-border py-7">
                   <ScrollReveal delay={(i % 2) * 80}>
                     <h3 className="mb-2 text-base font-semibold">{f.title}</h3>
-                    <p className="text-sm leading-[1.7] text-muted-foreground">{f.description}</p>
+                    <p className="text-[15px] leading-[1.65] text-body">{f.description}</p>
                   </ScrollReveal>
                 </li>
               ))}
@@ -276,7 +279,7 @@ export default function HomePage() {
                   <p className="mb-1 text-sm text-muted-foreground">Jobbsökare</p>
                   <h3 className="text-xl font-semibold">För dig som söker jobb</h3>
                 </div>
-                <p className="mb-6 text-muted-foreground">Se varför du passar innan du söker. Ladda upp ditt CV en gång, så får varje jobb en poäng, en motivering och en lista över vad du kan förbättra.</p>
+                <p className="mb-6 text-body">Se varför du passar innan du söker. Ladda upp ditt CV en gång, så får varje jobb en poäng, en motivering och en lista över vad du kan förbättra.</p>
                 <ul className="mb-8 flex-1 space-y-3">
                   {['CV:t analyseras automatiskt på ungefär 30 sekunder', 'Poäng och motivering för varje jobb', 'Kompetensgap med konkreta förslag', 'Intervjufrågor för just den rollen'].map(item => (
                     <li key={item} className="flex items-center gap-2 text-sm">
@@ -299,7 +302,7 @@ export default function HomePage() {
                   <p className="mb-1 text-sm text-muted-foreground">Rekryterare</p>
                   <h3 className="text-xl font-semibold">För dig som rekryterar</h3>
                 </div>
-                <p className="mb-6 text-muted-foreground">Gå från en hög ansökningar till en rangordnad lista. Varje kandidat får poäng, sammanfattning och kompetensgap, och du fattar beslutet.</p>
+                <p className="mb-6 text-body">Gå från en hög ansökningar till en rangordnad lista. Varje kandidat får poäng, sammanfattning och kompetensgap, och du fattar beslutet.</p>
                 <ul className="mb-8 flex-1 space-y-3">
                   {['Publicera en annons på några minuter', 'Alla sökande rangordnade 0–100 med motivering', 'Namnet döljs för AI:n vid bedömningen', 'Chatt, intervjubokning och rättviseuppföljning'].map(item => (
                     <li key={item} className="flex items-center gap-2 text-sm">
@@ -323,8 +326,11 @@ export default function HomePage() {
       {/* ── FAQ ── */}
       <section className="px-6 py-20 lg:py-24">
         <div className="mx-auto max-w-6xl">
-          <SectionHeader title="Vanliga frågor" />
-          <Accordion className="max-w-3xl border-y border-border">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <SectionHeader title="Vanliga frågor" />
+          </div>
+          <Accordion className="border-y border-border">
             {[
               {
                 id: 'faq-1',
@@ -365,12 +371,13 @@ export default function HomePage() {
                 <AccordionTrigger className="py-5 text-left text-base font-medium hover:no-underline">
                   {faq.q}
                 </AccordionTrigger>
-                <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
+                <AccordionContent className="pb-5 text-[15px] leading-relaxed text-body">
                   {faq.a}
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
+          </div>
         </div>
       </section>
 
