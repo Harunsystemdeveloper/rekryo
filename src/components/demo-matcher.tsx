@@ -42,18 +42,16 @@ const examples: Record<Persona, { title: string; job: string[]; candidate: strin
   },
 }
 
+const ENTER_HINT = 'Tryck Enter efter varje'
+
 // Stegen visas medan AI:n arbetar. De speglar vad prompten i /api/demo/match ber om.
 const STEPS = ['Läser jobbets krav', 'Jämför kompetenserna', 'Skriver motiveringen']
 
 const copy = {
   seeker: {
-    intro: 'Välj ett jobb. Kraven fylls i som i en riktig annons, och du lägger till dina egna kompetenser.',
-    jobTitleHint: 'jobbet du vill söka',
     jobSkillsLabel: 'Jobbets krav',
-    jobSkillsHint: 'fylls i automatiskt',
     jobSkillsPlaceholder: 't.ex. Patientvård, Excel, Projektledning',
     thirdLabel: 'Dina kompetenser',
-    thirdHint: 'tryck Enter efter varje',
     thirdPlaceholder: 't.ex. Kundservice, Redovisning, Omvårdnad',
     validationError: 'Fyll i jobbtitel, jobbets krav och dina kompetenser.',
     ctaText: 'Ladda upp ditt CV så matchas du mot alla aktiva jobb, med intervjufrågor och kompetensgap.',
@@ -61,13 +59,9 @@ const copy = {
     ctaHref: '/register?roll=jobbsokare',
   },
   recruiter: {
-    intro: 'Fyll i tjänsten och en kandidats kompetenser, så räknar AI:n ut poängen och motiverar den.',
-    jobTitleHint: 'tjänsten du rekryterar till',
     jobSkillsLabel: 'Jobbets krav',
-    jobSkillsHint: 'tryck Enter efter varje',
     jobSkillsPlaceholder: 't.ex. Patientvård, Excel, Projektledning',
     thirdLabel: 'Kandidatens kompetenser',
-    thirdHint: 'tryck Enter efter varje',
     thirdPlaceholder: 't.ex. Kundservice, Redovisning, Omvårdnad',
     validationError: 'Fyll i jobbtitel, jobbets krav och kandidatens kompetenser.',
     ctaText: 'Publicera en annons så rangordnas alla sökande automatiskt, med en sammanfattning per kandidat.',
@@ -75,13 +69,9 @@ const copy = {
     ctaHref: '/register?roll=rekryterare',
   },
 } satisfies Record<Persona, {
-  intro: string
-  jobTitleHint: string
   jobSkillsLabel: string
-  jobSkillsHint: string
   jobSkillsPlaceholder: string
   thirdLabel: string
-  thirdHint: string
   thirdPlaceholder: string
   validationError: string
   ctaText: string
@@ -221,20 +211,10 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
     <div className="grid w-full overflow-hidden rounded-xl border border-border bg-card text-left lg:grid-cols-[1fr_1.05fr]">
       {/* Inmatning */}
       <div className="p-6 sm:p-8">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-semibold">Prova matchningen</p>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">{c.intro}</p>
-          </div>
-          <Button type="button" variant="outline" size="sm" onClick={runExample} disabled={loading}>
-            Fyll i ett exempel
-          </Button>
-        </div>
-
         <div className="space-y-5">
           {persona === 'seeker' ? (
             <div className="space-y-1.5">
-              <label className="text-sm font-medium">Jobbtitel <span className="font-normal text-muted-foreground">({c.jobTitleHint})</span></label>
+              <label className="text-sm font-medium">Jobbtitel</label>
               <Select
                 value={jobTitle}
                 onValueChange={(v) => {
@@ -255,7 +235,7 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
             </div>
           ) : (
             <div className="space-y-1.5">
-              <label htmlFor="demo-title" className="text-sm font-medium">Jobbtitel <span className="font-normal text-muted-foreground">({c.jobTitleHint})</span></label>
+              <label htmlFor="demo-title" className="text-sm font-medium">Jobbtitel</label>
               <Input
                 id="demo-title"
                 placeholder="t.ex. Sjuksköterska, Ekonom, Lärare"
@@ -265,27 +245,41 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <label htmlFor={`demo-job-${persona}`} className="text-sm font-medium">{c.jobSkillsLabel} <span className="font-normal text-muted-foreground">({c.jobSkillsHint})</span></label>
-            <Input
-              id={`demo-job-${persona}`}
-              placeholder={c.jobSkillsPlaceholder}
-              value={jobSkillInput}
-              onChange={e => setJobSkillInput(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill(jobSkillInput, jobSkills, setJobSkills, setJobSkillInput) } }}
-            />
-            <SkillChips skills={jobSkills} tone="job" onRemove={s => setJobSkills(jobSkills.filter(x => x !== s))} />
-          </div>
+          {persona === 'seeker' ? (
+            // Som jobbsökare kommer kraven från det valda jobbet, så de visas bara som chips
+            jobSkills.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium">{c.jobSkillsLabel}</p>
+                <SkillChips skills={jobSkills} tone="job" onRemove={s => setJobSkills(jobSkills.filter(x => x !== s))} />
+              </div>
+            )
+          ) : (
+            <div className="space-y-1.5">
+              <label htmlFor={`demo-job-${persona}`} className="text-sm font-medium">{c.jobSkillsLabel}</label>
+              <Input
+                id={`demo-job-${persona}`}
+                aria-describedby={`demo-job-${persona}-hint`}
+                placeholder={c.jobSkillsPlaceholder}
+                value={jobSkillInput}
+                onChange={e => setJobSkillInput(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill(jobSkillInput, jobSkills, setJobSkills, setJobSkillInput) } }}
+              />
+              <p id={`demo-job-${persona}-hint`} className="text-xs text-muted-foreground">{ENTER_HINT}</p>
+              <SkillChips skills={jobSkills} tone="job" onRemove={s => setJobSkills(jobSkills.filter(x => x !== s))} />
+            </div>
+          )}
 
           <div className="space-y-1.5">
-            <label htmlFor={`demo-cand-${persona}`} className="text-sm font-medium">{c.thirdLabel} <span className="font-normal text-muted-foreground">({c.thirdHint})</span></label>
+            <label htmlFor={`demo-cand-${persona}`} className="text-sm font-medium">{c.thirdLabel}</label>
             <Input
               id={`demo-cand-${persona}`}
+              aria-describedby={`demo-cand-${persona}-hint`}
               placeholder={c.thirdPlaceholder}
               value={candidateSkillInput}
               onChange={e => setCandidateSkillInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill(candidateSkillInput, candidateSkills, setCandidateSkills, setCandidateSkillInput) } }}
             />
+            <p id={`demo-cand-${persona}-hint`} className="text-xs text-muted-foreground">{ENTER_HINT}</p>
             <SkillChips skills={candidateSkills} tone="candidate" onRemove={s => setCandidateSkills(candidateSkills.filter(x => x !== s))} />
           </div>
 
@@ -302,7 +296,7 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
       {/* Resultat: alltid synligt, så att det är tydligt vad man får */}
       <div
         ref={resultRef}
-        className="flex min-h-[26rem] flex-col justify-center border-t border-border bg-muted/30 p-6 sm:p-8 lg:border-l lg:border-t-0"
+        className="flex min-h-[22rem] flex-col justify-center border-t border-border bg-card p-6 sm:p-8 lg:border-l lg:border-t-0"
         aria-live="polite"
       >
         {loading ? (
@@ -385,6 +379,9 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Ett poäng 0–100, vad som matchar, vad som saknas och en motivering. Det tar några sekunder.
             </p>
+            <Button type="button" variant="outline" size="sm" className="mt-5" onClick={runExample}>
+              Fyll i ett exempel
+            </Button>
           </div>
         )}
       </div>
