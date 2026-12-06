@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Loader2, Sparkles, X, Check, AlertTriangle, ArrowRight, Wand2, Timer, Circle } from 'lucide-react'
+import { Loader2, X, Check, AlertTriangle, ArrowRight, Circle } from 'lucide-react'
 import Link from 'next/link'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ScoreRing, matchLevel, matchLevelLabel, matchLevelText } from '@/components/match/score-ring'
@@ -218,20 +218,16 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
   const level = result ? matchLevel(result.score) : null
 
   return (
-    <div className="grid w-full overflow-hidden rounded-2xl border border-border bg-card text-left lg:grid-cols-[1fr_1.05fr]">
+    <div className="grid w-full overflow-hidden rounded-xl border border-border bg-card text-left lg:grid-cols-[1fr_1.05fr]">
       {/* Inmatning */}
       <div className="p-6 sm:p-8">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 font-semibold">
-              <Sparkles className="h-4 w-4 text-primary" aria-hidden />
-              Testa AI-matchningen
-            </p>
+            <p className="font-semibold">Prova matchningen</p>
             <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">{c.intro}</p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={runExample} disabled={loading}>
-            <Wand2 className="mr-1.5 h-3.5 w-3.5" aria-hidden />
-            Prova ett exempel
+            Fyll i ett exempel
           </Button>
         </div>
 
@@ -298,7 +294,7 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
           <Button onClick={() => runDemo()} disabled={loading} size="lg" className="h-11 w-full">
             {loading
               ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />Analyserar</>
-              : <><Sparkles className="mr-2 h-4 w-4" aria-hidden />Beräkna matchningspoäng</>}
+              : 'Beräkna matchningspoäng'}
           </Button>
         </div>
       </div>
@@ -313,7 +309,6 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
           <div className="mx-auto flex w-full max-w-xs flex-col items-center text-center">
             <div className="relative mb-7 flex h-[152px] w-[152px] items-center justify-center">
               <div className="absolute inset-0 animate-spin rounded-full border-[10px] border-muted border-t-primary [animation-duration:1.1s]" />
-              <Sparkles className="h-8 w-8 text-primary" aria-hidden />
             </div>
             <ol className="w-full space-y-2.5 text-left text-sm">
               {STEPS.map((label, i) => (
@@ -338,16 +333,15 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
                   {result.matching.length} av {result.matching.length + result.missing.length} krav uppfyllda
                 </p>
                 {elapsed != null && (
-                  <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-background/60 px-2.5 py-0.5 text-xs text-muted-foreground ring-1 ring-border">
-                    <Timer className="h-3 w-3" aria-hidden />
+                  <p className="mt-2 font-mono text-xs tabular-nums text-muted-foreground">
                     Analyserad på {elapsed.toFixed(1).replace('.', ',')} s
                   </p>
                 )}
               </div>
             </div>
 
-            <blockquote className="mt-6 border-l-2 border-primary/50 pl-4">
-              <p className="mb-1 text-xs font-semibold text-primary">Varför denna poäng</p>
+            <blockquote className="mt-6 border-l-2 border-border pl-4">
+              <p className="mb-1 text-xs font-medium text-foreground">Varför denna poäng</p>
               <p className="text-sm leading-relaxed">{result.verdict}</p>
             </blockquote>
 
@@ -378,7 +372,7 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center">
+            <div className="mt-6 flex flex-col gap-3 rounded-lg border border-border bg-background p-4 sm:flex-row sm:items-center">
               <p className="flex-1 text-sm">{c.ctaText}</p>
               <Button asChild size="sm" className="flex-shrink-0">
                 <Link href={c.ctaHref}>{c.ctaButton}<ArrowRight className="ml-1.5 h-3.5 w-3.5" aria-hidden /></Link>
