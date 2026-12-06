@@ -19,7 +19,7 @@ export function SectionHeader({
       {eyebrow && <p className="mb-3 text-sm text-muted-foreground">{eyebrow}</p>}
       <h2 className="text-balance text-3xl font-medium leading-[1.15] tracking-[-0.02em] sm:text-[2.125rem]">{title}</h2>
       {description && (
-        <p className={`mt-4 max-w-xl text-pretty text-base leading-[1.7] text-muted-foreground ${centered ? 'mx-auto' : ''}`}>
+        <p className={`mt-4 max-w-xl text-pretty text-base leading-[1.7] text-body ${centered ? 'mx-auto' : ''}`}>
           {description}
         </p>
       )}

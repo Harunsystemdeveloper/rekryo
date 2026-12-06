@@ -8,6 +8,7 @@
   --color-brand: var(--brand);
   --color-mint: var(--mint);
   --color-mint-foreground: var(--mint-foreground);
+  --color-body: var(--body);
   --color-navy: var(--navy);
   --color-navy-elevated: var(--navy-elevated);
   --color-background: var(--background);
@@ -473,4 +474,14 @@
    ring-1 bygger också på box-shadow och undantas, så att tangentbordsfokus syns. */
 .landing :is(.border, [class*="rounded"][class*="border"], .panel, .mockup-card):not(:focus-visible):not(.ring-1) {
   box-shadow: none;
+}
+
+/* Startsidan: en tredje textroll för brödtext, mellan foreground och muted. I ljust läge blev
+   brödtext i muted för blek mot den varma bakgrunden; muted används nu bara för metadata och
+   källor. Variabeln finns bara inom .landing, så resten av appen påverkas inte. */
+.landing {
+  --body: #37333F;
+}
+.dark .landing {
+  --body: var(--muted-foreground);
 }

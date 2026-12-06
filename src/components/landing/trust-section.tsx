@@ -61,7 +61,7 @@ export function TrustSection() {
                 <h3 className="mb-2 text-base font-semibold">
                   {p.title}
                 </h3>
-                <p className="text-sm leading-[1.7] text-muted-foreground">{p.text}</p>
+                <p className="text-[15px] leading-[1.65] text-body">{p.text}</p>
                 <p className="mt-3 font-mono text-xs text-muted-foreground">{p.tag}</p>
               </ScrollReveal>
             </li>
