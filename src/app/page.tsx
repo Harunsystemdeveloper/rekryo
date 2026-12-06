@@ -11,40 +11,30 @@ import { DualViewMockup } from '@/components/landing/dual-view-mockup'
 import { TrustSection } from '@/components/landing/trust-section'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  Target, Users, TrendingUp, Shield,
-  ArrowRight, Check,
-  FileText, MessageSquare,
-} from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 
 const features = [
   {
-    icon: FileText,
     title: 'Läser ditt CV åt dig',
     description: 'Ladda upp CV:t en gång. Rekryo plockar ut kompetenser, erfarenhet och utbildning, så slipper du skriva samma sak i varje ansökan.',
   },
   {
-    icon: Target,
     title: 'Ärliga matchningar',
     description: 'Varje jobb får ett poäng från 0 till 100 och en förklaring på vanlig svenska av varför.',
   },
   {
-    icon: TrendingUp,
     title: 'Vad som saknas',
     description: 'Se vad som skiljer dig från drömjobbet och vad du kan göra för att komma närmare.',
   },
   {
-    icon: Users,
     title: 'En lista du hinner läsa',
     description: 'Som rekryterare får du de sökande rangordnade med en kort sammanfattning, i stället för en hög med PDF:er.',
   },
   {
-    icon: MessageSquare,
     title: 'Förberedd till intervjun',
     description: 'Öva på frågor som är troliga för just den rollen, utifrån annonsen och din bakgrund.',
   },
   {
-    icon: Shield,
     title: 'Dina uppgifter stannar i EU',
     description: 'Allt lagras i Irland och hanteras enligt GDPR. Du kan när som helst ladda ner allt eller radera kontot.',
   },
@@ -63,7 +53,7 @@ export default function HomePage() {
       <Navbar />
 
       {/* ── Hero: text i en kolumn, sedan produkten i full bredd under ── */}
-      <section className="px-6 pt-16 pb-16 sm:pt-24 lg:pb-24">
+      <section className="px-6 pt-16 pb-8 sm:pt-24 lg:pb-12">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
             <h1 className="max-w-3xl text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]">
@@ -94,8 +84,9 @@ export default function HomePage() {
           </div>
 
           <p className="mt-10 max-w-2xl border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
-            Uppgifterna lagras i EU. Varje AI-bedömning loggas, namn skickas aldrig till modellen,
-            och det är alltid en människa som fattar beslutet.{' '}
+            Uppgifterna lagras i EU och varje AI-bedömning loggas. Vid matchningen får AI:n
+            kompetenser och erfarenhet, aldrig namnet, och det är alltid en människa som fattar
+            beslutet.{' '}
             <Link href="#fortroende" className="text-foreground underline-offset-4 hover:underline">Så fungerar det</Link>
           </p>
         </div>
@@ -141,8 +132,8 @@ export default function HomePage() {
             <ParadoxStats />
           </ScrollReveal>
 
-          <div className="mb-6 grid gap-6 lg:grid-cols-2">
-            <div className="panel p-7 sm:p-8">
+          <div className="mb-6 grid gap-x-8 gap-y-10 lg:grid-cols-2">
+            <div className="border-t border-border pt-6">
               <h3 className="mb-6 text-lg font-semibold">Den som söker jobb</h3>
               <dl className="space-y-5">
                 {[
@@ -164,7 +155,7 @@ export default function HomePage() {
               </blockquote>
             </div>
 
-            <div className="panel p-7 sm:p-8">
+            <div className="border-t border-border pt-6">
               <h3 className="mb-6 text-lg font-semibold">Den som anställer</h3>
               <dl className="space-y-5">
                 {[
@@ -259,7 +250,6 @@ export default function HomePage() {
               {features.map((f, i) => (
                 <li key={f.title} className="border-t border-border py-7">
                   <ScrollReveal delay={(i % 2) * 80}>
-                    <f.icon className="mb-4 h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.5} aria-hidden />
                     <h3 className="mb-2 text-base font-semibold">{f.title}</h3>
                     <p className="text-sm leading-[1.7] text-muted-foreground">{f.description}</p>
                   </ScrollReveal>
@@ -281,34 +271,6 @@ export default function HomePage() {
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Jobbsökare: lila genomgående */}
             <div className="panel flex flex-col overflow-hidden">
-              <div className="mockup-stage border-b border-border bg-muted/40 p-6 sm:p-8 lg:min-h-[24rem]" aria-hidden>
-                <div className="mockup-card rounded-xl border border-border bg-card p-4 sm:p-5">
-                  <p className="mb-4 text-xs font-medium text-muted-foreground">Dina bästa matchningar</p>
-                  <div className="space-y-4">
-                    {[
-                      { title: 'Undersköterska, akutmottagning', company: 'Nordvik Vård AB · publicerad i dag', score: 87 },
-                      { title: 'Vårdadministratör', company: 'Region Mälardalen · 3 dagar sedan', score: 74 },
-                      { title: 'Kundtjänst, vårdguiden', company: 'Hälsolinjen · 1 vecka sedan', score: 61 },
-                    ].map((job, i) => (
-                      <div key={job.title}>
-                        <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-medium">{job.title}</p>
-                            <p className="truncate text-xs text-muted-foreground">{job.company}</p>
-                          </div>
-                          <span className={`font-mono text-sm tabular-nums ${i === 0 ? 'text-mint-foreground' : 'text-muted-foreground'}`}>{job.score}</span>
-                        </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                          <div className={`h-full rounded-full ${i === 0 ? 'bg-mint' : 'bg-foreground/30'}`} style={{ width: `${job.score}%` }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-5 flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
-                    Saknas oftast: <span className="rounded-md bg-amber-500/10 px-1.5 py-0.5 font-medium text-amber-700 dark:text-amber-400">TakeCare</span>
-                  </div>
-                </div>
-              </div>
               <div className="flex flex-1 flex-col p-7 sm:p-8">
                 <div className="mb-4">
                   <p className="mb-1 text-sm text-muted-foreground">Jobbsökare</p>
@@ -332,28 +294,6 @@ export default function HomePage() {
 
             {/* Rekryterare: mint genomgående */}
             <div className="panel flex flex-col overflow-hidden">
-              <div className="mockup-stage border-b border-border bg-muted/40 p-6 sm:p-8 lg:min-h-[24rem]" aria-hidden>
-                <div className="mockup-card rounded-xl border border-border bg-card p-4 sm:p-5">
-                  <p className="mb-4 text-xs font-medium text-muted-foreground">Sökande · Undersköterska, akutmottagning</p>
-                  <div className="space-y-2">
-                    {[
-                      { initials: 'AH', name: 'Amira Hassan', score: 87, status: 'Shortlistad' },
-                      { initials: 'JB', name: 'Jonas Berg', score: 81, status: 'Granskad' },
-                      { initials: 'LS', name: 'Linnea Sundqvist', score: 74, status: 'Ny' },
-                    ].map((c, i) => (
-                      <div key={c.initials} className={`flex items-center gap-3 rounded-lg px-3 py-2 ${i === 0 ? 'bg-muted' : ''}`}>
-                        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-medium text-muted-foreground ring-1 ring-border">{c.initials}</span>
-                        <span className="flex-1 truncate text-sm font-medium">{c.name}</span>
-                        <span className={`text-xs ${i === 0 ? 'text-mint-foreground' : 'text-muted-foreground'}`}>{c.status}</span>
-                        <span className="w-8 text-right font-mono text-sm tabular-nums">{c.score}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-                    <span className="font-medium text-foreground">AI-sammanfattning:</span> Stark inom akutsjukvård och triage. Saknar erfarenhet av TakeCare.
-                  </p>
-                </div>
-              </div>
               <div className="flex flex-1 flex-col p-7 sm:p-8">
                 <div className="mb-4">
                   <p className="mb-1 text-sm text-muted-foreground">Rekryterare</p>
