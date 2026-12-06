@@ -5,11 +5,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import Link from 'next/link'
-import { Loader2, ArrowLeft } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 
@@ -39,38 +38,35 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle className="text-2xl">Glömt lösenord?</CardTitle>
-        <CardDescription>
-          {sent ? 'Kolla din e-post för återställningslänk.' : 'Ange din e-post så skickar vi en återställningslänk.'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {!sent ? (
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">E-postadress</Label>
-              <Input id="email" type="email" placeholder="du@exempel.se" {...register('email')} />
-              {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Skicka återställningslänk
-            </Button>
-          </form>
-        ) : (
-          <div className="text-center py-4">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
-              <span className="text-2xl">✉️</span>
-            </div>
-            <p className="text-sm text-muted-foreground">Om kontot finns skickar vi en länk inom några minuter.</p>
+    <div className="w-full max-w-sm">
+      <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Glömt lösenord?</h1>
+      <p className="mt-1.5 text-sm text-muted-foreground">
+        {sent ? 'Kolla din e-post för återställningslänk.' : 'Ange din e-post så skickar vi en återställningslänk.'}
+      </p>
+
+      {!sent ? (
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="email">E-postadress</Label>
+            <Input id="email" type="email" autoComplete="email" placeholder="du@exempel.se" className="h-11" {...register('email')} />
+            {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
           </div>
-        )}
-        <Link href="/login" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground justify-center">
-          <ArrowLeft className="h-3 w-3" /> Tillbaka till inloggning
+          <Button type="submit" className="h-11 w-full" disabled={loading}>
+            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Skicka återställningslänk
+          </Button>
+        </form>
+      ) : (
+        <p className="mt-8 rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground" role="status">
+          Om kontot finns skickar vi en länk inom några minuter.
+        </p>
+      )}
+
+      <p className="mt-8 border-t border-border pt-6 text-sm">
+        <Link href="/login" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          Tillbaka till inloggning
         </Link>
-      </CardContent>
-    </Card>
+      </p>
+    </div>
   )
 }

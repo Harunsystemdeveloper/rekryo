@@ -9,7 +9,6 @@ import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 
@@ -44,29 +43,26 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle className="text-2xl">Nytt lösenord</CardTitle>
-        <CardDescription>Välj ett nytt lösenord för ditt konto.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="password">Nytt lösenord</Label>
-            <Input id="password" type="password" placeholder="Minst 8 tecken" {...register('password')} />
-            {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Bekräfta lösenord</Label>
-            <Input id="confirmPassword" type="password" placeholder="••••••••" {...register('confirmPassword')} />
-            {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>}
-          </div>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Uppdatera lösenord
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+    <div className="w-full max-w-sm">
+      <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Nytt lösenord</h1>
+      <p className="mt-1.5 text-sm text-muted-foreground">Välj ett nytt lösenord för ditt konto.</p>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
+        <div className="space-y-2">
+          <Label htmlFor="password">Nytt lösenord</Label>
+          <Input id="password" type="password" autoComplete="new-password" placeholder="Minst 8 tecken" className="h-11" {...register('password')} />
+          {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirmPassword">Bekräfta lösenord</Label>
+          <Input id="confirmPassword" type="password" autoComplete="new-password" placeholder="••••••••" className="h-11" {...register('confirmPassword')} />
+          {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>}
+        </div>
+        <Button type="submit" className="h-11 w-full" disabled={loading}>
+          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          Uppdatera lösenord
+        </Button>
+      </form>
+    </div>
   )
 }
