@@ -49,7 +49,7 @@ export function CookieBanner() {
           <Button variant="outline" size="sm" onClick={decline} className="flex-1 sm:flex-none">
             Avvisa
           </Button>
-          <Button size="sm" onClick={accept} className="flex-1 sm:flex-none gradient-primary text-white">
+          <Button size="sm" onClick={accept} className="flex-1 sm:flex-none">
             Acceptera
           </Button>
         </div>

@@ -64,7 +64,7 @@ export function StepAvatar({ profile, onNext, onBack }: { profile: Profile; onNe
           >
             <Avatar className="h-24 w-24 ring-4 ring-primary/20">
               <AvatarImage src={preview ?? ''} />
-              <AvatarFallback className="gradient-primary text-white text-3xl font-bold">{initials}</AvatarFallback>
+              <AvatarFallback className="bg-muted text-foreground ring-1 ring-border text-3xl font-medium">{initials}</AvatarFallback>
             </Avatar>
             <div className="absolute inset-0 rounded-full bg-black/45 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
               <Camera className="h-5 w-5 text-white" />

@@ -42,7 +42,7 @@ export default function PricingPage() {
         </Badge>
         <h1 className="text-4xl sm:text-5xl font-bold mb-4">
           Helt gratis —{' '}
-          <span className="gradient-text">alltid</span>
+          alltid
         </h1>
         <p className="text-muted-foreground text-lg max-w-lg mx-auto leading-relaxed">
           Rekryo är gratis för både jobbsökare och rekryterare. Inga dolda avgifter, inget kreditkort.
@@ -55,14 +55,14 @@ export default function PricingPage() {
 
           {/* Jobbsökare */}
           <div className="rounded-2xl border border-border/60 bg-card flex flex-col overflow-hidden">
-            <div className="bg-gradient-to-br from-blue-500/10 to-indigo-500/10 px-7 py-6 border-b border-border/60">
+            <div className="px-7 py-6 border-b border-border/60">
               <div className="flex items-center gap-3 mb-2">
-                <div className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center shadow-sm">
-                  <Zap className="h-5 w-5 text-white" />
+                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Zap className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <p className="font-bold text-lg">Jobbsökare</p>
-                  <p className="text-2xl font-black gradient-text leading-none">0 kr</p>
+                  <p className="text-2xl font-black text-primary leading-none">0 kr</p>
                 </div>
               </div>
               <p className="text-sm text-muted-foreground">Allt du behöver för att hitta och söka jobb med AI-stöd.</p>
@@ -84,14 +84,14 @@ export default function PricingPage() {
 
           {/* Rekryterare */}
           <div className="rounded-2xl border border-border/60 bg-card flex flex-col overflow-hidden">
-            <div className="bg-gradient-to-br from-violet-500/10 to-purple-500/10 px-7 py-6 border-b border-border/60">
+            <div className="px-7 py-6 border-b border-border/60">
               <div className="flex items-center gap-3 mb-2">
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-sm">
-                  <Users className="h-5 w-5 text-white" />
+                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Users className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <p className="font-bold text-lg">Rekryterare</p>
-                  <p className="text-2xl font-black gradient-text leading-none">0 kr</p>
+                  <p className="text-2xl font-black text-primary leading-none">0 kr</p>
                 </div>
               </div>
               <p className="text-sm text-muted-foreground">Hitta och ranka rätt kandidater med AI — utan bemanningsbyråns prislapp.</p>

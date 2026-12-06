@@ -167,7 +167,7 @@ export default async function RecruiterDashboard({ profile }: { profile: Profile
                         >
                           <Avatar className="h-9 w-9 flex-shrink-0">
                             <AvatarImage src={seeker?.avatar_url ?? ''} alt="" />
-                            <AvatarFallback className="gradient-primary text-xs text-white">{initials}</AvatarFallback>
+                            <AvatarFallback className="bg-muted text-foreground ring-1 ring-border text-xs">{initials}</AvatarFallback>
                           </Avatar>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-medium">{name}</span>
@@ -190,7 +190,7 @@ export default async function RecruiterDashboard({ profile }: { profile: Profile
 
           {/* Sidokolumn */}
           <div className="min-w-0 space-y-6">
-            <div className="panel gradient-subtle p-6">
+            <div className="panel p-6">
               <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Scale className="h-5 w-5" aria-hidden />
               </span>
@@ -240,7 +240,7 @@ export default async function RecruiterDashboard({ profile }: { profile: Profile
               ].map((step, i) => (
                 <li key={step.title} className="panel p-5">
                   <div className="mb-3 flex items-center gap-3">
-                    <span className="gradient-primary flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white">{i + 1}</span>
+                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold tabular-nums text-primary">{i + 1}</span>
                     <step.icon className="h-4 w-4 text-muted-foreground" aria-hidden />
                   </div>
                   <p className="text-sm font-medium">{step.title}</p>

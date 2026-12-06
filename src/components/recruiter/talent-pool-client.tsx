@@ -275,7 +275,7 @@ export function TalentPoolClient({
                   <div className="flex items-start gap-4">
                     <Avatar className="h-12 w-12 flex-shrink-0">
                       <AvatarImage src={seeker.avatar_url ?? ''} />
-                      <AvatarFallback className="gradient-primary text-white text-sm">{initials}</AvatarFallback>
+                      <AvatarFallback className="bg-muted text-foreground ring-1 ring-border text-sm">{initials}</AvatarFallback>
                     </Avatar>
 
                     <div className="flex-1 min-w-0">
@@ -312,7 +312,7 @@ export function TalentPoolClient({
                         {/* Match score om jobb valt */}
                         {c.matchPct !== null && (
                           <div className="text-center flex-shrink-0">
-                            <p className={`text-2xl font-bold ${c.matchPct >= 60 ? 'gradient-text' : 'text-muted-foreground'}`}>
+                            <p className={`text-2xl font-bold ${c.matchPct >= 60 ? 'text-primary' : 'text-muted-foreground'}`}>
                               {c.matchPct}%
                             </p>
                             <p className="text-xs text-muted-foreground">match</p>

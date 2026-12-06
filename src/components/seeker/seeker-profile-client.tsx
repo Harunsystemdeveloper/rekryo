@@ -186,7 +186,7 @@ export function SeekerProfileClient({ profile, cvProfile: initialCv }: { profile
         <CardContent className="flex items-center gap-4">
           <Avatar className="h-20 w-20">
             <AvatarImage src={profile.avatar_url ?? ''} />
-            <AvatarFallback className="gradient-primary text-white text-xl">{initials}</AvatarFallback>
+            <AvatarFallback className="bg-muted text-foreground ring-1 ring-border text-xl">{initials}</AvatarFallback>
           </Avatar>
           <div>
             <input ref={avatarInputRef} type="file" accept={IMAGE_ACCEPT} className="hidden" onChange={uploadAvatar} />

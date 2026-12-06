@@ -10,10 +10,10 @@ export default function NotFound() {
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-6 py-20">
         <div className="text-center max-w-md">
-          <div className="flex h-20 w-20 items-center justify-center rounded-3xl gradient-primary mx-auto mb-6 shadow-lg shadow-primary/25">
-            <Briefcase className="h-9 w-9 text-white" />
+          <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 mx-auto mb-6">
+            <Briefcase className="h-9 w-9 text-primary" />
           </div>
-          <p className="text-8xl font-black gradient-text mb-4">404</p>
+          <p className="text-8xl font-black text-primary mb-4">404</p>
           <h1 className="text-2xl font-bold mb-3">Sidan hittades inte</h1>
           <p className="text-muted-foreground mb-8 leading-relaxed">
             Den här sidan verkar inte finnas — precis som rätt kandidat innan Rekryo.

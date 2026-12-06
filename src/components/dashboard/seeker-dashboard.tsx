@@ -277,9 +277,9 @@ export function SeekerDashboard({ profile, cvProfile, applications, savedJobsCou
             )}
           </div>
 
-          <div className="panel gradient-subtle p-6">
-            <span className="gradient-primary mb-4 flex h-11 w-11 items-center justify-center rounded-xl shadow-lg shadow-primary/25">
-              <Sparkles className="h-5 w-5 text-white" aria-hidden />
+          <div className="panel p-6">
+            <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Sparkles className="h-5 w-5" aria-hidden />
             </span>
             <h2 className="text-base font-semibold">Din AI-karriärcoach</h2>
             <p className="mt-1 mb-5 text-sm text-muted-foreground">Få råd om CV, jobb och intervjuer, anpassat efter din profil.</p>

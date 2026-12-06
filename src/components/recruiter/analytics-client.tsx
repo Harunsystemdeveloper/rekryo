@@ -375,7 +375,7 @@ export function RecruiterAnalyticsClient({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="text-3xl font-bold gradient-text">~{estimatedHoursSaved} timmar</div>
+          <div className="text-3xl font-semibold tabular-nums text-primary">~{estimatedHoursSaved} timmar</div>
           <p className="text-xs text-muted-foreground flex items-start gap-1.5">
             <Info className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
             Uppskattning baserad på ett antagande: manuell CV-granskning tar ~{ASSUMED_MANUAL_MINUTES_PER_CANDIDATE} minuter per kandidat.

@@ -30,8 +30,8 @@ const SUGGESTED = [
 function WelcomeView({ firstName, disabled, onPick }: { firstName: string; disabled: boolean; onPick: (prompt: string) => void }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-2 py-10 text-center">
-      <span className="gradient-primary mb-6 flex h-14 w-14 items-center justify-center rounded-2xl shadow-lg shadow-primary/30">
-        <Sparkles className="h-7 w-7 text-white" aria-hidden />
+      <span className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <Sparkles className="h-7 w-7" aria-hidden />
       </span>
       <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Hur kan jag hjälpa dig, {firstName}?</h2>
       <p className="mt-2 max-w-md text-muted-foreground">
@@ -80,8 +80,8 @@ function CopyButton({ text }: { text: string }) {
 
 function CoachAvatar() {
   return (
-    <span className="gradient-primary mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg shadow-sm shadow-primary/30">
-      <Sparkles className="h-3.5 w-3.5 text-white" aria-hidden />
+    <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+      <Sparkles className="h-3.5 w-3.5" aria-hidden />
     </span>
   )
 }

@@ -178,7 +178,7 @@ export function JobDetailClient({ job, application: initialApplication, isSaved:
         <div className="flex items-start gap-4">
           <Avatar className="h-14 w-14 flex-shrink-0 rounded-xl">
             <AvatarImage src={job.company_profile?.logo_url ?? ''} alt="" className="object-contain" />
-            <AvatarFallback className="gradient-primary rounded-xl text-base font-semibold text-white">{companyInitials}</AvatarFallback>
+            <AvatarFallback className="rounded-xl bg-muted text-base font-semibold text-foreground ring-1 ring-border">{companyInitials}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{job.title}</h1>

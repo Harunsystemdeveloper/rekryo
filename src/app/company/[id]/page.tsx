@@ -66,7 +66,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
             <Avatar className="h-24 w-24 flex-shrink-0 rounded-2xl border-2" style={brandColor ? { borderColor: brandColor } : undefined}>
               <AvatarImage src={company.logo_url ?? ''} />
               <AvatarFallback
-                className="text-white text-2xl rounded-2xl gradient-primary"
+                className={`text-2xl rounded-2xl ${brandColor ? 'text-white' : 'bg-muted text-foreground'}`}
                 style={brandColor ? { background: brandColor } : undefined}
               >
                 {initials}

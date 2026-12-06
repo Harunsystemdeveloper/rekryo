@@ -384,7 +384,7 @@ export function CandidatesClient({
                   <div className="flex items-center gap-3">
                     <Avatar className="h-9 w-9 flex-shrink-0">
                       <AvatarImage src={p.avatar_url ?? ''} alt="" />
-                      <AvatarFallback className="gradient-primary text-xs text-white">{initials}</AvatarFallback>
+                      <AvatarFallback className="bg-muted text-foreground ring-1 ring-border text-xs">{initials}</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{p.full_name ?? 'Anonym'}</p>
@@ -448,7 +448,7 @@ export function CandidatesClient({
                           <div className="flex items-center gap-2.5">
                             <Avatar className="h-8 w-8 flex-shrink-0">
                               <AvatarImage src={seeker?.avatar_url ?? ''} alt="" />
-                              <AvatarFallback className="gradient-primary text-xs text-white">{initials}</AvatarFallback>
+                              <AvatarFallback className="bg-muted text-foreground ring-1 ring-border text-xs">{initials}</AvatarFallback>
                             </Avatar>
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-medium">{name}</p>
@@ -541,7 +541,7 @@ export function CandidatesClient({
                     <div className="flex items-start gap-3">
                       <Avatar className="h-10 w-10 flex-shrink-0">
                         <AvatarImage src={seeker?.avatar_url ?? ''} alt="" />
-                        <AvatarFallback className="gradient-primary text-xs text-white">{initials}</AvatarFallback>
+                        <AvatarFallback className="bg-muted text-foreground ring-1 ring-border text-xs">{initials}</AvatarFallback>
                       </Avatar>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">

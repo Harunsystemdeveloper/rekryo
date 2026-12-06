@@ -39,16 +39,10 @@ export function ProfileStrengthCard({ profile, cvProfile }: { profile: Profile; 
           <svg width="80" height="80" viewBox="0 0 80 80" className="-rotate-90">
             <circle cx="40" cy="40" r={radius} fill="none" className="stroke-muted" strokeWidth="7" />
             <circle
-              cx="40" cy="40" r={radius} fill="none" stroke="url(#strength-gradient)" strokeWidth="7" strokeLinecap="round"
+              cx="40" cy="40" r={radius} fill="none" stroke="var(--primary)" strokeWidth="7" strokeLinecap="round"
               strokeDasharray={circumference} strokeDashoffset={circumference * (1 - strength / 100)}
               className="transition-[stroke-dashoffset] duration-700"
             />
-            <defs>
-              <linearGradient id="strength-gradient" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="var(--primary)" />
-                <stop offset="100%" stopColor="var(--mint)" />
-              </linearGradient>
-            </defs>
           </svg>
           <span className="absolute inset-0 flex items-center justify-center text-xl font-semibold tabular-nums">{strength}%</span>
         </div>

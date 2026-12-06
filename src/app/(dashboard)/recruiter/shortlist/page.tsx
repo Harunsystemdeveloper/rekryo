@@ -63,7 +63,7 @@ export default async function ShortlistPage() {
                   <div className="flex items-start gap-4">
                     <Avatar className="h-12 w-12">
                       <AvatarImage src={app.seeker.avatar_url ?? ''} />
-                      <AvatarFallback className="gradient-primary text-white text-sm">{initials}</AvatarFallback>
+                      <AvatarFallback className="bg-muted text-foreground ring-1 ring-border text-sm">{initials}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold">{app.seeker.full_name}</p>
@@ -90,7 +90,7 @@ export default async function ShortlistPage() {
                     <div className="flex flex-col items-end gap-2 flex-shrink-0">
                       {app.match_score != null && (
                         <div className="text-center">
-                          <p className="text-xl font-bold gradient-text">{app.match_score}%</p>
+                          <p className="text-xl font-semibold tabular-nums text-primary">{app.match_score}%</p>
                           <p className="text-xs text-muted-foreground">match</p>
                           <ScoreExplainer variant="recruiter" className="mt-1" />
                         </div>

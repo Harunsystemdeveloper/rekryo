@@ -191,7 +191,7 @@ export default async function ApplicationsPage() {
                     <div className="flex flex-row sm:flex-col items-center sm:items-end gap-2 flex-shrink-0 flex-wrap">
                       {app.match_score != null && (
                         <div className="text-center">
-                          <p className="text-xl font-bold gradient-text">{app.match_score}%</p>
+                          <p className="text-xl font-semibold tabular-nums text-primary">{app.match_score}%</p>
                           <p className="text-xs text-muted-foreground">match</p>
                           <ScoreExplainer variant="seeker" className="mt-1" />
                         </div>

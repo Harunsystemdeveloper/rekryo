@@ -38,7 +38,7 @@ export function OnboardingWizard({ profile }: Props) {
         </div>
         <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
           <div
-            className="h-full rounded-full bg-gradient-to-r from-primary to-mint transition-[width] duration-500"
+            className="h-full rounded-full bg-primary transition-[width] duration-500"
             style={{ width: `${(step / totalSteps) * 100}%` }}
           />
         </div>
