@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { useState, useEffect } from 'react'
-import { Moon, Sun, Menu, Briefcase, User, LogOut, Settings, Home } from 'lucide-react'
+import { Moon, Sun, Menu, User, LogOut, Settings, Home } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -19,6 +19,7 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { createClient } from '@/lib/supabase/client'
 import { NotificationsBell } from '@/components/notifications-bell'
+import { Logo } from '@/components/logo'
 import type { Profile } from '@/types/database'
 
 export function Navbar() {
@@ -54,7 +55,7 @@ export function Navbar() {
     { href: '/seeker/jobs', label: 'Hitta jobb' },
     { href: '/seeker/applications', label: 'Ansökningar' },
     { href: '/seeker/saved', label: 'Sparade' },
-    { href: '/seeker/coach', label: '✨ Karriärcoach' },
+    { href: '/seeker/coach', label: 'Karriärcoach' },
     { href: '/messages', label: 'Meddelanden' },
   ]
 
@@ -83,11 +84,8 @@ export function Navbar() {
         <div className="flex h-16 items-center justify-between">
 
           {/* Logo — alltid länk till startsidan */}
-          <Link href="/" className="flex items-center gap-2 font-heading font-semibold text-xl shrink-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-              <Briefcase className="h-4 w-4 text-white" />
-            </div>
-            <span>Rekryo</span>
+          <Link href="/" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4" aria-label="Rekryo, startsidan">
+            <Logo />
           </Link>
 
           {/* Desktop nav */}
@@ -124,10 +122,10 @@ export function Navbar() {
                 size="icon"
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                 aria-label="Byt tema"
-                className="relative overflow-hidden"
+                className="relative"
               >
-                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                <Sun className="h-4 w-4 opacity-100 transition-opacity duration-150 dark:opacity-0" />
+                <Moon className="absolute h-4 w-4 opacity-0 transition-opacity duration-150 dark:opacity-100" />
               </Button>
             )}
 
@@ -142,14 +140,14 @@ export function Navbar() {
                   <DropdownMenuTrigger
                     render={
                       <button
-                        className="relative h-9 w-9 rounded-full inline-flex items-center justify-center hover:ring-2 hover:ring-primary/30 transition-all focus:outline-none"
+                        className="relative h-9 w-9 rounded-full inline-flex items-center justify-center hover:ring-2 hover:ring-border transition-shadow focus-visible:ring-2 focus-visible:ring-ring focus:outline-none"
                         aria-label="Användarmeny"
                       />
                     }
                   >
                     <Avatar className="h-9 w-9">
                       <AvatarImage src={profile?.avatar_url ?? ''} alt={profile?.full_name ?? ''} />
-                      <AvatarFallback className="gradient-primary text-white text-xs font-bold">
+                      <AvatarFallback className="bg-muted text-foreground text-xs font-medium">
                         {initials}
                       </AvatarFallback>
                     </Avatar>
