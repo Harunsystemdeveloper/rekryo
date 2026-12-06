@@ -7,7 +7,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Om oss – Rekryo',
-  description: 'Hur Rekryo löser kompetensparadoxen på den svenska arbetsmarknaden med AI-driven jobbmatchning.',
+  description: 'Varför vi bygger Rekryo: kompetensparadoxen på den svenska arbetsmarknaden och hur en förklarad matchning kan hjälpa.',
 }
 
 // Samma mönster som startsidan: siffror som data med källan under, listor med hårfina
@@ -51,7 +51,7 @@ const seekerSide = [
   'ATS-system kan sortera bort rätt kandidater på nyckelord',
 ]
 const employerSide = [
-  '37% har tackat nej till affärer p.g.a. kompetensbrist',
+  'Arbetsgivare söker ofta exakta titlar och erfarenhet, och missar den som har kompetensen men inte orden.',
 ]
 
 const causes: { title: string; description: string; source?: string }[] = [
@@ -61,7 +61,7 @@ const causes: { title: string; description: string; source?: string }[] = [
   },
   {
     title: 'Utbildningsmismatch',
-    description: 'Högskolesystemet reagerar 4–7 år efter arbetsmarknadens signaler. Studenter utbildas för gårdagens jobb medan arbetsgivare söker morgondagens kompetenser.',
+    description: 'Högskolan ställer om långsammare än arbetsmarknaden. Studenter utbildas för gårdagens jobb medan arbetsgivare söker morgondagens kompetenser.',
   },
   {
     title: 'Nyckelordsbaserad rekrytering',
@@ -78,25 +78,25 @@ const causes: { title: string; description: string; source?: string }[] = [
   },
   {
     title: 'Bristande kompetensdokumentation',
-    description: 'Informella kompetenser, sidoprojekt och praktisk erfarenhet ryms inte i det traditionella CV:et. Enormt humankapital förblir osynligt för arbetsgivare.',
+    description: 'Informella kompetenser, sidoprojekt och praktisk erfarenhet ryms inte i det traditionella CV:et. Mycket kompetens förblir osynlig för arbetsgivare.',
   },
 ]
 
 const solution = [
   {
     step: '01',
-    title: 'Djup AI-analys av hela kandidatprofilen',
-    description: 'Claude AI läser inte bara nyckelord – den förstår kontext, erfarenhetsmönster, transferabla kompetenser och potential. Hela profilen värderas, inte bara titlar.',
+    title: 'Analys av hela profilen',
+    description: 'AI-modellen läser hela CV:t, inte bara nyckelorden, och tar med erfarenhet som går att överföra mellan roller. Hela profilen värderas, inte bara titlar.',
   },
   {
     step: '02',
-    title: 'Precisionsmatchning med förklaringar',
-    description: 'Varje matchning ger ett poäng 0–100 med transparent motivering på svenska. Kandidaten och rekryteraren förstår exakt varför matchningen är stark eller svag.',
+    title: 'Matchning med förklaring',
+    description: 'Varje matchning ger ett poäng 0–100 med transparent motivering på svenska. Kandidaten och rekryteraren ser varför matchningen är stark eller svag.',
   },
   {
     step: '03',
     title: 'Kompetensgap-analys och karriärvägledning',
-    description: 'Kandidaten ser exakt vilka kompetenser som saknas för drömjobbet och får konkreta förslag på hur dessa kan förvärvas – kurs, projekt eller erfarenhet.',
+    description: 'Kandidaten ser vilka kompetenser som saknas för jobbet och får konkreta förslag på hur dessa kan förvärvas – kurs, projekt eller erfarenhet.',
   },
   {
     step: '04',
@@ -112,11 +112,11 @@ const values = [
   },
   {
     title: 'Svensk arbetsmarknad',
-    description: 'Plattformen är byggt för svenska förhållanden: språk, regelverk, arbetskultur och GDPR. Inga generiska globala lösningar.',
+    description: 'Plattformen är byggd för svenska förhållanden: språk, regelverk, arbetskultur och GDPR. Inga generiska globala lösningar.',
   },
   {
     title: 'Kompetens, inte kontakter',
-    description: 'Vi demokratiserar rekryteringen. Din talang och dina kompetenser ska räknas – inte ditt nätverk eller din bakgrund.',
+    description: 'Din talang och dina kompetenser ska räknas – inte ditt nätverk eller din bakgrund.',
   },
 ]
 
@@ -130,16 +130,16 @@ export default function AboutPage() {
         <section className="px-6 pt-16 pb-16 sm:pt-24 lg:pb-20">
           <div className="mx-auto max-w-6xl">
             <h1 className="max-w-3xl text-[2.6rem] font-medium leading-[1.04] tracking-[-0.025em] sm:text-6xl">
-              Vi löser kompetens&shy;paradoxen
+              Varför vi bygger Rekryo
             </h1>
             <p className="mt-6 max-w-2xl text-[1.075rem] leading-[1.65] text-body">
-              Sverige har ett unikt strukturproblem: massarbetslöshet bland akademiker samtidigt som
-              tusentals tjänster inte kan tillsättas. Det är inte ett kompetensproblem — det är ett
-              matchningsproblem. Rekryo löser det med AI.
+              Sverige har både hög arbetslöshet bland akademiker och tjänster som inte går att
+              tillsätta. Vi tror att en stor del av problemet är matchningen, inte kompetensen. Rekryo
+              är vårt försök att göra den bättre, med en bedömning som går att förklara.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" asChild className="h-11 px-5">
-                <Link href="/register">Kom igång gratis</Link>
+                <Link href="/register">Kom igång</Link>
               </Button>
               <Button size="lg" variant="outline" asChild className="h-11 px-5">
                 <Link href="#problemet">Läs om problemet</Link>
@@ -152,7 +152,7 @@ export default function AboutPage() {
         <section id="problemet" className="scroll-mt-20 px-6 py-20 lg:py-24">
           <div className="mx-auto max-w-6xl">
             <SectionHeader
-              title="En paradox som kostar Sverige miljarder"
+              title="Problemet i siffror"
               description="Data från Svenskt Näringsliv, SCB, Saco och Akademikernas a-kassa målar en tydlig bild."
             />
 
@@ -238,7 +238,7 @@ export default function AboutPage() {
               <div className="lg:sticky lg:top-28 lg:self-start">
                 <SectionHeader
                   title="Hur Rekryo bryter paradoxen"
-                  description="Istället för att matcha nyckelord mot nyckelord förstår Claude AI hela kandidatprofilen och jobbets verkliga krav — och förklarar varför."
+                  description="I stället för att jämföra nyckelord läser AI-modellen hela profilen och annonsen, och förklarar bedömningen."
                 />
               </div>
               <div>
@@ -254,9 +254,10 @@ export default function AboutPage() {
                   ))}
                 </ol>
                 <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-                  <span className="font-medium text-foreground">Drivet av Claude AI (Anthropic).</span>{' '}
-                  Rekryo använder Anthropics Claude Sonnet — en av de mest kapabla AI-modellerna för textanalys och resonemang.
-                  All analys sker server-side i Sverige, behandlas med GDPR-compliance och lagras aldrig av Anthropic för träning.
+                  <span className="font-medium text-foreground">Drivet av Claude (Anthropic).</span>{' '}
+                  Matchningen görs med Anthropics modell Claude Sonnet. Uppgifterna lagras i EU, i Irland, och
+                  Anthropic använder dem inte för att träna sina modeller. Vid matchningen får AI:n kompetenser
+                  och erfarenhet, aldrig namnet.
                 </p>
               </div>
             </div>
@@ -286,13 +287,12 @@ export default function AboutPage() {
                 Redo att vara en del av lösningen?
               </h2>
               <p className="mt-3 max-w-md text-[15px] leading-relaxed text-body">
-                Gå med jobbsökare och rekryterare som väljer kompetens framför kontakter.
-                Gratis att börja — inga kreditkort.
+                Gratis under betan, för både jobbsökare och rekryterare. Du behöver inget kort.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" asChild className="h-11 px-5">
-                <Link href="/register">Skapa konto gratis</Link>
+                <Link href="/register">Skapa konto</Link>
               </Button>
               <Button size="lg" variant="outline" asChild className="h-11 px-5">
                 <Link href="/login">Logga in</Link>
