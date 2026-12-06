@@ -466,3 +466,11 @@
     transition: transform 0.6s ease;
   }
 }
+
+/* Startsidan: platta ytor. Djupet kommer från ytskiftet och en hårfin kant, inte från
+   skuggor. Ligger utanför @layer så att den vinner över skuggreglerna i base och utilities,
+   och är begränsad till .landing så att resten av appen behåller sina kort. Fokusringar och
+   ring-1 bygger också på box-shadow och undantas, så att tangentbordsfokus syns. */
+.landing :is(.border, [class*="rounded"][class*="border"], .panel, .mockup-card):not(:focus-visible):not(.ring-1) {
+  box-shadow: none;
+}
