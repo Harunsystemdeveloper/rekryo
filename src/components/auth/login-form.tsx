@@ -51,7 +51,6 @@ export function LoginForm({ verificationFailed = false }: { verificationFailed?:
   return (
     <div className="w-full max-w-sm animate-in fade-in duration-200">
       <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Logga in</h1>
-      <p className="mt-1.5 text-sm text-muted-foreground">Logga in på ditt Rekryo-konto</p>
 
       {verificationFailed && (
         <p role="alert" className="mt-6 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -106,8 +105,6 @@ export function LoginForm({ verificationFailed = false }: { verificationFailed?:
           Logga in
         </Button>
       </form>
-
-      <p className="mt-4 text-xs text-muted-foreground">Uppgifterna lagras i EU</p>
 
       <p className="mt-8 border-t border-border pt-6 text-sm text-muted-foreground">
         Inget konto?{' '}
