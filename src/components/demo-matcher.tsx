@@ -381,9 +381,6 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
           </div>
         ) : (
           <div className="mx-auto flex max-w-xs flex-col items-center text-center">
-            <div className="mb-6 flex h-[152px] w-[152px] items-center justify-center rounded-full border-[10px] border-dashed border-border">
-              <span className="text-5xl font-semibold text-muted-foreground/40">?</span>
-            </div>
             <p className="font-semibold">Resultatet visas här</p>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               Ett poäng 0–100, vad som matchar, vad som saknas och en motivering. Det tar några sekunder.
