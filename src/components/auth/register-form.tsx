@@ -17,10 +17,6 @@ import type { UserType } from '@/types/database'
 const schema = z.object({
   email: z.string().email('Ange en giltig e-postadress'),
   password: z.string().min(8, 'Lösenord måste vara minst 8 tecken'),
-  confirmPassword: z.string(),
-}).refine((d) => d.password === d.confirmPassword, {
-  message: 'Lösenorden matchar inte',
-  path: ['confirmPassword'],
 })
 type FormData = z.infer<typeof schema>
 
@@ -29,7 +25,6 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
   const [loading, setLoading] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
-  const [showConfirm, setShowConfirm] = useState(false)
   const [userType, setUserType] = useState<UserType>(defaultUserType)
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
@@ -89,27 +84,39 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
       <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Skapa konto</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">Kom igång med Rekryo, gratis under betan</p>
 
-      {/* Roll: två lugna alternativ, det valda markeras med kant i primärfärgen */}
+      {/* Roll: radiogrupp, det valda markeras med kant i primärfärgen och en svag ytton */}
       <div className="mt-8 space-y-2">
-        <p id="user-type-label" className="text-sm font-medium">Jag är...</p>
-        <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="user-type-label">
+        <p id="user-type-label" className="text-sm font-medium">Konto för</p>
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="user-type-label">
           {[
-            { type: 'job_seeker' as UserType, label: 'Jobbsökare', sub: 'Hittar mitt drömjobb' },
-            { type: 'recruiter' as UserType, label: 'Rekryterare', sub: 'Hittar rätt kandidater' },
+            { type: 'job_seeker' as UserType, label: 'Jobbsökare', sub: 'Ladda upp CV och se hur du matchar' },
+            { type: 'recruiter' as UserType, label: 'Rekryterare', sub: 'Lägg upp tjänster och se rankade kandidater' },
           ].map(({ type, label, sub }) => {
             const active = userType === type
             return (
               <button
                 key={type}
                 type="button"
-                aria-pressed={active}
+                role="radio"
+                aria-checked={active}
+                tabIndex={active ? 0 : -1}
                 onClick={() => setUserType(type)}
+                onKeyDown={(e) => {
+                  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+                    e.preventDefault()
+                    const next: UserType = type === 'job_seeker' ? 'recruiter' : 'job_seeker'
+                    setUserType(next)
+                    const sibling = e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-type="${next}"]`)
+                    sibling?.focus()
+                  }
+                }}
+                data-type={type}
                 className={`rounded-lg border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  active ? 'border-primary bg-card' : 'border-border hover:border-foreground/25'
+                  active ? 'border-primary bg-primary/5' : 'border-border hover:border-foreground/25'
                 }`}
               >
                 <span className="block text-sm font-medium">{label}</span>
-                <span className="block text-xs text-muted-foreground">{sub}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{sub}</span>
               </button>
             )
           })}
@@ -130,7 +137,7 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
               id="password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              placeholder="Minst 8 tecken"
+              aria-describedby="password-hint"
               className="h-11 pr-11"
               {...register('password')}
             />
@@ -143,37 +150,16 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Bekräfta lösenord</Label>
-          <div className="relative">
-            <Input
-              id="confirmPassword"
-              type={showConfirm ? 'text' : 'password'}
-              autoComplete="new-password"
-              placeholder="••••••••"
-              className="h-11 pr-11"
-              {...register('confirmPassword')}
-            />
-            <button
-              type="button"
-              onClick={() => setShowConfirm(v => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2"
-              aria-label={showConfirm ? 'Dölj lösenord' : 'Visa lösenord'}
-            >
-              {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-          {errors.confirmPassword && <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>}
+          {errors.password
+            ? <p id="password-hint" className="text-xs text-destructive">{errors.password.message}</p>
+            : <p id="password-hint" className="text-xs text-muted-foreground">Minst 8 tecken</p>}
         </div>
 
         <p className="text-xs leading-relaxed text-muted-foreground">
           Genom att registrera dig godkänner du våra{' '}
-          <Link href="/terms" className="text-foreground underline underline-offset-4">användarvillkor</Link>
+          <Link href="/terms" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">användarvillkor</Link>
           {' '}och{' '}
-          <Link href="/privacy" className="text-foreground underline underline-offset-4">integritetspolicy</Link>.
+          <Link href="/privacy" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">integritetspolicy</Link>.
         </p>
 
         <Button type="submit" disabled={loading} className="h-11 w-full">
@@ -183,7 +169,7 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
       </form>
 
       <p className="mt-8 border-t border-border pt-6 text-sm text-muted-foreground">
-        Redan konto?{' '}
+        Har du redan ett konto?{' '}
         <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
           Logga in
         </Link>
