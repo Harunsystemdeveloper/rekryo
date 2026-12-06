@@ -24,7 +24,7 @@ export default async function OnboardingPage() {
   return (
     <div className="w-full max-w-xl">
       <div className="mb-8">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">Välkommen till Rekryo</p>
+        <p className="mb-2 text-sm text-muted-foreground">Välkommen till Rekryo</p>
         <h1 className="text-3xl font-semibold tracking-tight">
           {isRecruiter ? 'Kom igång med rätt kandidater' : 'Kom igång med ditt nästa jobb'}
         </h1>
