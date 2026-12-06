@@ -17,7 +17,7 @@ export function SectionHeader({
   return (
     <div className={`mb-10 lg:mb-12 ${centered ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}`}>
       {eyebrow && <p className="mb-3 text-sm text-muted-foreground">{eyebrow}</p>}
-      <h2 className="text-balance text-3xl font-semibold leading-[1.1] tracking-[-0.025em] sm:text-[2.4rem]">{title}</h2>
+      <h2 className="text-balance text-3xl font-medium leading-[1.15] tracking-[-0.02em] sm:text-[2.125rem]">{title}</h2>
       {description && (
         <p className={`mt-4 max-w-xl text-pretty text-base leading-[1.7] text-muted-foreground ${centered ? 'mx-auto' : ''}`}>
           {description}
