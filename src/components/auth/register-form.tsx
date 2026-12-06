@@ -87,7 +87,7 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
   return (
     <div className="w-full max-w-sm">
       <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Skapa konto</h1>
-      <p className="mt-1.5 text-sm text-muted-foreground">Kom igång med Rekryo — helt gratis</p>
+      <p className="mt-1.5 text-sm text-muted-foreground">Kom igång med Rekryo, gratis under betan</p>
 
       {/* Roll: två lugna alternativ, det valda markeras med kant i primärfärgen */}
       <div className="mt-8 space-y-2">
@@ -178,7 +178,7 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
 
         <Button type="submit" disabled={loading} className="h-11 w-full">
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Skapa konto gratis
+          Skapa konto
         </Button>
       </form>
 
