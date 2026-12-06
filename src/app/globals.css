@@ -349,27 +349,23 @@
   }
 
   /* ScrollReveal utility */
-  /* Innehållet tonar in ur en lätt oskärpa, som när en kamera ställer skärpan, i stället
-     för att bara glida upp. Rörelsen är kortare och lugnare än tidigare. */
+  /* Innehållet tonar in och stiger några pixlar, kort och utan oskärpa. Bara opacitet
+     och transform animeras, så att det flyter även på svaga enheter. */
   .sr-hidden {
     opacity: 0;
-    transform: translateY(16px);
-    filter: blur(6px);
+    transform: translateY(8px);
     transition:
-      opacity 0.9s cubic-bezier(0.16,1,0.3,1),
-      transform 0.9s cubic-bezier(0.16,1,0.3,1),
-      filter 0.9s cubic-bezier(0.16,1,0.3,1);
+      opacity 0.5s cubic-bezier(0.16,1,0.3,1),
+      transform 0.5s cubic-bezier(0.16,1,0.3,1);
   }
   .sr-visible {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
   @media (prefers-reduced-motion: reduce) {
     .sr-hidden {
       opacity: 1;
       transform: none;
-      filter: none;
       transition: none;
     }
   }
