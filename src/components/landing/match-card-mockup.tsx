@@ -116,7 +116,7 @@ export function MatchCardMockup() {
         </div>
       </div>
       <figcaption className="mt-3 text-sm text-muted-foreground">
-        Rekryterarens vy för en tjänst. Namnen är påhittade, och AI:n får aldrig se dem.
+        Rekryterarens vy för en tjänst. Namnen är påhittade. Vid matchningen får AI:n kompetenser och erfarenhet, aldrig namnet.
       </figcaption>
     </figure>
   )

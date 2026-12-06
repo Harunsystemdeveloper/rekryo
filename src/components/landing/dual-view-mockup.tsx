@@ -141,7 +141,7 @@ export function DualViewMockup() {
             </div>
 
             <div className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border pt-4 text-[11px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5"><EyeOff className="h-3 w-3" />Namnet skickas inte till AI:n</span>
+              <span className="inline-flex items-center gap-1.5"><EyeOff className="h-3 w-3" />Namnet skickas inte till AI:n vid matchningen</span>
               <span className="inline-flex items-center gap-1.5"><UserCheck className="h-3 w-3" />Du fattar beslutet, ändringar loggas</span>
             </div>
           </div>
