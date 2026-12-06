@@ -2,8 +2,8 @@
 
 import { CountUp } from '@/components/ui/count-up'
 
-// Siffrorna visas som data, inte som larm: stor siffra, en stapel som visar andelen
-// och källan direkt under. Allvaret bärs av innehållet, inte av röd färg och puls.
+// Siffrorna visas som data, inte som larm: stor siffra, vad den gäller och källan direkt
+// under, i en rad avdelad med hårfina linjer. Inga staplar eller kort som utfyllnad.
 const stats = [
   {
     end: 76,
@@ -29,26 +29,16 @@ const stats = [
 
 export function ParadoxStats() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 xl:grid-cols-4">
       {stats.map((s, i) => (
-        <div key={s.label} className="panel flex flex-col p-6">
-          <p className="mb-4 text-5xl font-semibold leading-none tracking-tight tabular-nums">
+        <li key={s.label} className="flex flex-col border-t border-border pt-6 pb-8">
+          <p className="mb-4 text-5xl font-medium leading-none tracking-tight tabular-nums">
             <CountUp end={s.end} decimals={0} suffix="%" duration={1600 + i * 200} />
           </p>
-
-          <div
-            className="mb-5 h-1.5 overflow-hidden rounded-full bg-muted"
-            role="img"
-            aria-label={`${s.end} procent`}
-          >
-            <div className="h-full rounded-full bg-amber-500" style={{ width: `${s.end}%` }} />
-          </div>
-
-          <p className="mb-5 flex-1 text-sm leading-relaxed text-foreground/85">{s.label}</p>
-
-          <p className="border-t border-border pt-3 text-xs text-muted-foreground">{s.source}</p>
-        </div>
+          <p className="mb-4 flex-1 text-sm leading-relaxed text-foreground">{s.label}</p>
+          <p className="text-xs text-muted-foreground">{s.source}</p>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
