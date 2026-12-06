@@ -49,14 +49,14 @@ const steps = [
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="landing flex min-h-screen flex-col bg-background">
       <Navbar />
 
       {/* ── Hero: text i en kolumn, sedan produkten i full bredd under ── */}
       <section className="px-6 pt-16 pb-8 sm:pt-24 lg:pb-12">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
-            <h1 className="max-w-3xl text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="max-w-3xl text-[2.6rem] font-medium leading-[1.04] tracking-[-0.025em] sm:text-6xl lg:text-[4.25rem]">
               Ett CV är mer än nyckelorden i det.
             </h1>
             <div className="lg:pb-2">
@@ -83,7 +83,7 @@ export default function HomePage() {
             <MatchCardMockup />
           </div>
 
-          <p className="mt-10 max-w-2xl border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-8 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Uppgifterna lagras i EU och varje AI-bedömning loggas. Vid matchningen får AI:n
             kompetenser och erfarenhet, aldrig namnet, och det är alltid en människa som fattar
             beslutet.{' '}
@@ -93,7 +93,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Paradoxen: samma problem sett från två håll ── */}
-      <section id="problemet" className="scroll-mt-20 px-6 py-20 lg:py-24">
+      <section id="problemet" className="scroll-mt-20 px-6 pt-20 pb-10 lg:pt-24 lg:pb-12">
         <div className="mx-auto max-w-6xl">
           <SectionHeader
             eyebrow="Varför vi bygger Rekryo"
@@ -105,7 +105,7 @@ export default function HomePage() {
               (9 september 2026). Inga egna exempel eller uppskattningar. */}
           <ScrollReveal className="mb-16 max-w-5xl">
             <div className="grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-16">
-              <p className="text-pretty text-xl leading-[1.55] text-foreground sm:text-2xl">
+              <p className="text-pretty text-lg leading-[1.6] text-foreground">
                 Av dem som tog högskoleexamen 2022 var 86 procent förankrade på arbetsmarknaden sex
                 månader senare. Sedan dess har andelen sjunkit, både för högskolan och yrkeshögskolan.
               </p>
@@ -181,7 +181,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Övergång från problem till lösning: samma matchning sedd från båda håll ── */}
-      <section className="px-6 py-20 lg:py-24">
+      <section className="px-6 pt-10 pb-20 lg:pt-12 lg:pb-24">
         <div className="mx-auto max-w-6xl">
           <ScrollReveal>
             <SectionHeader
@@ -261,7 +261,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Två perspektiv: samma designspråk, var sin produktvy ── */}
-      <section className="section-alt px-6 py-20 lg:py-24">
+      <section className="px-6 py-20 lg:py-24">
         <div className="mx-auto max-w-6xl">
           <SectionHeader
             title="Om du söker jobb, och om du anställer"
@@ -321,10 +321,10 @@ export default function HomePage() {
       <TrustSection />
 
       {/* ── FAQ ── */}
-      <section className="section-alt px-6 py-20 lg:py-24">
-        <div className="mx-auto max-w-2xl">
+      <section className="px-6 py-20 lg:py-24">
+        <div className="mx-auto max-w-6xl">
           <SectionHeader title="Vanliga frågor" />
-          <Accordion className="space-y-3">
+          <Accordion className="max-w-3xl border-y border-border">
             {[
               {
                 id: 'faq-1',
@@ -360,7 +360,7 @@ export default function HomePage() {
               <AccordionItem
                 key={faq.id}
                 value={faq.id}
-                className="rounded-xl border border-border bg-card px-6 transition-colors hover:border-foreground/20 data-[state=open]:border-foreground/20"
+                className="border-border"
               >
                 <AccordionTrigger className="py-5 text-left text-base font-medium hover:no-underline">
                   {faq.q}
@@ -377,7 +377,7 @@ export default function HomePage() {
       {/* ── Avslutning: samma två ingångar som heron ── */}
       <section className="px-6 py-20 lg:py-28">
         <div className="mx-auto grid max-w-6xl gap-8 border-t border-border pt-12 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-          <h2 className="max-w-xl text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+          <h2 className="max-w-xl text-3xl font-medium tracking-[-0.02em] sm:text-[2.125rem]">
             Gratis under betan. Börja med ett CV eller en annons.
           </h2>
           <div>
