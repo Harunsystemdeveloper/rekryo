@@ -39,7 +39,7 @@ export function DualViewMockup() {
               </div>
             </div>
 
-            <div className="flex items-center gap-4 rounded-lg border border-border bg-muted/30 p-4">
+            <div className="flex items-center gap-4 rounded-lg border border-border bg-muted p-4">
               <ScoreRing score={score} size="lg" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-mint-foreground">Stark matchning</p>
@@ -107,7 +107,7 @@ export function DualViewMockup() {
               ))}
             </div>
 
-            <div className="rounded-lg border border-border bg-muted/40 p-4">
+            <div className="rounded-lg border border-border bg-muted p-4">
               <p className="mb-1 flex items-center gap-1.5 text-xs font-medium">
                 AI-bedömning
                 <span className="ml-auto font-normal text-muted-foreground">för 2 tim sedan</span>

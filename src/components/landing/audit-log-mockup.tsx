@@ -16,7 +16,7 @@ export function AuditLogMockup() {
     <div className="grid gap-6 lg:grid-cols-5">
       {/* Loggen */}
       <div className="mockup-card overflow-hidden rounded-xl border border-border bg-card lg:col-span-3" aria-hidden>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/40 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted px-5 py-3">
           <p className="flex items-center gap-2 text-sm font-semibold">
             <ScrollText className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
             AI-logg · Undersköterska, akutmottagning
@@ -38,7 +38,7 @@ export function AuditLogMockup() {
                 </div>
                 <p className="mt-0.5 text-[13px] text-muted-foreground">{r.detail}</p>
                 {r.actor === 'human' && (
-                  <p className="mt-2 rounded-md border-l-2 border-border bg-muted/50 px-3 py-2 text-[13px] leading-snug">
+                  <p className="mt-2 rounded-md border-l-2 border-border bg-muted px-3 py-2 text-[13px] leading-snug">
                     <span className="text-muted-foreground">Motivering:</span> {r.reason}
                   </p>
                 )}
@@ -57,7 +57,7 @@ export function AuditLogMockup() {
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           AI:n föreslår en poäng. Rekryteraren kan ändra den, men bara med en motivering, och både förslaget och ändringen sparas.
         </p>
-        <div className="inset-surface mt-6 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 p-4" aria-hidden>
+        <div className="inset-surface mt-6 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted p-4" aria-hidden>
           <div className="text-center">
             <p className="text-[11px] text-muted-foreground">AI föreslår</p>
             <p className="font-mono text-2xl tabular-nums">87</p>
