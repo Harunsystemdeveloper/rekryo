@@ -13,53 +13,40 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Target, Users, TrendingUp, Shield,
-  ArrowRight, CheckCircle, Zap,
-  FileText, BarChart3, MessageSquare,
-  Search, Upload, Briefcase
+  ArrowRight, Check,
+  FileText, MessageSquare,
 } from 'lucide-react'
-
-// Två märkesfärger, inte en regnbåge: lila och mint växlar i ett medvetet mönster.
-const brandTone = {
-  primary: { accent: 'text-primary' },
-  mint: { accent: 'text-mint-foreground' },
-}
 
 const features = [
   {
     icon: FileText,
     title: 'Läser ditt CV åt dig',
     description: 'Ladda upp CV:t en gång. Rekryo plockar ut kompetenser, erfarenhet och utbildning, så slipper du skriva samma sak i varje ansökan.',
-    ...brandTone.primary,
   },
   {
     icon: Target,
     title: 'Ärliga matchningar',
     description: 'Varje jobb får ett poäng från 0 till 100 och en förklaring på vanlig svenska av varför.',
-    ...brandTone.mint,
   },
   {
     icon: TrendingUp,
     title: 'Vad som saknas',
     description: 'Se vad som skiljer dig från drömjobbet och vad du kan göra för att komma närmare.',
-    ...brandTone.primary,
   },
   {
     icon: Users,
     title: 'En lista du hinner läsa',
     description: 'Som rekryterare får du de sökande rangordnade med en kort sammanfattning, i stället för en hög med PDF:er.',
-    ...brandTone.mint,
   },
   {
     icon: MessageSquare,
     title: 'Förberedd till intervjun',
     description: 'Öva på frågor som är troliga för just den rollen, utifrån annonsen och din bakgrund.',
-    ...brandTone.primary,
   },
   {
     icon: Shield,
     title: 'Dina uppgifter stannar i EU',
     description: 'Allt lagras i Irland och hanteras enligt GDPR. Du kan när som helst ladda ner allt eller radera kontot.',
-    ...brandTone.mint,
   },
 ]
 
@@ -83,7 +70,7 @@ export default function HomePage() {
               Ett CV är mer än nyckelorden i det.
             </h1>
             <div className="lg:pb-2">
-              <p className="mb-6 max-w-md text-[1.075rem] leading-[1.65] text-foreground/75">
+              <p className="mb-6 max-w-md text-[1.075rem] leading-[1.65] text-muted-foreground">
                 Rekryo läser CV:t och annonsen ungefär som en erfaren rekryterare och säger hur
                 väl de passar, och vad som fattas. Den som anställer ser samma bedömning och
                 bestämmer själv.
@@ -127,11 +114,11 @@ export default function HomePage() {
               (9 september 2026). Inga egna exempel eller uppskattningar. */}
           <ScrollReveal className="mb-16 max-w-5xl">
             <div className="grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-16">
-              <p className="text-pretty text-xl leading-[1.55] text-foreground/90 sm:text-2xl">
+              <p className="text-pretty text-xl leading-[1.55] text-foreground sm:text-2xl">
                 Av dem som tog högskoleexamen 2022 var 86 procent förankrade på arbetsmarknaden sex
                 månader senare. Sedan dess har andelen sjunkit, både för högskolan och yrkeshögskolan.
               </p>
-              <p className="text-pretty text-lg leading-[1.6] text-foreground/75">
+              <p className="text-pretty text-lg leading-[1.6] text-muted-foreground">
                 Tolv månader efter examen syns en tydlig nedgång för dem som tog examen 2023 och 2024,
                 inom alla inriktningar utom hälso- och sjukvård. På yrkeshögskolan är tappet störst
                 inom data och it.
@@ -150,16 +137,13 @@ export default function HomePage() {
             </p>
           </ScrollReveal>
 
-          <ScrollReveal className="mb-6">
+          <ScrollReveal className="mb-12">
             <ParadoxStats />
           </ScrollReveal>
 
           <div className="mb-6 grid gap-6 lg:grid-cols-2">
             <div className="panel p-7 sm:p-8">
-              <div className="mb-6 flex items-center gap-3">
-                <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
-                <h3 className="text-lg font-semibold">Den som söker jobb</h3>
-              </div>
+              <h3 className="mb-6 text-lg font-semibold">Den som söker jobb</h3>
               <dl className="space-y-5">
                 {[
                   { value: '1 av 4', text: 'nyexaminerade akademiker tjänar under studiemedelsnivån fyra månader efter examen' },
@@ -172,8 +156,8 @@ export default function HomePage() {
                 ))}
               </dl>
               <blockquote className="relative mt-8 pl-8">
-                <span className="absolute -top-3 left-0 text-5xl font-semibold leading-none text-primary/30" aria-hidden>&rdquo;</span>
-                <p className="text-base leading-[1.65] text-foreground/85">
+                <span className="absolute -top-3 left-0 text-5xl font-semibold leading-none text-muted-foreground/40" aria-hidden>&rdquo;</span>
+                <p className="text-base leading-[1.65] text-foreground">
                   Ett enormt stort slöseri när studenter som investerat flera år i sina utbildningar inte lyckas komma i arbete.
                 </p>
                 <footer className="mt-2 text-sm text-muted-foreground">Colin Andersson, Saco studentråd</footer>
@@ -181,10 +165,7 @@ export default function HomePage() {
             </div>
 
             <div className="panel p-7 sm:p-8">
-              <div className="mb-6 flex items-center gap-3">
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden />
-                <h3 className="text-lg font-semibold">Den som anställer</h3>
-              </div>
+              <h3 className="mb-6 text-lg font-semibold">Den som anställer</h3>
               <dl className="space-y-5">
                 {[
                   { value: '58%', text: 'av arbetsgivarna fick problem vid sitt senaste rekryteringsförsök' },
@@ -201,7 +182,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <p className="mt-16 max-w-2xl text-xl leading-[1.55] text-foreground/80">
+          <p className="mt-16 max-w-2xl text-xl leading-[1.55] text-muted-foreground">
             Det finns tillräckligt med kompetens i Sverige. Det som saknas är ett bättre sätt att hitta den.{' '}
             <strong className="font-semibold text-foreground">Det är det vi bygger.</strong>
           </p>
@@ -250,8 +231,8 @@ export default function HomePage() {
             />
             <Tabs defaultValue="seeker" className="items-center">
               <TabsList className="mb-6">
-                <TabsTrigger value="seeker" className="gap-1.5"><Zap className="h-3.5 w-3.5" /> Jag söker jobb</TabsTrigger>
-                <TabsTrigger value="recruiter" className="gap-1.5"><BarChart3 className="h-3.5 w-3.5" /> Jag rekryterar</TabsTrigger>
+                <TabsTrigger value="seeker">Jag söker jobb</TabsTrigger>
+                <TabsTrigger value="recruiter">Jag rekryterar</TabsTrigger>
               </TabsList>
               <TabsContent value="seeker" className="w-full">
                 <DemoMatcher persona="seeker" />
@@ -278,7 +259,7 @@ export default function HomePage() {
               {features.map((f, i) => (
                 <li key={f.title} className="border-t border-border py-7">
                   <ScrollReveal delay={(i % 2) * 80}>
-                    <f.icon className={`mb-4 h-5 w-5 ${f.accent}`} aria-hidden />
+                    <f.icon className="mb-4 h-[18px] w-[18px] text-muted-foreground" strokeWidth={1.5} aria-hidden />
                     <h3 className="mb-2 text-base font-semibold">{f.title}</h3>
                     <p className="text-sm leading-[1.7] text-muted-foreground">{f.description}</p>
                   </ScrollReveal>
@@ -303,7 +284,7 @@ export default function HomePage() {
               <div className="mockup-stage border-b border-border bg-muted/40 p-6 sm:p-8 lg:min-h-[24rem]" aria-hidden>
                 <div className="mockup-card rounded-xl border border-border bg-card p-4 sm:p-5">
                   <p className="mb-4 text-xs font-medium text-muted-foreground">Dina bästa matchningar</p>
-                  <div className="space-y-3.5">
+                  <div className="space-y-4">
                     {[
                       { title: 'Undersköterska, akutmottagning', company: 'Nordvik Vård AB · publicerad i dag', score: 87 },
                       { title: 'Vårdadministratör', company: 'Region Mälardalen · 3 dagar sedan', score: 74 },
@@ -315,43 +296,37 @@ export default function HomePage() {
                             <p className="truncate text-sm font-medium">{job.title}</p>
                             <p className="truncate text-xs text-muted-foreground">{job.company}</p>
                           </div>
-                          <span className={`text-sm font-semibold tabular-nums ${i === 0 ? 'text-mint-foreground' : 'text-foreground/80'}`}>{job.score}</span>
+                          <span className={`font-mono text-sm tabular-nums ${i === 0 ? 'text-mint-foreground' : 'text-muted-foreground'}`}>{job.score}</span>
                         </div>
                         <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                          <div className={`h-full rounded-full ${i === 0 ? 'bg-mint' : 'bg-primary/60'}`} style={{ width: `${job.score}%` }} />
+                          <div className={`h-full rounded-full ${i === 0 ? 'bg-mint' : 'bg-foreground/30'}`} style={{ width: `${job.score}%` }} />
                         </div>
                       </div>
                     ))}
                   </div>
                   <div className="mt-5 flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
-                    <TrendingUp className="h-3.5 w-3.5 text-amber-500" />
                     Saknas oftast: <span className="rounded-md bg-amber-500/10 px-1.5 py-0.5 font-medium text-amber-700 dark:text-amber-400">TakeCare</span>
                   </div>
                 </div>
               </div>
               <div className="flex flex-1 flex-col p-7 sm:p-8">
-                <div className="mb-4 flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
-                    <Search className="h-5 w-5" aria-hidden />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Jobbsökare</p>
-                    <h3 className="text-xl font-semibold">För dig som söker jobb</h3>
-                  </div>
+                <div className="mb-4">
+                  <p className="mb-1 text-sm text-muted-foreground">Jobbsökare</p>
+                  <h3 className="text-xl font-semibold">För dig som söker jobb</h3>
                 </div>
                 <p className="mb-6 text-muted-foreground">Se varför du passar innan du söker. Ladda upp ditt CV en gång, så får varje jobb en poäng, en motivering och en lista över vad du kan förbättra.</p>
                 <ul className="mb-8 flex-1 space-y-3">
                   {['CV:t analyseras automatiskt på ungefär 30 sekunder', 'Poäng och motivering för varje jobb', 'Kompetensgap med konkreta förslag', 'Intervjufrågor för just den rollen'].map(item => (
-                    <li key={item} className="flex items-center gap-2.5 text-sm">
-                      <CheckCircle className="h-4 w-4 flex-shrink-0 text-primary" aria-hidden />
+                    <li key={item} className="flex items-center gap-2 text-sm">
+                      <Check className="h-4 w-4 flex-shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
                       {item}
                     </li>
                   ))}
                 </ul>
                 <Button asChild size="lg" className="h-11 w-full">
-                  <Link href="/register?roll=jobbsokare"><Upload className="mr-2 h-4 w-4" aria-hidden />Ladda upp ditt CV</Link>
+                  <Link href="/register?roll=jobbsokare">Ladda upp ditt CV</Link>
                 </Button>
-                <p className="mt-2.5 text-center text-xs text-muted-foreground">Gratis för jobbsökare, inget kort behövs</p>
+                <p className="mt-3 text-center text-xs text-muted-foreground">Gratis för jobbsökare, inget kort behövs</p>
               </div>
             </div>
 
@@ -362,15 +337,15 @@ export default function HomePage() {
                   <p className="mb-4 text-xs font-medium text-muted-foreground">Sökande · Undersköterska, akutmottagning</p>
                   <div className="space-y-2">
                     {[
-                      { initials: 'AH', name: 'Amira Hassan', score: 87, status: 'Shortlistad', tone: 'bg-mint/15 text-mint-foreground', avatar: 'bg-primary/15 text-primary' },
-                      { initials: 'JB', name: 'Jonas Berg', score: 81, status: 'Granskad', tone: 'bg-primary/10 text-primary', avatar: 'bg-mint/15 text-mint-foreground' },
-                      { initials: 'LS', name: 'Linnea Sundqvist', score: 74, status: 'Ny', tone: 'bg-muted text-muted-foreground', avatar: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
+                      { initials: 'AH', name: 'Amira Hassan', score: 87, status: 'Shortlistad' },
+                      { initials: 'JB', name: 'Jonas Berg', score: 81, status: 'Granskad' },
+                      { initials: 'LS', name: 'Linnea Sundqvist', score: 74, status: 'Ny' },
                     ].map((c, i) => (
-                      <div key={c.initials} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 ${i === 0 ? 'bg-primary/[0.06] ring-1 ring-primary/20' : ''}`}>
-                        <span className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${c.avatar}`}>{c.initials}</span>
+                      <div key={c.initials} className={`flex items-center gap-3 rounded-lg px-3 py-2 ${i === 0 ? 'bg-muted' : ''}`}>
+                        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-medium text-muted-foreground ring-1 ring-border">{c.initials}</span>
                         <span className="flex-1 truncate text-sm font-medium">{c.name}</span>
-                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${c.tone}`}>{c.status}</span>
-                        <span className="w-7 text-right text-sm font-semibold tabular-nums">{c.score}</span>
+                        <span className={`text-xs ${i === 0 ? 'text-mint-foreground' : 'text-muted-foreground'}`}>{c.status}</span>
+                        <span className="w-8 text-right font-mono text-sm tabular-nums">{c.score}</span>
                       </div>
                     ))}
                   </div>
@@ -380,28 +355,23 @@ export default function HomePage() {
                 </div>
               </div>
               <div className="flex flex-1 flex-col p-7 sm:p-8">
-                <div className="mb-4 flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-mint/10 text-mint-foreground ring-1 ring-mint/25">
-                    <BarChart3 className="h-5 w-5" aria-hidden />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-mint-foreground">Rekryterare</p>
-                    <h3 className="text-xl font-semibold">För dig som rekryterar</h3>
-                  </div>
+                <div className="mb-4">
+                  <p className="mb-1 text-sm text-muted-foreground">Rekryterare</p>
+                  <h3 className="text-xl font-semibold">För dig som rekryterar</h3>
                 </div>
                 <p className="mb-6 text-muted-foreground">Gå från en hög ansökningar till en rangordnad lista. Varje kandidat får poäng, sammanfattning och kompetensgap, och du fattar beslutet.</p>
                 <ul className="mb-8 flex-1 space-y-3">
                   {['Publicera en annons på några minuter', 'Alla sökande rangordnade 0–100 med motivering', 'Namnet döljs för AI:n vid bedömningen', 'Chatt, intervjubokning och rättviseuppföljning'].map(item => (
-                    <li key={item} className="flex items-center gap-2.5 text-sm">
-                      <CheckCircle className="h-4 w-4 flex-shrink-0 text-mint-foreground" aria-hidden />
+                    <li key={item} className="flex items-center gap-2 text-sm">
+                      <Check className="h-4 w-4 flex-shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
                       {item}
                     </li>
                   ))}
                 </ul>
-                <Button asChild size="lg" className="h-11 w-full bg-mint text-[#13121C] hover:bg-mint/90">
-                  <Link href="/register?roll=rekryterare"><Briefcase className="mr-2 h-4 w-4" aria-hidden />Publicera en annons</Link>
+                <Button asChild size="lg" className="h-11 w-full">
+                  <Link href="/register?roll=rekryterare">Publicera en annons</Link>
                 </Button>
-                <p className="mt-2.5 text-center text-xs text-muted-foreground">Gratis att publicera och matcha</p>
+                <p className="mt-3 text-center text-xs text-muted-foreground">Gratis att publicera och matcha</p>
               </div>
             </div>
           </div>
@@ -450,7 +420,7 @@ export default function HomePage() {
               <AccordionItem
                 key={faq.id}
                 value={faq.id}
-                className="rounded-xl border border-border bg-card px-6 transition-colors hover:border-primary/30 data-[state=open]:border-primary/40"
+                className="rounded-xl border border-border bg-card px-6 transition-colors hover:border-foreground/20 data-[state=open]:border-foreground/20"
               >
                 <AccordionTrigger className="py-5 text-left text-base font-medium hover:no-underline">
                   {faq.q}
