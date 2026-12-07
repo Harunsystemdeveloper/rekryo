@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Cookie } from 'lucide-react'
 
 const COOKIE_KEY = 'mc_cookie_consent'
 
@@ -32,16 +31,13 @@ export function CookieBanner() {
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 p-4 sm:p-6 animate-in slide-in-from-bottom-4 fade-in duration-300">
-      <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-popover shadow-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div className="flex items-start gap-3 flex-1">
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10 mt-0.5">
-            <Cookie className="h-5 w-5 text-primary" />
-          </div>
+      <div className="mx-auto flex max-w-3xl flex-col items-start gap-4 rounded-xl border border-border bg-popover p-5 shadow-lg sm:flex-row sm:items-center">
+        <div className="flex-1">
           <div>
             <p className="text-sm font-medium">Vi använder cookies</p>
             <p className="text-sm text-muted-foreground mt-0.5">
               Vi använder nödvändiga cookies för att sajten ska fungera. Läs mer i vår{' '}
-              <Link href="/cookies" className="text-primary hover:underline">cookiepolicy</Link>.
+              <Link href="/cookies" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">cookiepolicy</Link>.
             </p>
           </div>
         </div>
