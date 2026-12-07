@@ -6,7 +6,14 @@ import { dbError } from '@/lib/api-errors'
 import { z } from 'zod'
 import { rateLimit } from '@/lib/rate-limit'
 
-const schema = z.object({ job_id: z.string().uuid(), seeker_id: z.string().uuid() })
+// Två steg: utan message skriver AI:n ett förslag som returneras utan att skickas. Med
+// message skickas exakt den texten, som rekryteraren har läst och kan ha ändrat. Samma
+// kontroller (annonsens ägare, kandidatens samtycke) gäller för båda stegen.
+const schema = z.object({
+  job_id: z.string().uuid(),
+  seeker_id: z.string().uuid(),
+  message: z.string().trim().min(1).max(2000).optional(),
+})
 
 export async function POST(req: Request) {
   const supabase = await createClient()
@@ -16,14 +23,15 @@ export async function POST(req: Request) {
   const { data: profile } = await supabase.from('profiles').select('user_type, full_name').eq('id', user.id).single()
   if (profile?.user_type !== 'recruiter') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  if (!rateLimit(`candidate-invite:${user.id}`, 30)) {
-    return NextResponse.json({ error: 'För många förfrågningar. Försök igen om en timme.' }, { status: 429 })
-  }
-
   const body = await req.json()
   const parsed = schema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: 'Ogiltig indata' }, { status: 400 })
-  const { job_id, seeker_id } = parsed.data
+  const { job_id, seeker_id, message: finalMessage } = parsed.data
+
+  const limitKey = finalMessage ? `candidate-invite:${user.id}` : `candidate-invite-draft:${user.id}`
+  if (!rateLimit(limitKey, 30)) {
+    return NextResponse.json({ error: 'För många förfrågningar. Försök igen om en timme.' }, { status: 429 })
+  }
 
   const { data: job } = await supabase.from('jobs').select('*').eq('id', job_id).eq('recruiter_id', user.id).single()
   if (!job) return NextResponse.json({ error: 'Jobb hittades inte' }, { status: 404 })
@@ -46,15 +54,36 @@ export async function POST(req: Request) {
   const matchingSkills = requiredSkills.filter(s => candidateSkills.includes(s))
   const matchScore = requiredSkills.length > 0 ? Math.round((matchingSkills.length / requiredSkills.length) * 100) : null
 
-  try {
-    const { message: outreachText, usage } = await generateOutreachMessage(
-      { title: job.title, description: job.description },
-      { name: seekerProfile?.full_name ?? 'Kandidat', skills: candidateSkills, experience_years: cv.experience_years },
-      matchingSkills,
-      company?.company_name ?? 'Vårt företag',
-      profile?.full_name ?? 'Rekryteraren'
-    )
+  // Steg 1: förslag. Skickas inte, men loggas som AI-beslut.
+  if (!finalMessage) {
+    try {
+      const { message: draft, usage } = await generateOutreachMessage(
+        { title: job.title, description: job.description },
+        { name: seekerProfile?.full_name ?? 'Kandidat', skills: candidateSkills, experience_years: cv.experience_years },
+        matchingSkills,
+        company?.company_name ?? 'Vårt företag',
+        profile?.full_name ?? 'Rekryteraren'
+      )
+      after(() => logAiDecision({
+        triggeredByUserId: user.id,
+        subjectUserId: seeker_id,
+        decisionType: 'candidate_summary',
+        jobId: job_id,
+        score: matchScore ?? undefined,
+        decisionSummary: `Skrev förslag på utskick till kandidat i talangpoolen (${matchingSkills.length} matchande kompetenser).`,
+        decisionData: { type: 'candidate_invite_draft', matching_skills: matchingSkills },
+        usage,
+      }))
+      return NextResponse.json({ draft })
+    } catch (error) {
+      console.error('Candidate invite draft error:', error)
+      return NextResponse.json({ error: 'Kunde inte skriva ett förslag' }, { status: 500 })
+    }
+  }
 
+  // Steg 2: skicka texten som rekryteraren har godkänt
+  const outreachText = finalMessage
+  try {
     // Konversationer skapas bara av servern (0022). Samtycket till talangpoolen är
     // kontrollerat ovan, och recruiter_id är alltid den inloggade rekryteraren.
     const { data: conversation, error: convErr } = await admin
@@ -93,25 +122,14 @@ export async function POST(req: Request) {
     await admin.from('notifications').insert({
       user_id: seeker_id,
       type: 'message',
-      title: 'Ett företag är intresserad av dig!',
+      title: 'Ett företag har skrivit till dig',
       body: `${company?.company_name ?? 'En rekryterare'} har skickat dig ett meddelande om tjänsten "${job.title}".`,
       href: '/messages',
     })
 
-    after(() => logAiDecision({
-      triggeredByUserId: user.id,
-      subjectUserId: seeker_id,
-      decisionType: 'candidate_summary',
-      jobId: job_id,
-      score: matchScore ?? undefined,
-      decisionSummary: `Genererade utskick till kandidat i talangpoolen (${matchingSkills.length} matchande kompetenser).`,
-      decisionData: { type: 'candidate_invite', matching_skills: matchingSkills },
-      usage,
-    }))
-
     return NextResponse.json({ invite, message: outreachText })
   } catch (error) {
     console.error('Candidate invite error:', error)
-    return NextResponse.json({ error: 'Kunde inte generera meddelande' }, { status: 500 })
+    return NextResponse.json({ error: 'Kunde inte skicka inbjudan' }, { status: 500 })
   }
 }
