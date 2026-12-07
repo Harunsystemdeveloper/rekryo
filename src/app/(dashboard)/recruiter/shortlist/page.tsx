@@ -1,11 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Star, MessageSquare, MapPin } from 'lucide-react'
 import type { Metadata } from 'next'
 import { ScoreExplainer } from '@/components/match/score-explainer'
 
@@ -30,82 +27,100 @@ export default async function ShortlistPage() {
     .eq('recruiter_id', user.id)
     .order('created_at', { ascending: false })
 
+  type ShortlistApp = {
+    id: string; status: string; match_score: number | null; ai_summary: string | null; skill_gaps: string[] | null
+    job: { id: string; title: string } | null
+    seeker: { id: string; full_name: string | null; avatar_url: string | null; headline: string | null; location: string | null } | null
+    cv: { skills: string[] | null; experience_years: number | null } | null
+  }
+
+  // Grupperat per annons, i den ordning annonserna senast fick en shortlistad kandidat
+  const groups = new Map<string, { job: { id: string; title: string } | null; items: { id: string; note: string | null; app: ShortlistApp }[] }>()
+  for (const item of shortlisted ?? []) {
+    const app = item.application as unknown as ShortlistApp | null
+    if (!app?.seeker) continue
+    const key = app.job?.id ?? 'okand'
+    if (!groups.has(key)) groups.set(key, { job: app.job, items: [] })
+    groups.get(key)!.items.push({ id: item.id, note: item.note, app })
+  }
+  const total = [...groups.values()].reduce((n, g) => n + g.items.length, 0)
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Shortlist</h1>
-        <p className="text-muted-foreground">{shortlisted?.length ?? 0} shortlistade kandidater</p>
+        <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Shortlist</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {total} {total === 1 ? 'kandidat' : 'kandidater'}
+          {groups.size > 0 && ` i ${groups.size} ${groups.size === 1 ? 'annons' : 'annonser'}`}
+        </p>
       </div>
 
-      {!shortlisted?.length ? (
-        <div className="text-center py-16 text-muted-foreground">
-          <Star className="h-12 w-12 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">Inga shortlistade kandidater</p>
-          <p className="text-sm mt-1">Shortlista kandidater från kandidatvyn för varje jobb.</p>
-          <Button className="mt-4" asChild>
-            <Link href="/recruiter/jobs">Gå till annonser</Link>
-          </Button>
-        </div>
+      {total === 0 ? (
+        <p className="border-y py-8 text-sm text-muted-foreground">
+          Du har inte shortlistat någon än. Det gör du i kandidatlistan för varje annons.{' '}
+          <Link href="/recruiter/jobs" className="font-medium text-foreground underline-offset-4 hover:underline">
+            Gå till dina annonser
+          </Link>
+        </p>
       ) : (
-        <div className="grid gap-4">
-          {shortlisted.map(item => {
-            const app = item.application as unknown as {
-              id: string; status: string; match_score: number | null; ai_summary: string | null; skill_gaps: string[] | null
-              job: { id: string; title: string } | null
-              seeker: { id: string; full_name: string | null; avatar_url: string | null; headline: string | null; location: string | null } | null
-              cv: { skills: string[] | null; experience_years: number | null } | null
-            } | null
-            if (!app?.seeker) return null
-            const initials = app.seeker.full_name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) ?? '?'
-            return (
-              <Card key={item.id} className="ring-2 ring-primary/20">
-                <CardContent className="pt-5 pb-5">
-                  <div className="flex items-start gap-4">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage src={app.seeker.avatar_url ?? ''} />
-                      <AvatarFallback className="bg-muted text-foreground ring-1 ring-border text-sm">{initials}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold">{app.seeker.full_name}</p>
-                      {app.seeker.headline && <p className="text-sm text-muted-foreground">{app.seeker.headline}</p>}
-                      {app.seeker.location && (
-                        <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <MapPin className="h-3 w-3" />{app.seeker.location}
-                        </p>
-                      )}
-                      {app.job && (
-                        <p className="text-xs text-primary mt-1">
-                          Sökte: <Link href={`/recruiter/jobs/${app.job.id}/candidates`} className="hover:underline">{app.job.title}</Link>
-                        </p>
-                      )}
-                      {app.ai_summary && <p className="text-sm text-muted-foreground mt-1 italic">{app.ai_summary}</p>}
-                      {app.cv?.skills && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {app.cv.skills.slice(0, 5).map(s => (
-                            <Badge key={s} variant="secondary" className="text-xs">{s}</Badge>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                      {app.match_score != null && (
-                        <div className="text-center">
-                          <p className="text-xl font-semibold tabular-nums text-primary">{app.match_score}%</p>
-                          <p className="text-xs text-muted-foreground">match</p>
-                          <ScoreExplainer variant="recruiter" className="mt-1" />
-                        </div>
-                      )}
-                      <Button size="sm" asChild>
-                        <Link href={`/messages?user=${app.seeker.id}`}>
-                          <MessageSquare className="mr-1 h-3.5 w-3.5" />Chatta
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })}
+        <div className="space-y-10">
+          {[...groups.entries()].map(([key, group]) => (
+            <section key={key} aria-labelledby={`job-${key}`}>
+              <div className="flex items-baseline justify-between gap-4 border-b pb-2">
+                <h2 id={`job-${key}`} className="text-base font-medium">
+                  {group.job ? (
+                    <Link href={`/recruiter/jobs/${group.job.id}/candidates`} className="rounded hover:underline focus-visible:outline-2">
+                      {group.job.title}
+                    </Link>
+                  ) : 'Annons som inte finns kvar'}
+                </h2>
+                <span className="text-xs tabular-nums text-muted-foreground">{group.items.length} shortlistade</span>
+              </div>
+              <ul className="divide-y">
+                {group.items.map(({ id, note, app }) => {
+                  const seeker = app.seeker!
+                  const initials = seeker.full_name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) ?? '?'
+                  const firstName = seeker.full_name?.split(' ')[0]
+                  const meta = [
+                    seeker.location,
+                    app.cv?.experience_years != null ? `${app.cv.experience_years} års erfarenhet` : null,
+                  ].filter(Boolean).join(' · ')
+                  return (
+                    <li key={id} className="flex flex-col gap-4 py-6 sm:flex-row sm:gap-5">
+                      <Avatar className="hidden h-10 w-10 flex-shrink-0 sm:flex">
+                        <AvatarImage src={seeker.avatar_url ?? ''} />
+                        <AvatarFallback className="bg-muted text-xs text-foreground ring-1 ring-border">{initials}</AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-base font-medium">{seeker.full_name}</h3>
+                        {seeker.headline && <p className="text-sm text-muted-foreground">{seeker.headline}</p>}
+                        {meta && <p className="mt-1 text-xs text-muted-foreground">{meta}</p>}
+                        {app.ai_summary && (
+                          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{app.ai_summary}</p>
+                        )}
+                        {app.cv?.skills && app.cv.skills.length > 0 && (
+                          <p className="mt-2 text-xs text-muted-foreground">{app.cv.skills.slice(0, 6).join(', ')}</p>
+                        )}
+                        {note && <p className="mt-2 text-sm"><span className="text-muted-foreground">Din anteckning:</span> {note}</p>}
+                      </div>
+                      <div className="flex flex-shrink-0 items-start gap-6 sm:flex-col sm:items-end sm:gap-3">
+                        {app.match_score != null && (
+                          <div className="sm:text-right">
+                            <p className="text-2xl font-semibold tabular-nums text-primary">{app.match_score}</p>
+                            <p className="text-xs text-muted-foreground">av 100 i matchning</p>
+                            <ScoreExplainer variant="recruiter" className="mt-1" />
+                          </div>
+                        )}
+                        <Button size="sm" variant="outline" asChild>
+                          <Link href={`/messages?user=${seeker.id}`}>{firstName ? `Skriv till ${firstName}` : 'Skriv till kandidaten'}</Link>
+                        </Button>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))}
         </div>
       )}
     </div>
