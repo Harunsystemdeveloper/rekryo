@@ -5,14 +5,14 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation'
-import { Card, CardContent } from '@/components/ui/card'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Loader2, Plus, X, Trash2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { FormSection, Optional, SkillList } from '@/components/recruiter/form-section'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import type { Job } from '@/types/database'
@@ -94,7 +94,7 @@ export function JobEditClient({ job }: { job: Job }) {
     if (!res.ok) {
       toast.error('Kunde inte spara', { description: typeof result.error === 'string' ? result.error : undefined })
     } else {
-      toast.success('Annons uppdaterad!')
+      toast.success('Ändringarna är sparade')
       router.push('/recruiter/jobs')
     }
     setLoading(false)
@@ -105,136 +105,149 @@ export function JobEditClient({ job }: { job: Job }) {
     setDeleting(true)
     const { error } = await supabase.from('jobs').delete().eq('id', job.id)
     if (error) {
-      toast.error('Kunde inte ta bort annons')
+      toast.error('Kunde inte ta bort annonsen')
       setDeleting(false)
     } else {
-      toast.success('Annons borttagen')
+      toast.success('Annonsen är borttagen')
       router.push('/recruiter/jobs')
     }
   }
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      {/* 1. Tjänsten */}
+      <FormSection number={1} title="Tjänsten" description="Titel, ort och nivå. Det är det kandidaterna ser först.">
+        <div className="space-y-2">
+          <Label htmlFor="title">Jobbtitel</Label>
+          <Input id="title" aria-invalid={!!errors.title} {...register('title')} />
+          {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Jobbtitel *</Label>
-            <Input {...register('title')} />
-            {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
+            <Label>Arbetsform <Optional /></Label>
+            <Select defaultValue={job.work_type ?? ''} onValueChange={(v) => setValue('work_type', v ?? '')}>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Välj arbetsform" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="remote">Distans</SelectItem>
+                <SelectItem value="hybrid">Hybrid</SelectItem>
+                <SelectItem value="on-site">På plats</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Arbetsform</Label>
-              <Select defaultValue={job.work_type ?? ''} onValueChange={(v) => setValue('work_type', v ?? '')}>
-                <SelectTrigger><SelectValue placeholder="Välj arbetsform" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="remote">Remote</SelectItem>
-                  <SelectItem value="hybrid">Hybrid</SelectItem>
-                  <SelectItem value="on-site">På plats</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Erfarenhetsnivå</Label>
-              <Select defaultValue={job.experience_level ?? ''} onValueChange={(v) => setValue('experience_level', v ?? '')}>
-                <SelectTrigger><SelectValue placeholder="Välj nivå" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ingen">Ingen erfarenhet krävs</SelectItem>
-                  <SelectItem value="1-2">1–2 års erfarenhet</SelectItem>
-                  <SelectItem value="3-5">3–5 års erfarenhet</SelectItem>
-                  <SelectItem value="5-10">5–10 års erfarenhet</SelectItem>
-                  <SelectItem value="10+">10+ års erfarenhet</SelectItem>
-                  <SelectItem value="chef">Chefsroll / Ledare</SelectItem>
-                  <SelectItem value="executive">Ledningsgrupp / C-nivå</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Ort</Label>
-              <Input placeholder="Stockholm" {...register('location')} />
-            </div>
-            <div className="space-y-2">
-              <Label>Status</Label>
-              <Select defaultValue={job.status} onValueChange={(v) => setValue('status', v ?? job.status)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="active">Aktiv</SelectItem>
-                  <SelectItem value="paused">Pausad</SelectItem>
-                  <SelectItem value="closed">Stängd</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Lön från (SEK/mån)</Label>
-              <Input type="number" {...register('salary_min')} />
-            </div>
-            <div className="space-y-2">
-              <Label>Lön till (SEK/mån)</Label>
-              <Input type="number" {...register('salary_max')} />
-            </div>
-          </div>
-
           <div className="space-y-2">
-            <Label>Sista ansökningsdag <span className="text-muted-foreground text-xs">(valfritt)</span></Label>
-            <Input type="date" {...register('deadline')} />
+            <Label>Erfarenhetsnivå <Optional /></Label>
+            <Select defaultValue={job.experience_level ?? ''} onValueChange={(v) => setValue('experience_level', v ?? '')}>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Välj nivå" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ingen">Ingen erfarenhet krävs</SelectItem>
+                <SelectItem value="1-2">1–2 års erfarenhet</SelectItem>
+                <SelectItem value="3-5">3–5 års erfarenhet</SelectItem>
+                <SelectItem value="5-10">5–10 års erfarenhet</SelectItem>
+                <SelectItem value="10+">10+ års erfarenhet</SelectItem>
+                <SelectItem value="chef">Chefsroll / Ledare</SelectItem>
+                <SelectItem value="executive">Ledningsgrupp / C-nivå</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
+        </div>
 
+        <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Kompetenser</Label>
-            <div className="flex gap-2">
-              <Input
-                placeholder="Lägg till kompetens..."
-                value={skillInput}
-                onChange={e => setSkillInput(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill() } }}
-              />
-              <Button type="button" variant="outline" size="icon" onClick={addSkill}>
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-            {skills.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-2">
-                {skills.map(s => (
-                  <Badge key={s} variant="secondary" className="gap-1">
-                    {s}
-                    <button type="button" onClick={() => setSkills(skills.filter(sk => sk !== s))}>
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                ))}
-              </div>
-            )}
+            <Label htmlFor="location">Ort <Optional /></Label>
+            <Input id="location" placeholder="t.ex. Göteborg" {...register('location')} />
           </div>
-
           <div className="space-y-2">
-            <Label>Jobbeskrivning *</Label>
-            <Textarea rows={6} {...register('description')} />
-            {errors.description && <p className="text-xs text-destructive">{errors.description.message}</p>}
+            <Label htmlFor="deadline">Sista ansökningsdag <Optional /></Label>
+            <Input id="deadline" type="date" {...register('deadline')} />
           </div>
+        </div>
+      </FormSection>
 
+      {/* 2. Status och lön */}
+      <FormSection number={2} title="Status och lön" description="Bara aktiva annonser syns i jobblistan för jobbsökare.">
+        <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Krav</Label>
-            <Textarea rows={3} {...register('requirements')} />
+            <Label>Status</Label>
+            <Select defaultValue={job.status} onValueChange={(v) => setValue('status', v ?? job.status)}>
+              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">Aktiv</SelectItem>
+                <SelectItem value="paused">Pausad</SelectItem>
+                <SelectItem value="closed">Stängd</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="salary_min">Lön från, SEK/mån <Optional /></Label>
+            <Input id="salary_min" type="number" inputMode="numeric" {...register('salary_min')} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="salary_max">Lön till, SEK/mån <Optional /></Label>
+            <Input id="salary_max" type="number" inputMode="numeric" {...register('salary_max')} />
+          </div>
+        </div>
+      </FormSection>
 
-          <div className="flex gap-3">
-            <Button type="submit" className="flex-1" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Spara ändringar
-            </Button>
-            <Button type="button" variant="destructive" onClick={deleteJob} disabled={deleting}>
-              {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-            </Button>
+      {/* 3. Kompetenser och krav */}
+      <FormSection number={3} title="Kompetenser och krav" description="AI:n rankar kandidaterna mot kompetenserna du anger här.">
+        <div className="space-y-2">
+          <Label htmlFor="skill-input">Kompetenser som krävs</Label>
+          <div className="flex gap-2">
+            <Input
+              id="skill-input"
+              placeholder="t.ex. Patientvård"
+              aria-describedby="skill-hint"
+              value={skillInput}
+              onChange={e => setSkillInput(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill() } }}
+            />
+            <Button type="button" variant="outline" onClick={addSkill}>Lägg till</Button>
           </div>
-        </form>
-      </CardContent>
-    </Card>
+          <p id="skill-hint" className="text-xs leading-relaxed text-muted-foreground">
+            Tryck Enter efter varje, eller separera med komma. Utan kompetenser får alla sökande 0 i matchning.
+          </p>
+          <SkillList skills={skills} onRemove={s => setSkills(skills.filter(sk => sk !== s))} />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="requirements">Formella krav <Optional /></Label>
+          <Textarea id="requirements" rows={3} {...register('requirements')} />
+        </div>
+      </FormSection>
+
+      {/* 4. Beskrivning */}
+      <FormSection number={4} title="Beskrivning" description="Rollen, ansvarsområden och vad ni erbjuder. Minst 50 tecken.">
+        <div className="space-y-2">
+          <Label htmlFor="description">Jobbeskrivning</Label>
+          <Textarea id="description" rows={8} aria-invalid={!!errors.description} {...register('description')} />
+          {errors.description && <p className="text-xs text-destructive">{errors.description.message}</p>}
+        </div>
+      </FormSection>
+
+      <div className="flex items-center gap-5 border-t pt-8">
+        <Button type="submit" disabled={loading}>
+          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          Spara ändringar
+        </Button>
+        <Link href="/recruiter/jobs" className="rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2">
+          Avbryt
+        </Link>
+      </div>
+
+      {/* Ta bort: åtskilt från spara, med konsekvensen utskriven */}
+      <div className="mt-12 flex flex-col gap-3 border-t pt-8 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-medium">Ta bort annonsen</p>
+          <p className="text-sm text-muted-foreground">Alla ansökningar till annonsen tas också bort. Det går inte att ångra.</p>
+        </div>
+        <Button type="button" variant="outline" onClick={deleteJob} disabled={deleting} className="text-destructive hover:text-destructive">
+          {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          Ta bort annonsen
+        </Button>
+      </div>
+    </form>
   )
 }

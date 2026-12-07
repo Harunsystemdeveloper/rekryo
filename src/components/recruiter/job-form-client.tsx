@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Loader2 } from 'lucide-react'
+import { FormSection, Optional, SkillList } from '@/components/recruiter/form-section'
 import { toast } from 'sonner'
 
 const schema = z.object({
@@ -320,23 +321,7 @@ export function JobFormClient() {
           <p id="skill-hint" className="text-xs leading-relaxed text-muted-foreground">
             Tryck Enter efter varje, eller separera med komma. Utan kompetenser får alla sökande 0 i matchning.
           </p>
-          {skills.length > 0 && (
-            <ul className="flex flex-wrap gap-1.5 pt-1" aria-label="Valda kompetenser">
-              {skills.map(s => (
-                <li key={s} className="flex items-center gap-1 rounded-md bg-muted py-0.5 pl-2 pr-1 text-sm">
-                  {s}
-                  <button
-                    type="button"
-                    onClick={() => setSkills(skills.filter(sk => sk !== s))}
-                    className="rounded px-1 text-muted-foreground hover:text-foreground focus-visible:outline-2"
-                    aria-label={`Ta bort ${s}`}
-                  >
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <SkillList skills={skills} onRemove={s => setSkills(skills.filter(sk => sk !== s))} />
         </div>
 
         <div className="space-y-2">
@@ -367,32 +352,3 @@ export function JobFormClient() {
   )
 }
 
-function Optional() {
-  return <span className="font-normal text-muted-foreground">(valfritt)</span>
-}
-
-// Ett avsnitt i formuläret: nummer, rubrik och förklaring i en smal vänsterspalt, fälten
-// till höger. Strukturen kommer från linjen ovanför, inte från en låda runt fälten.
-function FormSection({
-  number,
-  title,
-  description,
-  children,
-}: {
-  number: number
-  title: string
-  description: string
-  children: React.ReactNode
-}) {
-  const id = `section-${number}`
-  return (
-    <section aria-labelledby={id} className="grid gap-6 border-t py-8 lg:grid-cols-[13rem_1fr] lg:gap-12">
-      <div>
-        <p className="text-xs tabular-nums text-muted-foreground">{number}</p>
-        <h2 id={id} className="mt-1 text-base font-medium">{title}</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
-      </div>
-      <div className="min-w-0 space-y-5">{children}</div>
-    </section>
-  )
-}

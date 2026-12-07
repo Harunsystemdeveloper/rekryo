@@ -21,8 +21,8 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
   if (!job) notFound()
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold">Redigera annons</h1>
+    <div className="mx-auto max-w-4xl">
+      <h1 className="mb-8 text-[1.75rem] font-medium tracking-[-0.02em]">Redigera annons</h1>
       <JobEditClient job={job} />
     </div>
   )
