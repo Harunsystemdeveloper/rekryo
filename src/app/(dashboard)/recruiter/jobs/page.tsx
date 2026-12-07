@@ -1,20 +1,17 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Plus, MapPin, Users, Settings, FileText, Eye, Calendar, Share2 } from 'lucide-react'
 import type { Metadata } from 'next'
+import { WORK_TYPE_LABEL, formatShortDate } from '@/lib/utils'
 
 export const metadata: Metadata = { title: 'Mina annonser' }
 
 const statusLabels = { active: 'Aktiv', paused: 'Pausad', closed: 'Stängd' }
-const statusColors = {
-  active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-  paused: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  closed: 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400',
-}
+
+// Siffrorna står i egna högerställda kolumner på stora skärmar, så att listan går att
+// skumma uppifrån och ner. På mobil samlas de på en rad under titeln.
+const COLS = 'lg:grid-cols-[minmax(0,1fr)_7rem_6rem_6rem_auto]'
 
 export default async function RecruiterJobsPage() {
   const supabase = await createClient()
@@ -28,84 +25,76 @@ export default async function RecruiterJobsPage() {
     .order('created_at', { ascending: false })
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-8">
+      <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Mina annonser</h1>
-          <p className="text-muted-foreground">{jobs?.length ?? 0} annonser totalt</p>
+          <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Mina annonser</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{jobs?.length ?? 0} {jobs?.length === 1 ? 'annons' : 'annonser'}</p>
         </div>
         <Button asChild>
-          <Link href="/recruiter/jobs/new"><Plus className="mr-2 h-4 w-4" />Ny annons</Link>
+          <Link href="/recruiter/jobs/new">Ny annons</Link>
         </Button>
       </div>
 
       {!jobs?.length ? (
-        <div className="text-center py-16 text-muted-foreground">
-          <FileText className="h-12 w-12 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">Inga annonser ännu</p>
-          <Button className="mt-4" asChild>
-            <Link href="/recruiter/jobs/new">Skapa din första annons</Link>
-          </Button>
-        </div>
+        <p className="border-y py-8 text-sm text-muted-foreground">
+          Du har inga annonser än.{' '}
+          <Link href="/recruiter/jobs/new" className="font-medium text-foreground underline-offset-4 hover:underline">
+            Skapa en annons
+          </Link>
+        </p>
       ) : (
-        <div className="grid gap-4">
-          {jobs.map(job => {
-            const appCount = Array.isArray(job.application_count) ? job.application_count[0]?.count ?? 0 : 0
-            return (
-              <Card key={job.id} className="panel-hover">
-                <CardContent className="pt-5 pb-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-semibold text-base">{job.title}</h3>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${statusColors[job.status as keyof typeof statusColors]}`}>
-                          {statusLabels[job.status as keyof typeof statusLabels]}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-3 mt-2 text-sm text-muted-foreground">
-                        {job.location && (
-                          <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{job.location}</span>
-                        )}
-                        {job.work_type && <Badge variant="outline" className="text-xs">{job.work_type}</Badge>}
-                        <span className="flex items-center gap-1">
-                          <Users className="h-3 w-3" />{appCount} ansökning{appCount !== 1 ? 'ar' : ''}
-                        </span>
-                        {(job.views ?? 0) > 0 && (
-                          <span className="flex items-center gap-1">
-                            <Eye className="h-3 w-3" />{job.views} visning{job.views !== 1 ? 'ar' : ''}
-                          </span>
-                        )}
-                        {job.deadline && (
-                          <span className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
-                            Sista dag: {new Date(job.deadline).toLocaleDateString('sv-SE')}
-                          </span>
-                        )}
-                      </div>
-                      {job.skills_required && job.skills_required.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {job.skills_required.slice(0, 4).map((s: string) => (
-                            <Badge key={s} variant="secondary" className="text-xs">{s}</Badge>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex gap-2 flex-shrink-0">
-                      <Button size="sm" asChild>
-                        <Link href={`/recruiter/jobs/${job.id}/candidates`}><Users className="h-3.5 w-3.5 mr-1" />Kandidater</Link>
-                      </Button>
-                      <Button size="sm" variant="ghost" asChild title="Publik annonsssida">
-                        <Link href={`/jobs/${job.id}`} target="_blank"><Share2 className="h-3.5 w-3.5" /></Link>
-                      </Button>
-                      <Button size="sm" variant="ghost" asChild>
-                        <Link href={`/recruiter/jobs/${job.id}/edit`}><Settings className="h-3.5 w-3.5" /></Link>
-                      </Button>
-                    </div>
+        <div>
+          <div className={`hidden gap-6 border-b pb-2 text-xs text-muted-foreground lg:grid ${COLS}`} aria-hidden>
+            <span>Annons</span>
+            <span className="text-right">Ansökningar</span>
+            <span className="text-right">Visningar</span>
+            <span className="text-right">Sista dag</span>
+            <span className="w-[17rem]" />
+          </div>
+          <ul className="divide-y border-b lg:border-t-0 border-t">
+            {jobs.map(job => {
+              const appCount = Array.isArray(job.application_count) ? job.application_count[0]?.count ?? 0 : 0
+              const views = job.views ?? 0
+              const status = job.status as keyof typeof statusLabels
+              const meta = [job.location, job.work_type ? (WORK_TYPE_LABEL[job.work_type] ?? job.work_type) : null].filter(Boolean)
+              const deadline = job.deadline ? formatShortDate(job.deadline) : '–'
+              return (
+                <li key={job.id} className={`grid gap-3 py-5 lg:items-center lg:gap-6 ${COLS}`}>
+                  <div className="min-w-0">
+                    <Link href={`/recruiter/jobs/${job.id}/candidates`} className="rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
+                      <h2 className="text-base font-medium">{job.title}</h2>
+                    </Link>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      <span className={status === 'active' ? 'text-foreground' : undefined}>{statusLabels[status] ?? job.status}</span>
+                      {meta.length > 0 && ` · ${meta.join(' · ')}`}
+                    </p>
+                    {job.skills_required && job.skills_required.length > 0 && (
+                      <p className="mt-1 truncate text-xs text-muted-foreground">{job.skills_required.slice(0, 5).join(', ')}</p>
+                    )}
+                    <p className="mt-2 text-xs tabular-nums text-muted-foreground lg:hidden">
+                      {appCount} {appCount === 1 ? 'ansökan' : 'ansökningar'} · {views} {views === 1 ? 'visning' : 'visningar'}
+                      {job.deadline && ` · Sista dag ${deadline}`}
+                    </p>
                   </div>
-                </CardContent>
-              </Card>
-            )
-          })}
+                  <span className="hidden text-right text-sm tabular-nums lg:block">{appCount}</span>
+                  <span className="hidden text-right text-sm tabular-nums text-muted-foreground lg:block">{views}</span>
+                  <span className="hidden text-right text-sm tabular-nums text-muted-foreground lg:block">{deadline}</span>
+                  <div className="flex items-center gap-5 lg:w-[17rem] lg:justify-end">
+                    <Button size="sm" variant="outline" asChild>
+                      <Link href={`/recruiter/jobs/${job.id}/candidates`}>Kandidater</Link>
+                    </Button>
+                    <Link href={`/jobs/${job.id}`} target="_blank" className="rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2">
+                      Visa annons
+                    </Link>
+                    <Link href={`/recruiter/jobs/${job.id}/edit`} className="rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2">
+                      Redigera
+                    </Link>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       )}
     </div>
