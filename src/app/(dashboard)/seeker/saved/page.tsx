@@ -1,10 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { MapPin, Bookmark } from 'lucide-react'
+import { WORK_TYPE_LABEL, formatShortDate } from '@/lib/utils'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Sparade jobb' }
@@ -32,22 +30,21 @@ export default async function SavedJobsPage() {
   const companyMap = new Map((companyProfiles ?? []).map(c => [c.recruiter_id, c.company_name]))
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Sparade jobb</h1>
-        <p className="text-muted-foreground">{saved?.length ?? 0} sparade jobb</p>
+        <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Sparade jobb</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{saved?.length ?? 0} sparade</p>
       </div>
 
       {!saved?.length ? (
-        <div className="text-center py-16 text-muted-foreground">
-          <Bookmark className="h-12 w-12 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">Inga sparade jobb</p>
-          <Link href="/seeker/jobs" className="text-primary text-sm hover:underline mt-2 inline-block">
-            Bläddra bland jobb
+        <p className="border-y py-8 text-sm text-muted-foreground">
+          Du har inte sparat något jobb än. Spara ett jobb från listan så hamnar det här.{' '}
+          <Link href="/seeker/jobs" className="font-medium text-foreground underline-offset-4 hover:underline">
+            Se lediga jobb
           </Link>
-        </div>
+        </p>
       ) : (
-        <div className="grid gap-4">
+        <ul className="divide-y border-y">
           {saved.map((item) => {
             const job = item.job as unknown as {
               id: string; title: string; location: string | null
@@ -55,46 +52,37 @@ export default async function SavedJobsPage() {
             } | null
             if (!job) return null
             const companyName = companyMap.get(job.recruiter_id) ?? 'Okänt företag'
+            const open = job.status === 'active'
+            const meta = [job.location, job.work_type ? (WORK_TYPE_LABEL[job.work_type] ?? job.work_type) : null].filter(Boolean).join(' · ')
             return (
-              <Card key={item.id}>
-                <CardContent className="pt-5 pb-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <Link href={`/seeker/jobs/${job.id}`} className="hover:underline">
-                        <h3 className="font-semibold">{job.title}</h3>
-                      </Link>
-                      <p className="text-sm text-muted-foreground">{companyName}</p>
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {job.location && (
-                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <MapPin className="h-3 w-3" />{job.location}
-                          </span>
-                        )}
-                        {job.work_type && <Badge variant="outline" className="text-xs">{job.work_type}</Badge>}
-                        {job.status !== 'active' && <Badge variant="destructive" className="text-xs">Stängd</Badge>}
-                      </div>
-                      {job.skills_required && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {job.skills_required.slice(0, 4).map(s => (
-                            <Badge key={s} variant="secondary" className="text-xs">{s}</Badge>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex flex-col gap-2 flex-shrink-0">
-                      <Button size="sm" asChild disabled={job.status !== 'active'}>
-                        <Link href={`/seeker/jobs/${job.id}`}>Ansök</Link>
-                      </Button>
-                      <p className="text-xs text-muted-foreground text-right">
-                        {new Date(item.created_at).toLocaleDateString('sv-SE')}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <li key={item.id} className="flex flex-col gap-4 py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+                <div className="min-w-0 flex-1">
+                  <Link href={`/seeker/jobs/${job.id}`} className="rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
+                    <h2 className="text-base font-medium">{job.title}</h2>
+                  </Link>
+                  <p className="text-sm text-muted-foreground">{companyName}</p>
+                  {meta && <p className="mt-1 text-xs text-muted-foreground">{meta}</p>}
+                  {job.skills_required && job.skills_required.length > 0 && (
+                    <p className="mt-2 text-xs text-muted-foreground">{job.skills_required.slice(0, 4).join(', ')}</p>
+                  )}
+                  {!open && <p className="mt-2 text-xs text-muted-foreground">Annonsen är stängd</p>}
+                </div>
+                <div className="flex flex-shrink-0 items-center gap-4 sm:flex-col sm:items-end sm:gap-2">
+                  {open ? (
+                    <Button size="sm" asChild>
+                      <Link href={`/seeker/jobs/${job.id}`}>Ansök</Link>
+                    </Button>
+                  ) : (
+                    <Link href={`/seeker/jobs/${job.id}`} className="text-sm font-medium underline-offset-4 hover:underline">
+                      Visa annonsen
+                    </Link>
+                  )}
+                  <p className="text-xs text-muted-foreground">Sparad {formatShortDate(item.created_at)}</p>
+                </div>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
     </div>
   )
