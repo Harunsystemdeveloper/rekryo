@@ -2,35 +2,25 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
-import { Briefcase, ArrowRight, Home } from 'lucide-react'
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main className="flex-1 flex items-center justify-center px-6 py-20">
-        <div className="text-center max-w-md">
-          <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 mx-auto mb-6">
-            <Briefcase className="h-9 w-9 text-primary" />
-          </div>
-          <p className="text-8xl font-black text-primary mb-4">404</p>
-          <h1 className="text-2xl font-bold mb-3">Sidan hittades inte</h1>
-          <p className="text-muted-foreground mb-8 leading-relaxed">
-            Den här sidan verkar inte finnas — precis som rätt kandidat innan Rekryo.
+      <main className="mx-auto flex w-full max-w-5xl flex-1 items-center px-6 py-24">
+        <div className="max-w-md">
+          <p className="text-sm tabular-nums text-muted-foreground">404</p>
+          <h1 className="mt-2 text-[2rem] font-medium leading-tight tracking-[-0.02em]">Sidan finns inte</h1>
+          <p className="mt-3 leading-relaxed text-muted-foreground">
+            Adressen kan vara felstavad, eller så har sidan flyttats eller tagits bort.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <div className="mt-8 flex flex-wrap items-center gap-5">
             <Button asChild>
-              <Link href="/">
-                <Home className="mr-2 h-4 w-4" />
-                Tillbaka till startsidan
-              </Link>
+              <Link href="/">Till startsidan</Link>
             </Button>
-            <Button variant="outline" asChild>
-              <Link href="/register">
-                Skapa konto
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
+            <Link href="/about" className="rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2">
+              Om Rekryo
+            </Link>
           </div>
         </div>
       </main>
