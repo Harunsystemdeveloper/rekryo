@@ -413,3 +413,73 @@ ${UNTRUSTED_INPUT_RULE}`,
   const parsed = JSON.parse(text.replace(/```json\n?|\n?```/g, '').trim())
   return { message: parsed.message as string, usage: message.usage }
 }
+
+export interface ExternalJobMatch {
+  job_id: string
+  score: number
+  matching: string[]
+  missing: string[]
+  verdict: string
+}
+
+// Bedömer annonser från Arbetsförmedlingen mot kandidatens profil. Annonserna saknar oftast
+// en strukturerad kompetenslista, så modellen läser kraven ur texten. Kandidatens namn
+// skickas aldrig med, samma princip som vid övrig matchning. Bedömningen visas bara för
+// kandidaten själv och sparas inte på någon ansökan.
+export async function matchExternalJobs(
+  candidate: { skills: string[]; experience_years: number | null; summary: string | null },
+  jobs: Array<{ id: string; title: string; employer: string | null; description: string; skills: string[] }>
+) {
+  const jobList = jobs.map(j => ({
+    job_id: j.id,
+    title: j.title,
+    employer: j.employer ?? '',
+    listed_skills: j.skills,
+    text: j.description.slice(0, 2500),
+  }))
+
+  const message = await anthropic.messages.create({
+    model: 'claude-haiku-4-5-20251001',
+    max_tokens: 2500,
+    system: `Du är en rekryteringsanalytiker. Bedöm hur väl en kandidat passar varje jobbannons.
+
+För varje annons:
+1. Läs ut annonsens viktigaste krav (kompetenser, erfarenhet, utbildning, certifikat) ur titeln, listan och texten.
+2. "matching": krav ur annonsen som kandidaten uppfyller enligt sina kompetenser eller sin sammanfattning. Räkna rimliga synonymer som träff.
+3. "missing": krav ur annonsen som kandidaten inte visar.
+4. "score" 0-100: hur väl kandidaten passar, med tyngdpunkt på kompetens och erfarenhet.
+5. "verdict": en saklig mening på svenska om varför.
+
+REGLER:
+- "matching" och "missing" får ENDAST innehålla krav som faktiskt står i annonsen. Hitta aldrig på krav.
+- Högst 5 poster i varje lista, korta namn (högst 4 ord).
+- Bedöm varje annons för sig.
+
+Returnera ENDAST JSON:
+{ "matches": [ { "job_id": "id", "score": 65, "matching": ["..."], "missing": ["..."], "verdict": "..." } ] }
+${UNTRUSTED_INPUT_RULE}`,
+    messages: [{
+      role: 'user',
+      content: `${untrusted('cv', `Kompetenser: ${candidate.skills.join(', ') || '(inga angivna)'}\nErfarenhet: ${candidate.experience_years ?? 'okänt'} år\nSammanfattning: ${candidate.summary ?? ''}`)}\n\nAnnonser:\n${untrusted('job', JSON.stringify(jobList, null, 2))}`,
+    }],
+  })
+
+  const text = message.content[0].type === 'text' ? message.content[0].text : ''
+  const parsed = JSON.parse(text.replace(/```json\n?|\n?```/g, '').trim()) as { matches?: unknown }
+
+  // Modellens svar är otillförlitligt: bara annonser som skickades in, poäng 0-100, korta listor
+  const allowed = new Set(jobs.map(j => j.id))
+  const list = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim().length > 0).map(x => x.trim().slice(0, 60)).slice(0, 5) : []
+  const matches: ExternalJobMatch[] = (Array.isArray(parsed.matches) ? parsed.matches : [])
+    .filter((m): m is Record<string, unknown> => !!m && typeof m === 'object' && allowed.has(String((m as Record<string, unknown>).job_id)) && Number.isFinite(Number((m as Record<string, unknown>).score)))
+    .map(m => ({
+      job_id: String(m.job_id),
+      score: Math.min(100, Math.max(0, Math.round(Number(m.score)))),
+      matching: list(m.matching),
+      missing: list(m.missing),
+      verdict: typeof m.verdict === 'string' ? m.verdict.trim().slice(0, 300) : '',
+    }))
+
+  return { matches, usage: message.usage }
+}
