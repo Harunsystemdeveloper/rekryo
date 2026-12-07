@@ -1,17 +1,10 @@
 'use client'
 
 import { useMemo } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  LineChart, Line, PieChart, Pie, Cell, CartesianGrid
+  LineChart, Line, CartesianGrid
 } from 'recharts'
-import {
-  TrendingUp, Users, Briefcase, Star, Eye, Clock,
-  CheckCircle2, XCircle, BarChart2, Timer, Gauge, PiggyBank, Info, DollarSign, Send, MailOpen, Reply
-} from 'lucide-react'
 
 interface Job {
   id: string
@@ -37,14 +30,6 @@ interface TimeEvent {
   created_at: string
 }
 
-interface AiCostLog {
-  model_id: string
-  input_tokens: number | null
-  output_tokens: number | null
-  estimated_cost_usd: number | null
-  created_at: string
-}
-
 interface InviteRow {
   id: string
   opened_at: string | null
@@ -66,18 +51,13 @@ function avg(nums: number[]): number | null {
 
 function formatDuration(hours: number | null): string {
   if (hours == null) return '—'
+  const one = (n: number) => n.toLocaleString('sv-SE', { maximumFractionDigits: 1 })
   if (hours < 1) return `${Math.round(hours * 60)} min`
-  if (hours < 48) return `${hours.toFixed(1)} tim`
-  return `${(hours / 24).toFixed(1)} dagar`
+  if (hours < 48) return `${one(hours)} tim`
+  return `${one(hours / 24)} dagar`
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  pending: '#94a3b8',
-  reviewed: '#60a5fa',
-  shortlisted: '#a78bfa',
-  accepted: '#34d399',
-  rejected: '#f87171',
-}
+const STATUS_ORDER = ['pending', 'reviewed', 'shortlisted', 'accepted', 'rejected'] as const
 
 const STATUS_LABELS: Record<string, string> = {
   pending: 'Ny',
@@ -93,48 +73,36 @@ export function RecruiterAnalyticsClient({
   shortlistCount,
   shortlistEvents = [],
   interviewEvents = [],
-  aiCostLogs = [],
   invites = [],
+  generatedAt,
 }: {
   jobs: Job[]
   applications: Application[]
   shortlistCount: number
   shortlistEvents?: TimeEvent[]
   interviewEvents?: TimeEvent[]
-  aiCostLogs?: AiCostLog[]
   invites?: InviteRow[]
+  /** Tidpunkten sidan hämtades på servern, så att veckoindelningen blir densamma i server och webbläsare */
+  generatedAt: string
 }) {
-  // Veckovis ansökningar (senaste 8 veckor)
+  // Ansökningar per vecka, de senaste 8 veckorna. Varje stapel är sju dagar bakåt från idag
+  // och märks med veckans första dag ("3 nov"), så att två veckor aldrig delar etikett.
   const weeklyData = useMemo(() => {
-    const weeks: Record<string, number> = {}
-    const now = new Date()
-    for (let i = 7; i >= 0; i--) {
-      const d = new Date(now)
-      d.setDate(d.getDate() - i * 7)
-      const key = `v${Math.ceil((d.getDate()) / 7)}-${d.getMonth() + 1}`
-      weeks[key] = 0
-    }
-    applications.forEach(a => {
-      const d = new Date(a.created_at)
-      const weeksAgo = Math.floor((now.getTime() - d.getTime()) / (7 * 24 * 60 * 60 * 1000))
-      if (weeksAgo <= 7) {
-        const key = `v${Math.ceil((d.getDate()) / 7)}-${d.getMonth() + 1}`
-        weeks[key] = (weeks[key] ?? 0) + 1
+    const WEEK = 7 * 24 * 60 * 60 * 1000
+    const now = new Date(generatedAt).getTime()
+    const buckets = Array.from({ length: 8 }, (_, i) => {
+      const start = new Date(now - (8 - i) * WEEK)
+      return {
+        week: start.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }).replace('.', ''),
+        count: 0,
       }
     })
-    return Object.entries(weeks).map(([week, count]) => ({ week, count }))
-  }, [applications])
-
-  // Pipeline-fördelning
-  const pipelineData = useMemo(() => {
-    const counts: Record<string, number> = {}
-    applications.forEach(a => { counts[a.status] = (counts[a.status] ?? 0) + 1 })
-    return Object.entries(counts).map(([status, value]) => ({
-      name: STATUS_LABELS[status] ?? status,
-      value,
-      color: STATUS_COLORS[status] ?? '#94a3b8',
-    }))
-  }, [applications])
+    applications.forEach(a => {
+      const weeksAgo = Math.floor((now - new Date(a.created_at).getTime()) / WEEK)
+      if (weeksAgo >= 0 && weeksAgo < 8) buckets[7 - weeksAgo].count++
+    })
+    return buckets
+  }, [applications, generatedAt])
 
   // Matchpoängsfördelning (buckets)
   const scoreDistribution = useMemo(() => {
@@ -204,12 +172,6 @@ export function RecruiterAnalyticsClient({
   const matchedApplicationCount = applications.filter(a => a.match_score != null).length
   const estimatedHoursSaved = Math.round((matchedApplicationCount * ASSUMED_MANUAL_MINUTES_PER_CANDIDATE) / 60 * 10) / 10
 
-  // ── Steg 7: AI-kostnader ──
-  const totalAiCost = useMemo(() => aiCostLogs.reduce((s, l) => s + (l.estimated_cost_usd ?? 0), 0), [aiCostLogs])
-  const sonnetCalls = useMemo(() => aiCostLogs.filter(l => l.model_id.includes('sonnet')).length, [aiCostLogs])
-  const haikuCalls = useMemo(() => aiCostLogs.filter(l => l.model_id.includes('haiku')).length, [aiCostLogs])
-  const avgCostPerMatch = aiCostLogs.length > 0 ? totalAiCost / aiCostLogs.length : null
-
   // ── Steg 8: Kandidataktivering ──
   const inviteCount = invites.length
   const openedCount = invites.filter(i => i.opened_at).length
@@ -219,451 +181,201 @@ export function RecruiterAnalyticsClient({
 
   // KPI-nyckeltal
   const totalApps = applications.length
-  const acceptedApps = applications.filter(a => a.status === 'accepted').length
-  const conversionRate = totalApps > 0 ? Math.round((acceptedApps / totalApps) * 100) : 0
   const avgScore = applications.filter(a => a.match_score != null).length > 0
     ? Math.round(applications.filter(a => a.match_score != null).reduce((s, a) => s + (a.match_score ?? 0), 0) / applications.filter(a => a.match_score != null).length)
     : null
   const activeJobs = jobs.filter(j => j.status === 'active').length
   const totalViews = jobs.reduce((s, j) => s + j.views, 0)
 
+  const scoredCount = applications.filter(a => a.match_score != null).length
+  const statusRows = STATUS_ORDER.map(key => {
+    const count = applications.filter(a => a.status === key).length
+    return { key, label: STATUS_LABELS[key], value: count, note: totalApps > 0 ? `${Math.round((count / totalApps) * 100)} %` : undefined }
+  })
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <BarChart2 className="h-6 w-6 text-primary" />
-        <div>
-          <h1 className="text-2xl font-bold">Analytics</h1>
-          <p className="text-muted-foreground text-sm">Rekryteringsstatistik och pipeline-analys</p>
-        </div>
-      </div>
-
-      {/* KPI-kort */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Aktiva annonser</CardTitle>
-            <Briefcase className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{activeJobs}</div>
-            <p className="text-xs text-muted-foreground">{jobs.length} totalt</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Totala ansökningar</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalApps}</div>
-            <p className="text-xs text-muted-foreground">{shortlistCount} shortlistade</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Konverteringsgrad</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{conversionRate}%</div>
-            <p className="text-xs text-muted-foreground">{acceptedApps} accepterade</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Snitt matchpoäng</CardTitle>
-            <Star className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{avgScore != null ? `${avgScore}%` : '—'}</div>
-            <p className="text-xs text-muted-foreground">{totalViews} annonsvisningar</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Steg 4: Mätbara resultat */}
+    <div className="space-y-12">
       <div>
-        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-          <Gauge className="h-5 w-5 text-primary" />
-          Mätbara resultat
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Tid till första matchning</CardTitle>
-              <Timer className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{formatDuration(timeToFirstMatchHours)}</div>
-              <p className="text-xs text-muted-foreground">från ansökan till AI-poäng</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Tid till shortlist</CardTitle>
-              <Timer className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{formatDuration(timeToShortlistHours)}</div>
-              <p className="text-xs text-muted-foreground">från ansökan till shortlist</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Går vidare till intervju</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{interviewRate}%</div>
-              <p className="text-xs text-muted-foreground">
-                {formatDuration(timeToInterviewHours)} i snitt till bokning
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Får erbjudande</CardTitle>
-              <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{offerRate}%</div>
-              <p className="text-xs text-muted-foreground">{offerCount} av {totalApps} ansökningar</p>
-            </CardContent>
-          </Card>
-        </div>
+        <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Analytics</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Statistik för dina annonser och ansökningar</p>
       </div>
 
-      {/* Kvalitet: matchpoäng anställda vs ej anställda */}
-      {(avgScoreHired != null || avgScoreNotHired != null) && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Star className="h-4 w-4 text-primary" />
-              Matchpoäng: anställda vs. ej anställda
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-xs text-muted-foreground">
-              Om AI-matchningen faktiskt förutsäger utfall bör anställda kandidater i snitt ha haft högre poäng.
-            </p>
-            <div className="space-y-2">
-              <div>
-                <div className="flex items-center justify-between text-sm mb-1">
-                  <span>Anställda</span>
-                  <span className="font-semibold">{avgScoreHired != null ? `${Math.round(avgScoreHired)}%` : '—'}</span>
-                </div>
-                <Progress value={avgScoreHired ?? 0} className="h-2" />
-              </div>
-              <div>
-                <div className="flex items-center justify-between text-sm mb-1">
-                  <span>Ej anställda (avvisade)</span>
-                  <span className="font-semibold">{avgScoreNotHired != null ? `${Math.round(avgScoreNotHired)}%` : '—'}</span>
-                </div>
-                <Progress value={avgScoreNotHired ?? 0} className="h-2" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      {/* Nyckeltal: två rader utan kort, med hårfina avdelare */}
+      <StatRow title="Översikt">
+        <Stat label="Aktiva annonser" value={activeJobs} note={`${jobs.length} totalt`} />
+        <Stat label="Ansökningar" value={totalApps} note={`${shortlistCount} shortlistade`} />
+        <Stat label="Snitt matchpoäng" value={avgScore != null ? avgScore : '–'} note={scoredCount > 0 ? `${scoredCount} bedömda` : 'Ingen bedömd än'} />
+        <Stat label="Annonsvisningar" value={totalViews} />
+      </StatRow>
 
-      {/* ROI-vy */}
-      <Card className="border-primary/20 bg-primary/5">
-        <CardHeader>
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <PiggyBank className="h-4 w-4 text-primary" />
-            Uppskattad tidsbesparing
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="text-3xl font-semibold tabular-nums text-primary">~{estimatedHoursSaved} timmar</div>
-          <p className="text-xs text-muted-foreground flex items-start gap-1.5">
-            <Info className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
-            Uppskattning baserad på ett antagande: manuell CV-granskning tar ~{ASSUMED_MANUAL_MINUTES_PER_CANDIDATE} minuter per kandidat.
-            {' '}AI matchade {matchedApplicationCount} kandidater automatiskt, vilket sparade uppskattningsvis den tiden. Övriga siffror på denna sida är faktiska mätvärden, inte uppskattningar.
-          </p>
-        </CardContent>
-      </Card>
+      <StatRow title="Resultat">
+        <Stat label="Tid till första matchning" value={formatDuration(timeToFirstMatchHours)} note="Från ansökan till AI-poäng" />
+        <Stat label="Tid till shortlist" value={formatDuration(timeToShortlistHours)} note="Från ansökan till shortlist" />
+        <Stat label="Går vidare till intervju" value={`${interviewRate} %`} note={`${formatDuration(timeToInterviewHours)} i snitt till bokning`} />
+        <Stat label="Får erbjudande" value={`${offerRate} %`} note={`${offerCount} av ${totalApps} ansökningar`} />
+      </StatRow>
 
-      {/* Steg 7: AI-kostnader (admin-vy över faktisk AI-spend) */}
-      {aiCostLogs.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <DollarSign className="h-4 w-4 text-primary" />
-              AI-kostnader — dina matchningar
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div>
-                <p className="text-xl font-bold">${totalAiCost.toFixed(3)}</p>
-                <p className="text-xs text-muted-foreground">total kostnad (senaste 500)</p>
-              </div>
-              <div>
-                <p className="text-xl font-bold">${avgCostPerMatch != null ? avgCostPerMatch.toFixed(4) : '—'}</p>
-                <p className="text-xs text-muted-foreground">snitt per matchning</p>
-              </div>
-              <div>
-                <p className="text-xl font-bold">{sonnetCalls}</p>
-                <p className="text-xs text-muted-foreground">Sonnet-anrop (toppkandidater)</p>
-              </div>
-              <div>
-                <p className="text-xl font-bold">{haikuCalls}</p>
-                <p className="text-xs text-muted-foreground">Haiku-anrop (mittskikt, billigare)</p>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground flex items-start gap-1.5 border-t pt-2">
-              <Info className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
-              Verklig kostnad baserad på faktisk token-användning per AI-anrop, inte en uppskattning. Kandidater under matchningströskeln och cachade omkörningar (oförändrat underlag) kostar ingenting alls och räknas inte in här.
-            </p>
-          </CardContent>
-        </Card>
-      )}
+      {/* Huvuddiagram i full bredd */}
+      <Section title="Ansökningar per vecka" description="De senaste 8 veckorna">
+        {totalApps === 0 ? (
+          <Empty>Inga ansökningar än</Empty>
+        ) : (
+          <ResponsiveContainer width="100%" height={260}>
+            <LineChart data={weeklyData} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+              <CartesianGrid vertical={false} stroke="var(--border)" />
+              <XAxis dataKey="week" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+              <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
+              <Tooltip formatter={(v) => [v, 'Ansökningar']} contentStyle={TOOLTIP_STYLE} cursor={{ stroke: 'var(--border)' }} />
+              <Line type="monotone" dataKey="count" stroke="var(--primary)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        )}
+      </Section>
 
-      {/* Steg 8: Kandidataktivering (passiv talangpool-outreach) */}
-      {inviteCount > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Send className="h-4 w-4 text-primary" />
-              Kandidataktivering — utskick till talangpoolen
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <p className="text-xl font-bold">{inviteCount}</p>
-                <p className="text-xs text-muted-foreground flex items-center gap-1"><Send className="h-3 w-3" />Skickade inbjudningar</p>
-              </div>
-              <div>
-                <p className="text-xl font-bold">{openRate}%</p>
-                <p className="text-xs text-muted-foreground flex items-center gap-1"><MailOpen className="h-3 w-3" />Öppningsfrekvens</p>
-              </div>
-              <div>
-                <p className="text-xl font-bold">{responseRate}%</p>
-                <p className="text-xs text-muted-foreground flex items-center gap-1"><Reply className="h-3 w-3" />Svarsfrekvens</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <div className="grid gap-12 lg:grid-cols-2">
+        <Section title="Status" description="Var ansökningarna står just nu">
+          {totalApps === 0 ? <Empty>Inga ansökningar än</Empty> : <BarList rows={statusRows} max={Math.max(...statusRows.map(r => r.value), 1)} />}
+        </Section>
 
-      {/* Grafer – rad 1 */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Veckovis ansökningar */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Clock className="h-4 w-4 text-primary" />
-              Ansökningar per vecka (8 veckor)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {totalApps === 0 ? (
-              <div className="h-48 flex items-center justify-center text-sm text-muted-foreground">
-                Inga ansökningar ännu
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height={200}>
-                <LineChart data={weeklyData}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis dataKey="week" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                  <Tooltip formatter={(v) => [v, 'Ansökningar']} />
-                  <Line
-                    type="monotone"
-                    dataKey="count"
-                    stroke="var(--chart-1)"
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
-                    activeDot={{ r: 5 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Pipeline-status (pie) */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Users className="h-4 w-4 text-primary" />
-              Pipeline-fördelning
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {pipelineData.length === 0 ? (
-              <div className="h-48 flex items-center justify-center text-sm text-muted-foreground">
-                Inga ansökningar ännu
-              </div>
-            ) : (
-              <div className="flex items-center gap-4">
-                <ResponsiveContainer width="50%" height={180}>
-                  <PieChart>
-                    <Pie data={pipelineData} dataKey="value" cx="50%" cy="50%" outerRadius={70} strokeWidth={0}>
-                      {pipelineData.map((entry, i) => (
-                        <Cell key={i} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip formatter={(v, name) => [v, name]} />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="flex-1 space-y-2">
-                  {pipelineData.map(d => (
-                    <div key={d.name} className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: d.color }} />
-                        <span className="text-xs">{d.name}</span>
-                      </div>
-                      <span className="text-xs font-medium">{d.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Grafer – rad 2 */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Matchpoängsfördelning */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Star className="h-4 w-4 text-primary" />
-              Matchpoängsfördelning
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {applications.filter(a => a.match_score != null).length === 0 ? (
-              <div className="h-48 flex items-center justify-center text-sm text-muted-foreground">
-                Kör AI-matchning på dina kandidater för att se data
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={scoreDistribution}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                  <Tooltip formatter={(v) => [v, 'Kandidater']} />
-                  <Bar dataKey="count" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Topp 5 jobb per ansökningar */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Briefcase className="h-4 w-4 text-primary" />
-              Topp 5 annonser (ansökningar)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {topJobsByApps.length === 0 ? (
-              <div className="h-48 flex items-center justify-center text-sm text-muted-foreground">
-                Inga jobb ännu
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {topJobsByApps.map(job => {
-                  const maxApps = topJobsByApps[0]?.appCount ?? 1
-                  const pct = Math.round((job.appCount / maxApps) * 100)
-                  return (
-                    <div key={job.id} className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm truncate flex-1 mr-2">{job.title}</p>
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                          <Badge variant={job.status === 'active' ? 'default' : 'secondary'} className="text-xs">
-                            {job.status === 'active' ? 'Aktiv' : 'Stängd'}
-                          </Badge>
-                          <span className="text-sm font-medium w-8 text-right">{job.appCount}</span>
-                        </div>
-                      </div>
-                      <Progress value={pct} className="h-1.5" />
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Annonsvisningar */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Eye className="h-4 w-4 text-primary" />
-            Annonsvisningar (topp 5)
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {topJobsByViews.filter(j => j.views > 0).length === 0 ? (
-            <p className="text-sm text-muted-foreground py-4 text-center">Inga visningar registrerade än</p>
+        <Section title="Matchpoäng" description="Hur de bedömda kandidaterna fördelar sig">
+          {scoredCount === 0 ? (
+            <Empty>Kör AI-matchning på dina kandidater för att se fördelningen</Empty>
           ) : (
-            <div className="space-y-3">
-              {topJobsByViews.filter(j => j.views > 0).map(job => {
-                const maxViews = topJobsByViews[0]?.views ?? 1
-                const pct = Math.round((job.views / maxViews) * 100)
-                return (
-                  <div key={job.id} className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm truncate flex-1 mr-2">{job.title}</p>
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <Eye className="h-3.5 w-3.5 text-muted-foreground" />
-                        <span className="text-sm font-medium">{job.views}</span>
-                      </div>
-                    </div>
-                    <Progress value={pct} className="h-1.5" />
-                  </div>
-                )
-              })}
-            </div>
+            <ResponsiveContainer width="100%" height={180}>
+              <BarChart data={scoreDistribution} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+                <CartesianGrid vertical={false} stroke="var(--border)" />
+                <XAxis dataKey="label" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} allowDecimals={false} />
+                <Tooltip formatter={(v) => [v, 'Kandidater']} contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'var(--muted)' }} />
+                <Bar dataKey="count" fill="var(--primary)" radius={[3, 3, 0, 0]} maxBarSize={36} />
+              </BarChart>
+            </ResponsiveContainer>
           )}
-        </CardContent>
-      </Card>
+        </Section>
+      </div>
 
-      {/* Konverteringsfunnel */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-primary" />
-            Rekryteringsfunnel
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-5 gap-2">
-            {[
-              { key: 'pending', label: 'Ny', icon: Clock },
-              { key: 'reviewed', label: 'Granskad', icon: Eye },
-              { key: 'shortlisted', label: 'Shortlistad', icon: Star },
-              { key: 'accepted', label: 'Accepterad', icon: CheckCircle2 },
-              { key: 'rejected', label: 'Avvisad', icon: XCircle },
-            ].map(({ key, label, icon: Icon }) => {
-              const count = applications.filter(a => a.status === key).length
-              const pct = totalApps > 0 ? Math.round((count / totalApps) * 100) : 0
-              return (
-                <div key={key} className="text-center space-y-2">
-                  <div
-                    className="rounded-lg p-3 flex flex-col items-center gap-1"
-                    style={{ backgroundColor: STATUS_COLORS[key] + '20' }}
-                  >
-                    <Icon className="h-4 w-4" style={{ color: STATUS_COLORS[key] }} />
-                    <p className="text-xl font-bold">{count}</p>
-                    <p className="text-xs text-muted-foreground">{pct}%</p>
-                  </div>
-                  <p className="text-xs font-medium">{label}</p>
-                </div>
-              )
-            })}
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid gap-12 lg:grid-cols-2">
+        <Section title="Flest ansökningar" description="Dina fem annonser med flest sökande">
+          {topJobsByApps.length === 0 ? (
+            <Empty>Inga annonser än</Empty>
+          ) : (
+            <BarList
+              rows={topJobsByApps.map(j => ({ key: j.id, label: j.title, value: j.appCount, note: j.status === 'active' ? undefined : 'Stängd' }))}
+              max={Math.max(topJobsByApps[0]?.appCount ?? 0, 1)}
+            />
+          )}
+        </Section>
+
+        <Section title="Flest visningar" description="Dina fem mest visade annonser">
+          {topJobsByViews.filter(j => j.views > 0).length === 0 ? (
+            <Empty>Inga visningar registrerade än</Empty>
+          ) : (
+            <BarList
+              rows={topJobsByViews.filter(j => j.views > 0).map(j => ({ key: j.id, label: j.title, value: j.views }))}
+              max={Math.max(topJobsByViews[0]?.views ?? 0, 1)}
+            />
+          )}
+        </Section>
+      </div>
+
+      {(avgScoreHired != null || avgScoreNotHired != null) && (
+        <Section
+          title="Matchpoäng för anställda och avvisade"
+          description="Om AI-matchningen förutsäger utfallet bör anställda i snitt ha haft högre poäng."
+        >
+          <BarList
+            rows={[
+              { key: 'hired', label: 'Anställda', value: avgScoreHired != null ? Math.round(avgScoreHired) : 0 },
+              { key: 'rejected', label: 'Avvisade', value: avgScoreNotHired != null ? Math.round(avgScoreNotHired) : 0 },
+            ]}
+            max={100}
+          />
+        </Section>
+      )}
+
+      {inviteCount > 0 && (
+        <StatRow title="Utskick till talangpoolen" cols={3}>
+          <Stat label="Skickade inbjudningar" value={inviteCount} />
+          <Stat label="Öppnade" value={`${openRate} %`} note={`${openedCount} av ${inviteCount}`} />
+          <Stat label="Besvarade" value={`${responseRate} %`} note={`${respondedCount} av ${inviteCount}`} />
+        </StatRow>
+      )}
+
+      {/* Uppskattning, inte mätvärde: hålls lika lugn som övriga siffror och förklaras i en fotnot */}
+      <Section title="Uppskattad tidsbesparing">
+        <p className="text-2xl font-medium tabular-nums">cirka {estimatedHoursSaved.toLocaleString('sv-SE')} timmar</p>
+        <p className="mt-2 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+          Bygger på ett antagande om att manuell CV-granskning tar cirka {ASSUMED_MANUAL_MINUTES_PER_CANDIDATE} minuter per kandidat.
+          AI:n har bedömt {matchedApplicationCount} kandidater. Övriga siffror på sidan är faktiska mätvärden.
+        </p>
+      </Section>
     </div>
   )
+}
+
+const AXIS_TICK = { fontSize: 11, fill: 'var(--muted-foreground)' }
+const TOOLTIP_STYLE = {
+  background: 'var(--popover)',
+  border: '1px solid var(--border)',
+  borderRadius: 8,
+  color: 'var(--popover-foreground)',
+  fontSize: 12,
+}
+
+function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+  return (
+    <section className="border-t pt-6">
+      <h2 className="text-base font-medium">{title}</h2>
+      {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
+      <div className="mt-5">{children}</div>
+    </section>
+  )
+}
+
+function StatRow({ title, cols = 4, children }: { title: string; cols?: 3 | 4; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-3 text-sm text-muted-foreground">{title}</h2>
+      <div className={`grid grid-cols-2 border-y ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} [&>*]:border-border max-lg:[&>*:nth-child(odd)]:border-r lg:[&>*:not(:last-child)]:border-r max-lg:[&>*:nth-child(n+3)]:border-t`}>
+        {children}
+      </div>
+    </section>
+  )
+}
+
+function Stat({ label, value, note }: { label: string; value: string | number; note?: string }) {
+  return (
+    <div className="px-4 py-5 first:pl-0 lg:px-6 lg:first:pl-0">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="mt-1 text-2xl font-medium tabular-nums">{value}</p>
+      {note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}
+    </div>
+  )
+}
+
+// Rangordnad lista med tunna staplar i en färg. Används där ett cirkel- eller stapeldiagram
+// annars hade konkurrerat med huvuddiagrammet.
+function BarList({ rows, max }: { rows: { key: string; label: string; value: number; note?: string }[]; max: number }) {
+  return (
+    <ul className="space-y-3">
+      {rows.map(r => (
+        <li key={r.key}>
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="min-w-0 truncate">{r.label}</span>
+            <span className="flex-shrink-0 tabular-nums">
+              {r.note && <span className="mr-2 text-xs text-muted-foreground">{r.note}</span>}
+              {r.value}
+            </span>
+          </div>
+          <div className="mt-1.5 h-1 rounded-full bg-muted" aria-hidden>
+            <div className="h-1 rounded-full bg-primary" style={{ width: `${Math.round((r.value / max) * 100)}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="py-6 text-sm text-muted-foreground">{children}</p>
 }

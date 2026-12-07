@@ -68,6 +68,7 @@ export default async function AnalyticsPage() {
       shortlistEvents={shortlistRows ?? []}
       interviewEvents={interviewRows ?? []}
       invites={invites ?? []}
+      generatedAt={new Date().toISOString()}
     />
   )
 }
