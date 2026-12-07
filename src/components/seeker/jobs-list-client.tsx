@@ -5,10 +5,9 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Search, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
-import { JobSearchIllustration } from '@/components/illustrations/job-search-illustration'
 import { JobListCard, type JobListItem } from '@/components/seeker/job-list-card'
 
 const PAGE_SIZE = 12
@@ -42,10 +41,10 @@ export function JobsListClient({ jobs: initialJobs, userId, seekerSkills }: { jo
   async function toggleSave(jobId: string, isSaved: boolean) {
     if (isSaved) {
       await supabase.from('saved_jobs').delete().eq('seeker_id', userId).eq('job_id', jobId)
-      toast.success('Jobb borttaget från sparade')
+      toast.success('Jobbet är borttaget från sparade')
     } else {
       await supabase.from('saved_jobs').insert({ seeker_id: userId, job_id: jobId })
-      toast.success('Jobb sparat!')
+      toast.success('Jobbet är sparat')
     }
     setJobs(jobs.map(j => j.id === jobId ? { ...j, is_saved: !isSaved } : j))
   }
@@ -108,12 +107,12 @@ export function JobsListClient({ jobs: initialJobs, userId, seekerSkills }: { jo
       {/* Rubrik: antal jobb och hur poängen fungerar */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Hitta ditt nästa jobb</h1>
-          <p className="mt-1.5 max-w-2xl text-muted-foreground">
-            <strong className="font-semibold text-foreground">{notExpiredCount}</strong> lediga jobb.
+          <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Lediga jobb</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            {notExpiredCount} jobb.
             {seekerSkills?.length
-              ? ' Ringen visar hur många av jobbets kompetenser du har. När du söker gör AI:n en fullständig bedömning 0–100.'
-              : ' Ladda upp ditt CV så ser du hur väl du matchar varje jobb.'}
+              ? ' Kompetenser du har är markerade i grönt. När du söker ett jobb gör AI:n en fullständig bedömning 0–100.'
+              : ' Ladda upp ditt CV så ser du vilka av jobbets kompetenser du har.'}
           </p>
         </div>
         {!seekerSkills?.length && (
@@ -124,7 +123,7 @@ export function JobsListClient({ jobs: initialJobs, userId, seekerSkills }: { jo
       </div>
 
       {/* Filter: sökfält, arbetsform som knappar, lägsta lön och sortering */}
-      <div className="panel space-y-4 p-4 sm:p-5">
+      <div className="space-y-4">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
@@ -231,29 +230,29 @@ export function JobsListClient({ jobs: initialJobs, userId, seekerSkills }: { jo
 
       {/* Resultat */}
       {sorted.length === 0 ? (
-        <div className="panel flex flex-col items-center px-6 py-14 text-center">
-          <JobSearchIllustration className="mb-6 h-32 w-auto" />
+        <div className="py-8">
           {jobs.length === 0 ? (
             <>
-              <h2 className="text-xl font-semibold">Inga lediga jobb just nu</h2>
-              <p className="mt-2 max-w-md text-muted-foreground">
+              <h2 className="text-base font-medium">Inga lediga jobb just nu</h2>
+              <p className="mt-1 max-w-md text-sm text-muted-foreground">
                 Nya annonser dyker upp här så fort arbetsgivare publicerar dem. Gör din profil redo under tiden,
                 så ser du direkt hur väl du matchar.
               </p>
-              <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row">
                 <Button asChild><Link href="/seeker/profile">Förbättra din profil</Link></Button>
                 <Button variant="outline" asChild><Link href="/seeker/coach">Fråga karriärcoachen</Link></Button>
               </div>
             </>
           ) : (
             <>
-              <h2 className="text-xl font-semibold">Inga jobb matchar dina filter</h2>
-              <p className="mt-2 max-w-md text-muted-foreground">
+              <h2 className="text-base font-medium">Inga jobb matchar dina filter</h2>
+              <p className="mt-1 max-w-md text-sm text-muted-foreground">
                 Det finns {jobs.length} lediga jobb, men inget passar alla filter samtidigt. Prova att söka bredare,
                 till exempel bara på ort eller yrkesroll.
               </p>
               <Button
-                className="mt-6"
+                className="mt-5"
+                variant="outline"
                 onClick={() => { setSearch(''); setWorkType('all'); setMinSalary(''); setPage(1) }}
               >
                 Rensa alla filter
@@ -262,11 +261,11 @@ export function JobsListClient({ jobs: initialJobs, userId, seekerSkills }: { jo
           )}
         </div>
       ) : (
-        <div className="grid gap-4">
+        <ul className="divide-y border-y">
           {paginated.map(job => (
             <JobListCard key={job.id} job={job} seekerSkills={seekerSkills} onToggleSave={toggleSave} />
           ))}
-        </div>
+        </ul>
       )}
 
       {/* Pagination */}
@@ -277,11 +276,11 @@ export function JobsListClient({ jobs: initialJobs, userId, seekerSkills }: { jo
           </p>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => changePage(page - 1)} disabled={page === 1}>
-              <ChevronLeft className="h-4 w-4" />
+              Föregående
             </Button>
-            <span className="text-sm font-medium px-2">{page} / {totalPages}</span>
+            <span className="px-2 text-sm tabular-nums text-muted-foreground">{page} av {totalPages}</span>
             <Button variant="outline" size="sm" onClick={() => changePage(page + 1)} disabled={page === totalPages}>
-              <ChevronRight className="h-4 w-4" />
+              Nästa
             </Button>
           </div>
         </div>
