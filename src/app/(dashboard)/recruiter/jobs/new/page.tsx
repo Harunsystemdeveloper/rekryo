@@ -14,8 +14,8 @@ export default async function NewJobPage() {
   if (profile?.user_type !== 'recruiter') redirect('/dashboard')
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Skapa jobbannons</h1>
+    <div className="mx-auto max-w-4xl">
+      <h1 className="mb-8 text-[1.75rem] font-medium tracking-[-0.02em]">Skapa jobbannons</h1>
       <JobFormClient />
     </div>
   )

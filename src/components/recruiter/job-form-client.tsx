@@ -5,14 +5,13 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation'
-import { Card, CardContent } from '@/components/ui/card'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Loader2, Plus, X, ChevronDown, ChevronUp } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 const schema = z.object({
@@ -110,7 +109,6 @@ export function JobFormClient() {
   const [skillInput, setSkillInput] = useState('')
   const [salaryModel, setSalaryModel] = useState<string>('SEK/mån')
   const [benefits, setBenefits] = useState<string[]>([])
-  const [showBenefits, setShowBenefits] = useState(false)
   const router = useRouter()
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm({
@@ -176,246 +174,225 @@ export function JobFormClient() {
       setLoading(false)
       return
     }
-    toast.success('Annons skapad!')
+    toast.success('Annonsen är publicerad')
     router.push(`/recruiter/jobs/${result.job.id}/candidates`)
   }
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      {/* 1. Tjänsten */}
+      <FormSection number={1} title="Tjänsten" description="Titel, ort och nivå. Det är det kandidaterna ser först.">
+        <div className="space-y-2">
+          <Label htmlFor="title">Jobbtitel</Label>
+          <Input id="title" placeholder="t.ex. Sjuksköterska" aria-invalid={!!errors.title} {...register('title')} />
+          {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
+        </div>
 
-          {/* Titel */}
+        <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Jobbtitel *</Label>
-            <Input placeholder="t.ex. Sjuksköterska, Ekonom, Lärare, Säljare, Utvecklare..." {...register('title')} />
-            {errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
+            <Label>Arbetsform <Optional /></Label>
+            <Select onValueChange={(v) => setValue('work_type', (v as string) ?? undefined)}>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Välj arbetsform" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="remote">Distans</SelectItem>
+                <SelectItem value="hybrid">Hybrid</SelectItem>
+                <SelectItem value="on-site">På plats</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-
-          {/* Arbetsform + Erfarenhet */}
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Arbetsform</Label>
-              <Select onValueChange={(v) => setValue('work_type', (v as string) ?? undefined)}>
-                <SelectTrigger><SelectValue placeholder="Välj arbetsform" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="remote">Remote</SelectItem>
-                  <SelectItem value="hybrid">Hybrid</SelectItem>
-                  <SelectItem value="on-site">På plats</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Erfarenhetsnivå</Label>
-              <Select onValueChange={(v) => setValue('experience_level', (v as string) ?? undefined)}>
-                <SelectTrigger><SelectValue placeholder="Välj erfarenhetsnivå" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ingen">Ingen erfarenhet krävs</SelectItem>
-                  <SelectItem value="1-2">1–2 års erfarenhet</SelectItem>
-                  <SelectItem value="3-5">3–5 års erfarenhet</SelectItem>
-                  <SelectItem value="5-10">5–10 års erfarenhet</SelectItem>
-                  <SelectItem value="10+">10+ års erfarenhet</SelectItem>
-                  <SelectItem value="chef">Chefsroll / Ledare</SelectItem>
-                  <SelectItem value="executive">Ledningsgrupp / C-nivå</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Ort */}
           <div className="space-y-2">
-            <Label>Ort</Label>
-            <Input placeholder="Stockholm, Sverige" {...register('location')} />
+            <Label>Erfarenhetsnivå <Optional /></Label>
+            <Select onValueChange={(v) => setValue('experience_level', (v as string) ?? undefined)}>
+              <SelectTrigger className="w-full"><SelectValue placeholder="Välj nivå" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ingen">Ingen erfarenhet krävs</SelectItem>
+                <SelectItem value="1-2">1–2 års erfarenhet</SelectItem>
+                <SelectItem value="3-5">3–5 års erfarenhet</SelectItem>
+                <SelectItem value="5-10">5–10 års erfarenhet</SelectItem>
+                <SelectItem value="10+">10+ års erfarenhet</SelectItem>
+                <SelectItem value="chef">Chefsroll / Ledare</SelectItem>
+                <SelectItem value="executive">Ledningsgrupp / C-nivå</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
+        </div>
 
-          {/* ── Lönesektion ── */}
-          <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-4">
-            <div>
-              <Label className="text-sm font-semibold">Lönemodell</Label>
-              <p className="text-xs text-muted-foreground mt-0.5">Välj den modell som stämmer bäst för tjänsten</p>
-            </div>
-
-            {/* Lönemodell-knappar */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {SALARY_MODELS.map(m => (
-                <button
-                  key={m.value}
-                  type="button"
-                  onClick={() => setSalaryModel(m.value)}
-                  className={`rounded-lg border p-3 text-left transition-all ${
-                    salaryModel === m.value
-                      ? 'border-primary bg-primary/10 ring-1 ring-primary/30'
-                      : 'border-border bg-background hover:border-primary/30 hover:bg-accent'
-                  }`}
-                >
-                  <p className={`text-sm font-medium ${salaryModel === m.value ? 'text-primary' : ''}`}>{m.label}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{m.desc}</p>
-                </button>
-              ))}
-            </div>
-
-            {/* Beloppsintervall — visas ej för "Enligt överenskommelse" */}
-            {currentModel.showRange && (
-              <div className="grid sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">{currentModel.minLabel}</Label>
-                  <Input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder={currentModel.minPlaceholder}
-                    {...register('salary_min')}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs">{currentModel.maxLabel}</Label>
-                  <Input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder={currentModel.maxPlaceholder}
-                    {...register('salary_max')}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Rörlig del % — visas för fast+rörlig och provision */}
-            {'showVariable' in currentModel && currentModel.showVariable && (
-              <div className="space-y-1.5">
-                <Label className="text-xs">
-                  {salaryModel === 'provision' ? 'Provisionsandel (% av försäljning, valfritt)' : 'Rörlig del (% av fast lön, valfritt)'}
-                </Label>
-                <div className="flex items-center gap-2 max-w-xs">
-                  <Input
-                    type="number"
-                    min={0}
-                    max={200}
-                    placeholder="20"
-                    {...register('variable_pct')}
-                  />
-                  <span className="text-sm text-muted-foreground">%</span>
-                </div>
-              </div>
-            )}
-
-            {salaryModel === 'ök' && (
-              <p className="text-xs text-muted-foreground italic">
-                Lönen visas som &quot;Enligt överenskommelse&quot; för kandidaten. Du kan beskriva ersättningsnivån i jobbeskrivningen.
-              </p>
-            )}
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="location">Ort <Optional /></Label>
+            <Input id="location" placeholder="t.ex. Göteborg" {...register('location')} />
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="deadline">Sista ansökningsdag <Optional /></Label>
+            <Input id="deadline" type="date" {...register('deadline')} />
+          </div>
+        </div>
+      </FormSection>
 
-          {/* ── Förmåner ── */}
-          <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
-            <button
-              type="button"
-              className="w-full flex items-center justify-between"
-              onClick={() => setShowBenefits(v => !v)}
-            >
-              <div className="text-left">
-                <p className="text-sm font-semibold">Förmåner & extras</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {benefits.length > 0 ? `${benefits.length} förmåner valda` : 'Vad erbjuder ni utöver lönen?'}
-                </p>
-              </div>
-              {showBenefits ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-            </button>
+      {/* 2. Lön och förmåner */}
+      <FormSection number={2} title="Lön och förmåner" description="Visas i annonsen. Välj den modell som stämmer för tjänsten.">
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium">Lönemodell</legend>
+          <div className="divide-y rounded-lg border">
+            {SALARY_MODELS.map(m => (
+              <label key={m.value} className="flex cursor-pointer items-baseline gap-3 px-4 py-2.5 hover:bg-muted/50">
+                <input
+                  type="radio"
+                  name="salary-model"
+                  value={m.value}
+                  checked={salaryModel === m.value}
+                  onChange={() => setSalaryModel(m.value)}
+                  className="translate-y-0.5 accent-primary"
+                />
+                <span className="text-sm font-medium">{m.label}</span>
+                <span className="text-sm text-muted-foreground">{m.desc}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-            {showBenefits && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-                {BENEFITS.map(b => (
+        {/* Beloppsintervall, visas inte för "Enligt överenskommelse" */}
+        {currentModel.showRange && (
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="salary_min">{currentModel.minLabel}</Label>
+              <Input id="salary_min" type="text" inputMode="numeric" placeholder={currentModel.minPlaceholder} {...register('salary_min')} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="salary_max">{currentModel.maxLabel}</Label>
+              <Input id="salary_max" type="text" inputMode="numeric" placeholder={currentModel.maxPlaceholder} {...register('salary_max')} />
+            </div>
+          </div>
+        )}
+
+        {/* Rörlig del i procent, för fast+rörlig och provision */}
+        {'showVariable' in currentModel && currentModel.showVariable && (
+          <div className="space-y-2">
+            <Label htmlFor="variable_pct">
+              {salaryModel === 'provision' ? 'Provisionsandel, % av försäljning' : 'Rörlig del, % av fast lön'} <Optional />
+            </Label>
+            <div className="flex max-w-[10rem] items-center gap-2">
+              <Input id="variable_pct" type="number" min={0} max={200} placeholder="20" {...register('variable_pct')} />
+              <span className="text-sm text-muted-foreground">%</span>
+            </div>
+          </div>
+        )}
+
+        {salaryModel === 'ök' && (
+          <p className="text-sm text-muted-foreground">
+            Kandidaten ser &quot;Enligt överenskommelse&quot;. Du kan beskriva ersättningsnivån i beskrivningen.
+          </p>
+        )}
+
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium">Förmåner <Optional /></legend>
+          <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {BENEFITS.map(b => (
+              <label key={b} className="flex cursor-pointer items-center gap-2.5 text-sm">
+                <input
+                  type="checkbox"
+                  checked={benefits.includes(b)}
+                  onChange={() => toggleBenefit(b)}
+                  className="h-4 w-4 accent-primary"
+                />
+                {b}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </FormSection>
+
+      {/* 3. Kompetenser och krav */}
+      <FormSection number={3} title="Kompetenser och krav" description="AI:n rankar kandidaterna mot kompetenserna du anger här.">
+        <div className="space-y-2">
+          <Label htmlFor="skill-input">Kompetenser som krävs</Label>
+          <div className="flex gap-2">
+            <Input
+              id="skill-input"
+              placeholder="t.ex. Patientvård"
+              aria-describedby="skill-hint"
+              value={skillInput}
+              onChange={e => setSkillInput(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill() } }}
+            />
+            <Button type="button" variant="outline" onClick={addSkill}>Lägg till</Button>
+          </div>
+          <p id="skill-hint" className="text-xs leading-relaxed text-muted-foreground">
+            Tryck Enter efter varje, eller separera med komma. Utan kompetenser får alla sökande 0 i matchning.
+          </p>
+          {skills.length > 0 && (
+            <ul className="flex flex-wrap gap-1.5 pt-1" aria-label="Valda kompetenser">
+              {skills.map(s => (
+                <li key={s} className="flex items-center gap-1 rounded-md bg-muted py-0.5 pl-2 pr-1 text-sm">
+                  {s}
                   <button
-                    key={b}
                     type="button"
-                    onClick={() => toggleBenefit(b)}
-                    className={`rounded-lg border px-3 py-2 text-xs text-left transition-all ${
-                      benefits.includes(b)
-                        ? 'border-primary bg-primary/10 text-primary font-medium'
-                        : 'border-border bg-background hover:border-primary/30 hover:bg-accent text-muted-foreground'
-                    }`}
+                    onClick={() => setSkills(skills.filter(sk => sk !== s))}
+                    className="rounded px-1 text-muted-foreground hover:text-foreground focus-visible:outline-2"
+                    aria-label={`Ta bort ${s}`}
                   >
-                    {benefits.includes(b) ? '✓ ' : ''}{b}
+                    ×
                   </button>
-                ))}
-              </div>
-            )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
-            {benefits.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {benefits.map(b => (
-                  <Badge key={b} variant="secondary" className="text-xs gap-1">
-                    {b}
-                    <button type="button" onClick={() => toggleBenefit(b)}><X className="h-3 w-3" /></button>
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </div>
+        <div className="space-y-2">
+          <Label htmlFor="requirements">Formella krav <Optional /></Label>
+          <Textarea id="requirements" placeholder="t.ex. Legitimation som sjuksköterska" rows={3} {...register('requirements')} />
+        </div>
+      </FormSection>
 
-          {/* Sista ansökningsdag */}
-          <div className="space-y-2">
-            <Label>Sista ansökningsdag <span className="text-muted-foreground text-xs">(valfritt)</span></Label>
-            <Input type="date" {...register('deadline')} />
-          </div>
+      {/* 4. Beskrivning */}
+      <FormSection number={4} title="Beskrivning" description="Rollen, ansvarsområden och vad ni erbjuder. Minst 50 tecken.">
+        <div className="space-y-2">
+          <Label htmlFor="description">Jobbeskrivning</Label>
+          <Textarea id="description" rows={8} aria-invalid={!!errors.description} {...register('description')} />
+          {errors.description && <p className="text-xs text-destructive">{errors.description.message}</p>}
+        </div>
+      </FormSection>
 
-          {/* Kompetenser */}
-          <div className="space-y-2">
-            <Label>Kompetenser som krävs</Label>
-            <div className="rounded-lg bg-primary/5 border border-primary/20 px-3 py-2.5 text-xs text-primary flex items-start gap-2">
-              <span className="shrink-0 mt-0.5">💡</span>
-              <span><strong>Viktigt för AI-matchningen:</strong> Ju fler kompetenser du anger, desto bättre rankar AI:n kandidaterna. En annons utan kompetenser ger alla sökande 0 i matchningspoäng.</span>
-            </div>
-            <div className="flex gap-2">
-              <Input
-                placeholder="t.ex. Patientvård, Bokföring, Pedagogik, Försäljning..."
-                value={skillInput}
-                onChange={e => setSkillInput(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill() } }}
-              />
-              <Button type="button" variant="outline" size="icon" onClick={addSkill}>
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-            {skills.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-2">
-                {skills.map(s => (
-                  <Badge key={s} variant="secondary" className="gap-1">
-                    {s}
-                    <button type="button" onClick={() => setSkills(skills.filter(sk => sk !== s))}>
-                      <X className="h-3 w-3" />
-                    </button>
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </div>
+      <div className="flex items-center gap-5 border-t pt-8">
+        <Button type="submit" disabled={loading}>
+          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          Publicera annons
+        </Button>
+        <Link href="/recruiter/jobs" className="rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2">
+          Avbryt
+        </Link>
+      </div>
+    </form>
+  )
+}
 
-          {/* Jobbeskrivning */}
-          <div className="space-y-2">
-            <Label>Jobbeskrivning *</Label>
-            <Textarea
-              placeholder="Beskriv rollen, ansvarsområden och vad ni erbjuder..."
-              rows={6}
-              {...register('description')}
-            />
-            {errors.description && <p className="text-xs text-destructive">{errors.description.message}</p>}
-          </div>
+function Optional() {
+  return <span className="font-normal text-muted-foreground">(valfritt)</span>
+}
 
-          {/* Krav */}
-          <div className="space-y-2">
-            <Label>Formella krav <span className="text-muted-foreground text-xs">(valfritt)</span></Label>
-            <Textarea
-              placeholder="Utbildning, certifieringar, antal års erfarenhet..."
-              rows={3}
-              {...register('requirements')}
-            />
-          </div>
-
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Publicera annons
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+// Ett avsnitt i formuläret: nummer, rubrik och förklaring i en smal vänsterspalt, fälten
+// till höger. Strukturen kommer från linjen ovanför, inte från en låda runt fälten.
+function FormSection({
+  number,
+  title,
+  description,
+  children,
+}: {
+  number: number
+  title: string
+  description: string
+  children: React.ReactNode
+}) {
+  const id = `section-${number}`
+  return (
+    <section aria-labelledby={id} className="grid gap-6 border-t py-8 lg:grid-cols-[13rem_1fr] lg:gap-12">
+      <div>
+        <p className="text-xs tabular-nums text-muted-foreground">{number}</p>
+        <h2 id={id} className="mt-1 text-base font-medium">{title}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
+      </div>
+      <div className="min-w-0 space-y-5">{children}</div>
+    </section>
   )
 }
