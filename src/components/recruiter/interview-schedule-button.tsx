@@ -5,8 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
-import { Loader2, Calendar, Plus, X, CheckCircle2, Clock } from 'lucide-react'
+import { Loader2, Calendar, Plus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import type { InterviewSchedule } from '@/types/database'
 
@@ -88,20 +87,23 @@ export function InterviewScheduleButton({ applicationId, seekerId }: Props) {
     toast.success('Intervju avbokad')
   }
 
-  const statusBadge = schedule ? {
-    pending: <Badge variant="outline" className="text-xs gap-1"><Clock className="h-2.5 w-2.5" />Väntar svar</Badge>,
-    confirmed: <Badge variant="default" className="text-xs gap-1"><CheckCircle2 className="h-2.5 w-2.5" />Bekräftad</Badge>,
-    cancelled: <Badge variant="destructive" className="text-xs">Avbokad</Badge>,
-    completed: <Badge variant="secondary" className="text-xs">Genomförd</Badge>,
+  const statusText = schedule ? {
+    pending: 'väntar svar',
+    confirmed: 'bekräftad',
+    cancelled: 'avbokad',
+    completed: 'genomförd',
   }[schedule.status] : null
 
   return (
     <>
-      <Button size="sm" variant="outline" onClick={openDialog} className="gap-1">
-        <Calendar className="h-3.5 w-3.5" />
+      <button
+        type="button"
+        onClick={openDialog}
+        className="rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2"
+      >
         {schedule && schedule.status !== 'cancelled' ? 'Intervju' : 'Boka intervju'}
-        {statusBadge && <span className="ml-1">{statusBadge}</span>}
-      </Button>
+        {statusText && schedule?.status !== 'cancelled' && `, ${statusText}`}
+      </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">

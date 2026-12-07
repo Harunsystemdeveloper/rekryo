@@ -1,4 +1,3 @@
-import { ThumbsUp, AlertTriangle } from 'lucide-react'
 import { matchLevel } from '@/components/match/score-ring'
 import type { MatchBreakdown } from '@/types/database'
 
@@ -16,7 +15,7 @@ export function MatchBreakdownView({ breakdown }: { breakdown: MatchBreakdown })
   const categories = Object.keys(CATEGORY_LABELS) as Array<keyof MatchBreakdown['category_scores']>
 
   return (
-    <div className="space-y-5 rounded-xl border border-border bg-muted/30 p-4 text-sm">
+    <div className="space-y-5 border-l-2 border-border pl-4 text-sm">
       {/* Kategoripoäng */}
       <div className="grid gap-4 sm:grid-cols-2">
         {categories.map(cat => {
@@ -44,7 +43,7 @@ export function MatchBreakdownView({ breakdown }: { breakdown: MatchBreakdown })
           {breakdown.top_positive_factors?.length > 0 && (
             <div className="space-y-2">
               <p className="flex items-center gap-1.5 text-xs font-medium text-mint-foreground">
-                <ThumbsUp className="h-3.5 w-3.5" aria-hidden />Starkaste faktorer
+                Starkaste faktorer
               </p>
               <ul className="space-y-1.5">
                 {breakdown.top_positive_factors.map((f, i) => (
@@ -58,7 +57,7 @@ export function MatchBreakdownView({ breakdown }: { breakdown: MatchBreakdown })
           {breakdown.top_gaps?.length > 0 && (
             <div className="space-y-2">
               <p className="flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
-                <AlertTriangle className="h-3.5 w-3.5" aria-hidden />Gap och risker
+                Gap och risker
               </p>
               <ul className="space-y-1.5">
                 {breakdown.top_gaps.map((g, i) => (
