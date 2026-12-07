@@ -5,14 +5,15 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Hitta jobb' }
 
-export default async function SeekerJobsPage() {
+export default async function SeekerJobsPage({ searchParams }: { searchParams: Promise<{ kalla?: string }> }) {
+  const { kalla } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   // Jobb vars sista ansökningsdag har passerat räknas inte som aktiva någonstans
   const now = new Date().toISOString()
-  const [{ data: jobs }, { data: savedJobs }, { data: applications }, { data: cvProfile }] = await Promise.all([
+  const [{ data: jobs }, { data: savedJobs }, { data: applications }, { data: cvProfile }, { data: profile }] = await Promise.all([
     supabase
       .from('jobs')
       .select('*')
@@ -22,7 +23,11 @@ export default async function SeekerJobsPage() {
     supabase.from('saved_jobs').select('job_id').eq('seeker_id', user.id),
     supabase.from('applications').select('job_id, match_score, status').eq('seeker_id', user.id),
     supabase.from('cv_profiles').select('skills').eq('seeker_id', user.id).maybeSingle(),
+    supabase.from('profiles').select('headline').eq('id', user.id).maybeSingle(),
   ])
+
+  // Första sökningen mot Arbetsförmedlingen: kandidatens titel, annars den första kompetensen
+  const afQuery = (profile?.headline?.trim() || cvProfile?.skills?.[0] || '').slice(0, 100)
 
   // Fetch company profiles separately to avoid FK join issues
   const recruiterIds = [...new Set((jobs ?? []).map(j => j.recruiter_id).filter(Boolean))]
@@ -44,5 +49,13 @@ export default async function SeekerJobsPage() {
     user_application: applicationMap.get(job.id) ?? null,
   }))
 
-  return <JobsListClient jobs={enrichedJobs} userId={user.id} seekerSkills={cvProfile?.skills ?? null} />
+  return (
+    <JobsListClient
+      jobs={enrichedJobs}
+      userId={user.id}
+      seekerSkills={cvProfile?.skills ?? null}
+      initialSource={kalla === 'af' ? 'af' : 'rekryo'}
+      afQuery={afQuery}
+    />
+  )
 }

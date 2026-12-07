@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { useRouter, usePathname } from 'next/navigation'
+import { AfJobsPanel } from '@/components/seeker/af-jobs-panel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -29,7 +31,28 @@ function jobScore(job: JobListItem, skills: Set<string>): number {
   return Math.round((required.filter(r => skills.has(r.toLowerCase())).length / required.length) * 100)
 }
 
-export function JobsListClient({ jobs: initialJobs, userId, seekerSkills }: { jobs: JobListItem[]; userId: string; seekerSkills: string[] | null }) {
+export function JobsListClient({
+  jobs: initialJobs,
+  userId,
+  seekerSkills,
+  initialSource = 'rekryo',
+  afQuery = '',
+}: {
+  jobs: JobListItem[]
+  userId: string
+  seekerSkills: string[] | null
+  initialSource?: 'rekryo' | 'af'
+  afQuery?: string
+}) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const [source, setSource] = useState<'rekryo' | 'af'>(initialSource)
+
+  // Valet speglas i adressen, så att vyn finns kvar vid omladdning och kan länkas till
+  function chooseSource(next: 'rekryo' | 'af') {
+    setSource(next)
+    router.replace(next === 'af' ? `${pathname}?kalla=af` : pathname, { scroll: false })
+  }
   const [jobs, setJobs] = useState(initialJobs)
   const [search, setSearch] = useState('')
   const [workType, setWorkType] = useState('all')
@@ -108,12 +131,14 @@ export function JobsListClient({ jobs: initialJobs, userId, seekerSkills }: { jo
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Lediga jobb</h1>
+          {source === 'rekryo' && (
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             {notExpiredCount} jobb.
             {seekerSkills?.length
               ? ' Kompetenser du har är markerade i grönt. När du söker ett jobb gör AI:n en fullständig bedömning 0–100.'
               : ' Ladda upp ditt CV så ser du vilka av jobbets kompetenser du har.'}
           </p>
+          )}
         </div>
         {!seekerSkills?.length && (
           <Button asChild className="self-start lg:self-auto">
@@ -122,6 +147,25 @@ export function JobsListClient({ jobs: initialJobs, userId, seekerSkills }: { jo
         )}
       </div>
 
+      {/* Källa: Rekryos egna annonser eller Arbetsförmedlingens, bedömda mot profilen */}
+      <div className="flex rounded-lg border p-0.5 text-sm w-fit" role="group" aria-label="Var jobben kommer från">
+        {([['rekryo', 'I Rekryo'], ['af', 'Arbetsförmedlingen']] as const).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => chooseSource(value)}
+            aria-pressed={source === value}
+            className={`rounded-md px-3 py-1 focus-visible:outline-2 ${source === value ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {source === 'af' ? (
+        <AfJobsPanel defaultQuery={afQuery} hasCv={!!seekerSkills?.length} />
+      ) : (
+      <>
       {/* Filter: sökfält, arbetsform som knappar, lägsta lön och sortering */}
       <div className="space-y-4">
         <div className="relative">
@@ -284,6 +328,8 @@ export function JobsListClient({ jobs: initialJobs, userId, seekerSkills }: { jo
             </Button>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   )

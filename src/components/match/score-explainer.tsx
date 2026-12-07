@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 // i lib/ai/skill-similarity.ts och nivåerna i score-ring.tsx. Ändras logiken där ska
 // texten här ändras med den.
 
-type Variant = 'recruiter' | 'seeker' | 'preview'
+type Variant = 'recruiter' | 'seeker' | 'preview' | 'external'
 
 const LEVELS = [
   { range: '75–100', label: 'Stark matchning', dot: 'bg-mint' },
@@ -32,7 +32,11 @@ export function ScoreExplainer({ variant, className = '' }: { variant: Variant; 
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 gap-3 p-4 text-left">
         <p className="text-sm font-semibold">Hur räknas poängen?</p>
-        {variant === 'preview' ? (
+        {variant === 'external' ? (
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            AI:n läser kraven i annonsens text och jämför dem med kompetenserna, erfarenheten och sammanfattningen i ditt CV. Bedömningen görs bara för dig. Den sparas inte och ingen rekryterare ser den.
+          </p>
+        ) : variant === 'preview' ? (
           <p className="text-xs leading-relaxed text-muted-foreground">
             AI:n jämför kompetenserna och antalet år av erfarenhet i ditt CV med annonsens titel, beskrivning och krävda kompetenser. Det är en förhandsbedömning för dig. Den sparas inte och påverkar inte poängen rekryteraren ser.
           </p>
@@ -55,7 +59,7 @@ export function ScoreExplainer({ variant, className = '' }: { variant: Variant; 
             </li>
           ))}
         </ul>
-        {variant !== 'preview' && (
+        {variant !== 'preview' && variant !== 'external' && (
           <p className="text-xs leading-relaxed text-muted-foreground">
             {variant === 'recruiter'
               ? 'Poängen är ett stöd, inte ett beslut. Du kan justera den, och justeringen sparas med din motivering i AI-loggen.'
