@@ -89,8 +89,8 @@ export async function POST(req: Request) {
   await createAdminClient().from('notifications').insert({
     user_id: application.seeker_id,
     type: 'interview_invite',
-    title: 'Intervjuinbjudan!',
-    body: 'Du har fått en intervjuinbjudan. Välj en tid som passar dig.',
+    title: 'Förslag på intervju',
+    body: 'En rekryterare vill boka en intervju med dig. Ansökan finns under Mina ansökningar.',
     href: '/seeker/applications', // det finns ingen /seeker/interviews-sida
   })
 

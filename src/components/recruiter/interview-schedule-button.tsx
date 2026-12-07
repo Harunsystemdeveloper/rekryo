@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Loader2, Calendar, Plus, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import type { InterviewSchedule } from '@/types/database'
 
@@ -72,7 +73,7 @@ export function InterviewScheduleButton({ applicationId, seekerId }: Props) {
     setSchedule(data.schedule)
     setSaving(false)
     setOpen(false)
-    toast.success('Intervjuinbjudan skickad till kandidaten!')
+    toast.success('Förslaget på intervjutider är skickat')
   }
 
   async function cancel() {
@@ -84,7 +85,7 @@ export function InterviewScheduleButton({ applicationId, seekerId }: Props) {
     })
     if (!res.ok) { toast.error('Kunde inte avboka'); return }
     setSchedule(prev => prev ? { ...prev, status: 'cancelled' } : null)
-    toast.success('Intervju avbokad')
+    toast.success('Intervjun är avbokad')
   }
 
   const statusText = schedule ? {
@@ -108,10 +109,10 @@ export function InterviewScheduleButton({ applicationId, seekerId }: Props) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-primary" />
-              Boka intervju
-            </DialogTitle>
+            <DialogTitle>Boka intervju</DialogTitle>
+            <DialogDescription>
+              Föreslå upp till tre tider. Kandidaten får en notis om förslaget.
+            </DialogDescription>
           </DialogHeader>
 
           {loading ? (
@@ -119,9 +120,9 @@ export function InterviewScheduleButton({ applicationId, seekerId }: Props) {
           ) : (
             <div className="space-y-4">
               {schedule?.status === 'confirmed' && schedule.confirmed_time && (
-                <div className="rounded-lg bg-green-500/10 border border-green-500/20 p-3">
-                  <p className="text-sm font-medium text-green-700 dark:text-green-400">Bekräftad tid:</p>
-                  <p className="text-sm mt-0.5">
+                <div className="border-l-2 border-mint pl-3">
+                  <p className="text-sm font-medium">Bekräftad tid</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
                     {new Date(schedule.confirmed_time).toLocaleDateString('sv-SE', {
                       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
                       hour: '2-digit', minute: '2-digit'
@@ -130,9 +131,9 @@ export function InterviewScheduleButton({ applicationId, seekerId }: Props) {
                 </div>
               )}
 
-              {/* Proposed times */}
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Föreslagna tider (välj 1–3)</p>
+              {/* Föreslagna tider */}
+              <fieldset className="space-y-2">
+                <legend className="mb-2 text-sm font-medium">Föreslagna tider</legend>
                 {proposedTimes.map((t, i) => (
                   <div key={i} className="flex gap-2">
                     <Input
@@ -143,36 +144,37 @@ export function InterviewScheduleButton({ applicationId, seekerId }: Props) {
                         next[i] = e.target.value
                         setProposedTimes(next)
                       }}
-                      className="text-sm flex-1"
+                      aria-label={`Tid ${i + 1}`}
+                      className="flex-1 text-sm"
                     />
                     {proposedTimes.length > 1 && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="px-2"
+                      <button
+                        type="button"
+                        className="flex-shrink-0 rounded px-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2"
                         onClick={() => setProposedTimes(prev => prev.filter((_, idx) => idx !== i))}
+                        aria-label={`Ta bort tid ${i + 1}`}
                       >
-                        <X className="h-4 w-4" />
-                      </Button>
+                        Ta bort
+                      </button>
                     )}
                   </div>
                 ))}
                 {proposedTimes.length < 3 && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="w-full text-xs"
+                  <button
+                    type="button"
+                    className="rounded text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2"
                     onClick={() => setProposedTimes(prev => [...prev, ''])}
                   >
-                    <Plus className="mr-1 h-3 w-3" />Lägg till alternativ
-                  </Button>
+                    Lägg till en tid
+                  </button>
                 )}
-              </div>
+              </fieldset>
 
               <div className="space-y-2">
-                <p className="text-sm font-medium">Plats / format</p>
+                <Label htmlFor="interview-location">Plats</Label>
                 <Input
-                  placeholder="Google Meet, Teams, Kontoret..."
+                  id="interview-location"
+                  placeholder="t.ex. Teams eller kontoret i Göteborg"
                   value={location}
                   onChange={e => setLocation(e.target.value)}
                   className="text-sm"
@@ -180,9 +182,10 @@ export function InterviewScheduleButton({ applicationId, seekerId }: Props) {
               </div>
 
               <div className="space-y-2">
-                <p className="text-sm font-medium">Möteslänk (valfritt)</p>
+                <Label htmlFor="interview-link">Möteslänk <span className="font-normal text-muted-foreground">(valfritt)</span></Label>
                 <Input
-                  placeholder="https://meet.google.com/..."
+                  id="interview-link"
+                  placeholder="https://"
                   value={meetingLink}
                   onChange={e => setMeetingLink(e.target.value)}
                   className="text-sm"
@@ -190,9 +193,10 @@ export function InterviewScheduleButton({ applicationId, seekerId }: Props) {
               </div>
 
               <div className="space-y-2">
-                <p className="text-sm font-medium">Meddelande till kandidaten</p>
+                <Label htmlFor="interview-notes">Meddelande till kandidaten <span className="font-normal text-muted-foreground">(valfritt)</span></Label>
                 <Textarea
-                  placeholder="Vi vill gärna lära känna dig bättre..."
+                  id="interview-notes"
+                  placeholder="t.ex. Vi vill gärna höra mer om ditt senaste projekt"
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
                   className="text-sm min-h-16 resize-none"
@@ -208,8 +212,8 @@ export function InterviewScheduleButton({ applicationId, seekerId }: Props) {
               </Button>
             )}
             <Button onClick={save} disabled={saving} className="flex-1">
-              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Calendar className="mr-2 h-4 w-4" />}
-              {schedule && schedule.status !== 'cancelled' ? 'Uppdatera' : 'Skicka inbjudan'}
+              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {schedule && schedule.status !== 'cancelled' ? 'Uppdatera' : 'Skicka förslaget'}
             </Button>
           </DialogFooter>
         </DialogContent>
