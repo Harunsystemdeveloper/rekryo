@@ -1,5 +1,3 @@
-import { Check, X } from 'lucide-react'
-
 interface Props {
   status: string
   hasInterview: boolean
@@ -30,40 +28,37 @@ function reachedSteps(status: string, hasInterview: boolean, decided: boolean): 
   ]
 }
 
+// Lugn stegrad: små prickar och läsbara etiketter. Avklarat i textfärg, kommande dämpat,
+// ett avslag som sista steg i röd text. Ingen ikon bär betydelsen, texten gör det.
 export function ApplicationTimeline({ status, hasInterview, decided }: Props) {
   const reached = reachedSteps(status, hasInterview, decided)
   const isRejected = decided && status === 'rejected'
 
   return (
-    <div className="flex items-start w-full">
+    <ol className="flex w-full" aria-label="Ansökans steg">
       {STEPS.map((step, i) => {
         const done = reached[i]
         const isLast = i === STEPS.length - 1
-        const isFinalRejected = isLast && isRejected
+        const rejectedHere = isLast && isRejected
         return (
-          <div key={step.key} className="flex items-start flex-1 last:flex-none">
-            <div className="flex flex-col items-center gap-1">
-              <div
-                className={`h-5 w-5 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-bold ${
-                  !done
-                    ? 'bg-muted text-muted-foreground border border-border'
-                    : isFinalRejected
-                      ? 'bg-destructive text-destructive-foreground'
-                      : 'bg-primary text-primary-foreground'
-                }`}
-              >
-                {done ? (isFinalRejected ? <X className="h-3 w-3" /> : <Check className="h-3 w-3" />) : i + 1}
-              </div>
-              <span className={`text-[10px] whitespace-nowrap ${done ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
-                {step.label}
-              </span>
+          <li key={step.key} className="flex-1 last:flex-none">
+            <div className="flex items-center" aria-hidden>
+              <span className={`h-2 w-2 flex-shrink-0 rounded-full ${
+                rejectedHere ? 'bg-destructive' : done ? 'bg-primary' : 'bg-border'
+              }`} />
+              {!isLast && (
+                <span className={`mx-1.5 h-px flex-1 ${reached[i + 1] ? 'bg-primary/60' : 'bg-border'}`} />
+              )}
             </div>
-            {!isLast && (
-              <div className={`h-0.5 flex-1 mx-1 mt-2.5 ${reached[i + 1] ? 'bg-primary' : 'bg-border'}`} />
-            )}
-          </div>
+            <span className={`mt-1.5 block whitespace-nowrap pr-2 text-xs ${
+              rejectedHere ? 'text-destructive' : done ? 'text-foreground' : 'text-muted-foreground'
+            }`}>
+              {rejectedHere ? 'Ej vidare' : step.label}
+              <span className="sr-only">{done ? ', klart' : ', återstår'}</span>
+            </span>
+          </li>
         )
       })}
-    </div>
+    </ol>
   )
 }

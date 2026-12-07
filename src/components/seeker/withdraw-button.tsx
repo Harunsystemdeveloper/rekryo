@@ -1,12 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Loader2, Trash2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 
+// Dämpad textlänk med en bekräftelse i samma rad, så att återkallandet aldrig konkurrerar
+// med radens huvudåtgärd.
 export function WithdrawButton({ applicationId }: { applicationId: string }) {
   const [loading, setLoading] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
@@ -26,29 +26,25 @@ export function WithdrawButton({ applicationId }: { applicationId: string }) {
     }
   }
 
+  const link = 'rounded text-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50'
+
   if (!confirmed) {
     return (
-      <Button
-        size="sm"
-        variant="ghost"
-        className="text-muted-foreground hover:text-destructive"
-        onClick={() => setConfirmed(true)}
-      >
-        <Trash2 className="h-3.5 w-3.5 mr-1" />
+      <button type="button" className={`${link} text-muted-foreground hover:text-foreground`} onClick={() => setConfirmed(true)}>
         Återkalla
-      </Button>
+      </button>
     )
   }
 
   return (
-    <div className="flex items-center gap-1">
-      <span className="text-xs text-muted-foreground">Säker?</span>
-      <Button size="sm" variant="destructive" onClick={withdraw} disabled={loading}>
-        {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Ja'}
-      </Button>
-      <Button size="sm" variant="ghost" onClick={() => setConfirmed(false)} disabled={loading}>
-        Nej
-      </Button>
-    </div>
+    <span className="flex items-center gap-3 text-sm" role="group" aria-label="Bekräfta återkallning">
+      <span className="text-muted-foreground">Återkalla ansökan?</span>
+      <button type="button" className={`${link} font-medium text-destructive`} onClick={withdraw} disabled={loading}>
+        {loading ? 'Återkallar' : 'Ja, återkalla'}
+      </button>
+      <button type="button" className={`${link} text-muted-foreground hover:text-foreground`} onClick={() => setConfirmed(false)} disabled={loading}>
+        Avbryt
+      </button>
+    </span>
   )
 }

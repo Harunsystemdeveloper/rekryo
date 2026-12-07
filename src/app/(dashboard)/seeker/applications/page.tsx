@@ -1,45 +1,24 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { MapPin, Briefcase, MessageSquare, Globe, Clock, Users, TrendingUp } from 'lucide-react'
 import { WithdrawButton } from '@/components/seeker/withdraw-button'
 import { ApplicationTimeline } from '@/components/seeker/application-timeline'
 import { MIN_APPLICANTS_FOR_RANKING, percentileBucketLabel, computePercentile } from '@/lib/applications/ranking'
 import { ScoreExplainer } from '@/components/match/score-explainer'
 import type { Metadata } from 'next'
 import { safeHttpUrl } from '@/lib/safe-url'
+import { formatShortDate } from '@/lib/utils'
 
 export const metadata: Metadata = { title: 'Mina ansökningar' }
 
-const statusConfig: Record<string, { label: string; color: string; description: string }> = {
-  pending: {
-    label: 'Inskickad',
-    color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    description: 'Din ansökan är mottagen och väntar på att rekryteraren granskar den.',
-  },
-  reviewed: {
-    label: 'Granskad',
-    color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-    description: 'Rekryteraren har läst din ansökan. Vänta på nästa steg.',
-  },
-  shortlisted: {
-    label: 'Shortlistad',
-    color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
-    description: 'Du är bland favoritkandidaterna! Rekryteraren kan ta kontakt snart.',
-  },
-  accepted: {
-    label: 'Accepterad',
-    color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-    description: 'Grattis! Du har fått jobbet eller gått vidare i processen.',
-  },
-  rejected: {
-    label: 'Ej vidare',
-    color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-    description: 'Den här gången gick det inte. Fortsätt söka – rätt jobb väntar!',
-  },
+// Status i klartext. Tidslinjen visar steget, texten säger vad det betyder för dig.
+const statusConfig: Record<string, { label: string; description: string }> = {
+  pending: { label: 'Inskickad', description: 'Ansökan är mottagen. Rekryteraren har inte granskat den än.' },
+  reviewed: { label: 'Granskad', description: 'Rekryteraren har läst ansökan men inte bestämt nästa steg.' },
+  shortlisted: { label: 'Shortlistad', description: 'Rekryteraren har valt ut dig inför nästa steg.' },
+  accepted: { label: 'Accepterad', description: 'Rekryteraren har gått vidare med dig och hör av sig om nästa steg.' },
+  rejected: { label: 'Ej vidare', description: 'Rekryteraren har valt att inte gå vidare med ansökan.' },
 }
 
 export default async function ApplicationsPage() {
@@ -98,37 +77,23 @@ export default async function ApplicationsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Mina ansökningar</h1>
-        <p className="text-muted-foreground">{applications?.length ?? 0} ansökningar totalt</p>
+        <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Mina ansökningar</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {applications?.length ?? 0} {applications?.length === 1 ? 'ansökan' : 'ansökningar'}
+        </p>
       </div>
 
-      {/* Status legend */}
-      {(applications?.length ?? 0) > 0 && (
-        <div className="rounded-xl border bg-muted/30 p-4">
-          <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wide">Vad betyder statusarna?</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-            {Object.entries(statusConfig).map(([, cfg]) => (
-              <div key={cfg.label} className="flex items-start gap-2">
-                <span className={`text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 mt-0.5 ${cfg.color}`}>{cfg.label}</span>
-                <p className="text-xs text-muted-foreground leading-snug">{cfg.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {!applications?.length ? (
-        <div className="text-center py-16 text-muted-foreground">
-          <Briefcase className="h-12 w-12 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">Inga ansökningar ännu</p>
-          <Link href="/seeker/jobs" className="text-primary text-sm hover:underline mt-2 inline-block">
-            Bläddra bland jobb
+        <p className="border-y py-8 text-sm text-muted-foreground">
+          Du har inte sökt något jobb än.{' '}
+          <Link href="/seeker/jobs" className="font-medium text-foreground underline-offset-4 hover:underline">
+            Se lediga jobb
           </Link>
-        </div>
+        </p>
       ) : (
-        <div className="grid gap-4">
+        <ul className="divide-y border-y">
           {applications.map(app => {
             const job = app.job as { id: string; title: string; location: string | null; recruiter_id: string } | null
             const company = job ? companyMap.get(job.recruiter_id) : null
@@ -139,109 +104,89 @@ export default async function ApplicationsPage() {
             const percentile = stats && app.match_score != null
               ? computePercentile(app.match_score, stats.scores.filter(s => s.id !== app.id).map(s => s.score))
               : null
+            const websiteUrl = company?.website ? safeHttpUrl(company.website) : undefined
+            const meta = [job?.location, `Sökt ${formatShortDate(app.created_at)}`].filter(Boolean).join(' · ')
 
             return (
-              <Card key={app.id}>
-                <CardContent className="pt-5 pb-5 space-y-4">
-                  <div className="flex flex-col sm:flex-row items-start sm:justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <Link href={`/seeker/jobs/${job?.id}`} className="hover:underline">
-                        <h3 className="font-semibold">{job?.title ?? 'Okänt jobb'}</h3>
-                      </Link>
-                      <p className="text-sm text-muted-foreground">{companyName}</p>
-
-                      <div className="flex flex-wrap gap-3 mt-2">
-                        {job?.location && (
-                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <MapPin className="h-3 w-3" />{job.location}
-                          </span>
-                        )}
-                        {company?.website && (
-                          <a
-                            href={safeHttpUrl(company.website)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1 text-xs text-primary hover:underline"
-                          >
-                            <Globe className="h-3 w-3" />Företagets webbsida
+              <li key={app.id} className="py-6">
+                <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:gap-8">
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/seeker/jobs/${job?.id}`} className="rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
+                      <h2 className="text-base font-medium">{job?.title ?? 'Okänt jobb'}</h2>
+                    </Link>
+                    <p className="text-sm text-muted-foreground">{companyName}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {meta}
+                      {websiteUrl && (
+                        <>
+                          {' · '}
+                          <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-foreground hover:underline">
+                            Webbplats
                           </a>
-                        )}
-                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <Clock className="h-3 w-3" />
-                          Sökt {new Date(app.created_at).toLocaleDateString('sv-SE')}
-                        </span>
-                      </div>
+                        </>
+                      )}
+                    </p>
 
-                      {/* Status description */}
-                      <p className="text-xs text-muted-foreground mt-2 italic">{cfg.description}</p>
+                    <p className="mt-4 text-sm">
+                      <span className="font-medium">{cfg.label}.</span>{' '}
+                      <span className="text-muted-foreground">{cfg.description}</span>
+                    </p>
 
-                      {app.ai_summary && (
-                        <p className="text-xs text-muted-foreground mt-2 border-l-2 border-primary/30 pl-2">{app.ai_summary}</p>
-                      )}
-                      {app.skill_gaps && app.skill_gaps.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          <span className="text-xs text-muted-foreground">Kompetensgap:</span>
-                          {app.skill_gaps.slice(0, 3).map((s: string) => (
-                            <Badge key={s} variant="destructive" className="text-xs">{s}</Badge>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-row sm:flex-col items-center sm:items-end gap-2 flex-shrink-0 flex-wrap">
-                      {app.match_score != null && (
-                        <div className="text-center">
-                          <p className="text-xl font-semibold tabular-nums text-primary">{app.match_score}%</p>
-                          <p className="text-xs text-muted-foreground">match</p>
-                          <ScoreExplainer variant="seeker" className="mt-1" />
-                        </div>
-                      )}
-                      <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${cfg.color}`}>
-                        {cfg.label}
-                      </span>
-                      {job?.recruiter_id && (
-                        <Button size="sm" variant="outline" asChild>
-                          <Link href={`/messages?user=${job.recruiter_id}`}>
-                            <MessageSquare className="h-3.5 w-3.5 mr-1" />
-                            {recruiterName ? `Kontakta ${recruiterName.split(' ')[0]}` : 'Kontakta rekryteraren'}
-                          </Link>
-                        </Button>
-                      )}
-                      {(app.status === 'pending' || app.status === 'reviewed') && (
-                        <WithdrawButton applicationId={app.id} />
-                      )}
-                    </div>
+                    {app.ai_summary && (
+                      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{app.ai_summary}</p>
+                    )}
+                    {app.skill_gaps && app.skill_gaps.length > 0 && (
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        Saknas: {app.skill_gaps.slice(0, 3).join(', ')}
+                      </p>
+                    )}
                   </div>
 
-                  {/* Tidslinje */}
-                  <div className="pt-1">
-                    <ApplicationTimeline
-                      status={app.status}
-                      hasInterview={interviewedAppIds.has(app.id)}
-                      decided={app.decided_at != null}
-                    />
-                  </div>
-
-                  {/* Anonymiserad konkurrensbild */}
-                  {stats && stats.total >= MIN_APPLICANTS_FOR_RANKING && (
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground border-t pt-3">
-                      <span className="flex items-center gap-1">
-                        <Users className="h-3.5 w-3.5" />
-                        {stats.total} sökande totalt
-                      </span>
-                      {percentile != null && (
-                        <span className="flex items-center gap-1">
-                          <TrendingUp className="h-3.5 w-3.5" />
-                          Din matchning ligger bland <strong className="text-foreground">{percentileBucketLabel(percentile)}</strong> av sökande
-                        </span>
-                      )}
+                  {app.match_score != null && (
+                    <div className="flex-shrink-0 sm:text-right">
+                      <p className="text-2xl font-semibold tabular-nums text-primary">{app.match_score}</p>
+                      <p className="text-xs text-muted-foreground">av 100 i matchning</p>
+                      <ScoreExplainer variant="seeker" className="mt-1" />
                     </div>
                   )}
-                </CardContent>
-              </Card>
+                </div>
+
+                <div className="mt-5 max-w-xl">
+                  <ApplicationTimeline
+                    status={app.status}
+                    hasInterview={interviewedAppIds.has(app.id)}
+                    decided={app.decided_at != null}
+                  />
+                </div>
+
+                {/* Anonymiserad konkurrensbild */}
+                {stats && stats.total >= MIN_APPLICANTS_FOR_RANKING && (
+                  <p className="mt-4 text-xs text-muted-foreground">
+                    {stats.total} sökande totalt
+                    {percentile != null && (
+                      <> · Din matchning ligger bland <span className="font-medium text-foreground">{percentileBucketLabel(percentile)}</span> av de sökande</>
+                    )}
+                  </p>
+                )}
+
+                {(job?.recruiter_id || app.status === 'pending' || app.status === 'reviewed') && (
+                  <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+                    {job?.recruiter_id && (
+                      <Button size="sm" variant="outline" asChild>
+                        <Link href={`/messages?user=${job.recruiter_id}`}>
+                          {recruiterName ? `Skriv till ${recruiterName.split(' ')[0]}` : 'Skriv till rekryteraren'}
+                        </Link>
+                      </Button>
+                    )}
+                    {(app.status === 'pending' || app.status === 'reviewed') && (
+                      <WithdrawButton applicationId={app.id} />
+                    )}
+                  </div>
+                )}
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
     </div>
   )
