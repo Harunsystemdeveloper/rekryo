@@ -52,3 +52,15 @@ export function SkillList({ skills, onRemove }: { skills: string[]; onRemove: (s
   )
 }
 
+// Base UI:s Select visar värdet ("hybrid", "3-5") om den inte får veta etiketterna
+export const WORK_TYPE_ITEMS = { remote: 'Distans', hybrid: 'Hybrid', 'on-site': 'På plats' }
+export const EXPERIENCE_ITEMS = {
+  ingen: 'Ingen erfarenhet krävs',
+  '1-2': '1–2 års erfarenhet',
+  '3-5': '3–5 års erfarenhet',
+  '5-10': '5–10 års erfarenhet',
+  '10+': '10+ års erfarenhet',
+  chef: 'Chefsroll / Ledare',
+  executive: 'Ledningsgrupp / C-nivå',
+}
+export const JOB_STATUS_ITEMS = { active: 'Aktiv', paused: 'Pausad', closed: 'Stängd' }

@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Loader2 } from 'lucide-react'
-import { FormSection, Optional, SkillList } from '@/components/recruiter/form-section'
+import { FormSection, Optional, SkillList, WORK_TYPE_ITEMS, EXPERIENCE_ITEMS, JOB_STATUS_ITEMS } from '@/components/recruiter/form-section'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import type { Job } from '@/types/database'
@@ -126,7 +126,7 @@ export function JobEditClient({ job }: { job: Job }) {
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label>Arbetsform <Optional /></Label>
-            <Select defaultValue={job.work_type ?? ''} onValueChange={(v) => setValue('work_type', v ?? '')}>
+            <Select items={WORK_TYPE_ITEMS} defaultValue={job.work_type ?? ''} onValueChange={(v) => setValue('work_type', v ?? '')}>
               <SelectTrigger className="w-full"><SelectValue placeholder="Välj arbetsform" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="remote">Distans</SelectItem>
@@ -137,7 +137,7 @@ export function JobEditClient({ job }: { job: Job }) {
           </div>
           <div className="space-y-2">
             <Label>Erfarenhetsnivå <Optional /></Label>
-            <Select defaultValue={job.experience_level ?? ''} onValueChange={(v) => setValue('experience_level', v ?? '')}>
+            <Select items={EXPERIENCE_ITEMS} defaultValue={job.experience_level ?? ''} onValueChange={(v) => setValue('experience_level', v ?? '')}>
               <SelectTrigger className="w-full"><SelectValue placeholder="Välj nivå" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ingen">Ingen erfarenhet krävs</SelectItem>
@@ -169,7 +169,7 @@ export function JobEditClient({ job }: { job: Job }) {
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label>Status</Label>
-            <Select defaultValue={job.status} onValueChange={(v) => setValue('status', v ?? job.status)}>
+            <Select items={JOB_STATUS_ITEMS} defaultValue={job.status} onValueChange={(v) => setValue('status', v ?? job.status)}>
               <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="active">Aktiv</SelectItem>

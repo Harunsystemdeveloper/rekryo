@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Loader2 } from 'lucide-react'
-import { FormSection, Optional, SkillList } from '@/components/recruiter/form-section'
+import { FormSection, Optional, SkillList, WORK_TYPE_ITEMS, EXPERIENCE_ITEMS } from '@/components/recruiter/form-section'
 import { toast } from 'sonner'
 
 const schema = z.object({
@@ -192,7 +192,7 @@ export function JobFormClient() {
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label>Arbetsform <Optional /></Label>
-            <Select onValueChange={(v) => setValue('work_type', (v as string) ?? undefined)}>
+            <Select items={WORK_TYPE_ITEMS} onValueChange={(v) => setValue('work_type', (v as string) ?? undefined)}>
               <SelectTrigger className="w-full"><SelectValue placeholder="Välj arbetsform" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="remote">Distans</SelectItem>
@@ -203,7 +203,7 @@ export function JobFormClient() {
           </div>
           <div className="space-y-2">
             <Label>Erfarenhetsnivå <Optional /></Label>
-            <Select onValueChange={(v) => setValue('experience_level', (v as string) ?? undefined)}>
+            <Select items={EXPERIENCE_ITEMS} onValueChange={(v) => setValue('experience_level', (v as string) ?? undefined)}>
               <SelectTrigger className="w-full"><SelectValue placeholder="Välj nivå" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ingen">Ingen erfarenhet krävs</SelectItem>
