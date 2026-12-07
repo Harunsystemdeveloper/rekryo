@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -22,6 +22,7 @@ type FormData = z.infer<typeof schema>
 
 export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserType?: UserType }) {
   const router = useRouter()
+  const pathname = usePathname()
   const [loading, setLoading] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
@@ -30,6 +31,15 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
   })
+
+  const isRecruiter = userType === 'recruiter'
+
+  // Rollen speglas i adressen, så att vänsterpanelen följer valet och valet finns kvar
+  // om sidan laddas om.
+  function chooseUserType(type: UserType) {
+    setUserType(type)
+    router.replace(type === 'recruiter' ? `${pathname}?roll=rekryterare` : pathname, { scroll: false })
+  }
 
   async function onSubmit(data: FormData) {
     setLoading(true)
@@ -66,7 +76,9 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
         <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Kolla din inkorg</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           Vi har skickat en bekräftelselänk till <span className="font-medium text-foreground">{sentTo}</span>.
-          Klicka på länken för att aktivera ditt konto.
+          {isRecruiter
+            ? 'När kontot är aktiverat fyller du i uppgifter om dig och företaget. Sedan kan du lägga upp din första annons.'
+            : 'Klicka på länken för att aktivera ditt konto.'}
         </p>
         <p className="mt-3 text-xs text-muted-foreground">Hittar du inte mejlet? Titta i skräpposten.</p>
         <p className="mt-8 border-t border-border pt-6 text-sm text-muted-foreground">
@@ -81,8 +93,12 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Skapa konto</h1>
-      <p className="mt-1.5 text-sm text-muted-foreground">Kom igång med Rekryo, gratis under betan</p>
+      <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">
+        {isRecruiter ? 'Skapa konto för rekryterare' : 'Skapa konto'}
+      </h1>
+      <p className="mt-1.5 text-sm text-muted-foreground">
+        {isRecruiter ? 'Gratis under betan, inget kort behövs' : 'Kom igång med Rekryo, gratis under betan'}
+      </p>
 
       {/* Roll: radiogrupp, det valda markeras med kant i primärfärgen och en svag ytton */}
       <div className="mt-8 space-y-2">
@@ -100,12 +116,12 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
                 role="radio"
                 aria-checked={active}
                 tabIndex={active ? 0 : -1}
-                onClick={() => setUserType(type)}
+                onClick={() => chooseUserType(type)}
                 onKeyDown={(e) => {
                   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
                     e.preventDefault()
                     const next: UserType = type === 'job_seeker' ? 'recruiter' : 'job_seeker'
-                    setUserType(next)
+                    chooseUserType(next)
                     const sibling = e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-type="${next}"]`)
                     sibling?.focus()
                   }

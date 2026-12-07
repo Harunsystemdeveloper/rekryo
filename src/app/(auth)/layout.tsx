@@ -1,5 +1,7 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { Logo } from '@/components/logo'
+import { AuthAsideCopy, DefaultCopy } from '@/components/auth/auth-aside-copy'
 
 // Delas av inloggning, registrering, onboarding och lösenordsåterställning.
 // Vänsterpanelen följer temat: bandtonen i ljust läge och kortets ton i mörkt, så att den inte
@@ -28,10 +30,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <p className="text-[2rem] font-medium leading-[1.1] tracking-[-0.02em] text-foreground">
             Sluta gissa vem som passar.
           </p>
-          <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-            Rekryo läser CV och annons och visar exakt hur väl de matchar, och vad som saknas. Samma
-            bedömning för dig och rekryteraren.
-          </p>
+          <Suspense fallback={<DefaultCopy />}>
+            <AuthAsideCopy />
+          </Suspense>
           <p className="mt-8 border-t border-border pt-4 text-sm text-muted-foreground">
             Uppgifterna lagras i EU
           </p>
