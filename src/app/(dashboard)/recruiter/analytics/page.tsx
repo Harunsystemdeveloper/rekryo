@@ -52,14 +52,7 @@ export default async function AnalyticsPage() {
         .in('application_id', applicationIds)
     : { data: [] }
 
-  // Steg 7: AI-kostnader — bara loggar den här rekryteraren själv utlöst (match_score-anrop).
-  const { data: aiCostLogs } = await supabase
-    .from('ai_decision_logs')
-    .select('model_id, input_tokens, output_tokens, estimated_cost_usd, created_at')
-    .eq('triggered_by_user_id', user.id)
-    .eq('decision_type', 'match_score')
-    .order('created_at', { ascending: false })
-    .limit(500)
+  // AI-kostnader (ai_decision_logs) visas inte för rekryterare och hämtas därför inte här.
 
   // Steg 8: kandidataktivering — öppnings- och svarsfrekvens på utskick till talangpoolen.
   const { data: invites } = await supabase
@@ -74,7 +67,6 @@ export default async function AnalyticsPage() {
       shortlistCount={shortlistRows?.length ?? 0}
       shortlistEvents={shortlistRows ?? []}
       interviewEvents={interviewRows ?? []}
-      aiCostLogs={aiCostLogs ?? []}
       invites={invites ?? []}
     />
   )
