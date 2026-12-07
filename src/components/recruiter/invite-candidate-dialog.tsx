@@ -6,7 +6,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription
 } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Loader2, Send, Sparkles, CheckCircle2 } from 'lucide-react'
+import { Loader2, Sparkles, CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface Props {
@@ -52,7 +52,7 @@ export function InviteCandidateDialog({ seekerId, seekerName, jobs, trigger }: P
         <div onClick={() => setOpen(true)}>{trigger}</div>
       ) : (
         <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-          <Send className="mr-1.5 h-3.5 w-3.5" />Bjud in till jobb
+          Bjud in till jobb
         </Button>
       )}
       <DialogContent className="sm:max-w-md">
