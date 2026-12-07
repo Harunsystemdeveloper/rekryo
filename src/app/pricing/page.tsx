@@ -1,122 +1,91 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
-import { CheckCircle, ArrowRight, Zap, Users } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = { title: 'Priser – Rekryo' }
 
+// Samma löfte som startsidan och About: gratis under betan, inget kort. Listorna beskriver
+// funktioner som finns i produkten idag.
 const seekerFeatures = [
-  'Ladda upp CV och få AI-analys direkt',
+  'Ladda upp CV och få en analys av kompetenser och erfarenhet',
   'Se matchningspoäng 0–100 per jobb',
-  'Kompetensgap-analys per jobbbannons',
-  'AI-genererade intervjufrågor',
-  'Ansök och följ dina ansökningar',
-  'Spara intressanta jobb',
-  'Direktmeddelanden med rekryterare',
+  'Se vilka kompetenser som saknas för varje annons',
+  'Intervjufrågor anpassade efter annonsen',
+  'Sök jobb och följ dina ansökningar',
+  'Spara jobb du vill återkomma till',
+  'Skriv direkt med rekryterare',
 ]
 
 const recruiterFeatures = [
   'Skapa och publicera jobbannonser',
-  'AI-rankad kandidatlista per annons',
-  'AI-sammanfattning per kandidat',
-  'Talangpool med passiva kandidater',
-  'Hantera ansökningsstatus',
-  'Shortlist-funktion',
-  'Direktmeddelanden med kandidater',
-  'Analytics-dashboard',
+  'Rankad kandidatlista per annons, med motivering',
+  'Sammanfattning av varje kandidats CV',
+  'Talangpool med jobbsökare som valt att synas',
+  'Statusar, shortlist och intervjubokning',
+  'Skriv direkt med kandidater',
+  'Statistik över annonser och urval',
+]
+
+const PLANS = [
+  {
+    title: 'Jobbsökare',
+    description: 'Se hur du matchar varje jobb och vad som saknas.',
+    features: seekerFeatures,
+    cta: 'Skapa konto',
+    href: '/register',
+    primary: true,
+  },
+  {
+    title: 'Rekryterare',
+    description: 'Ranka de sökande per annons, med en motivering för varje poäng.',
+    features: recruiterFeatures,
+    cta: 'Skapa konto för rekryterare',
+    href: '/register?roll=rekryterare',
+    primary: false,
+  },
 ]
 
 export default function PricingPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="landing flex min-h-screen flex-col bg-background">
       <Navbar />
 
-      {/* Hero */}
-      <section className="py-20 text-center px-6">
-        <Badge variant="secondary" className="mb-5 gap-1.5 px-4 py-1.5 text-xs border border-primary/20 bg-primary/5 text-primary">
-          <Zap className="h-3 w-3" />
-          Transparent prissättning
-        </Badge>
-        <h1 className="text-4xl sm:text-5xl font-bold mb-4">
-          Helt gratis —{' '}
-          alltid
-        </h1>
-        <p className="text-muted-foreground text-lg max-w-lg mx-auto leading-relaxed">
-          Rekryo är gratis för både jobbsökare och rekryterare. Inga dolda avgifter, inget kreditkort.
-        </p>
-      </section>
-
-      {/* Feature cards */}
-      <section className="max-w-4xl mx-auto px-6 pb-20 w-full">
-        <div className="grid md:grid-cols-2 gap-6">
-
-          {/* Jobbsökare */}
-          <div className="rounded-2xl border border-border/60 bg-card flex flex-col overflow-hidden">
-            <div className="px-7 py-6 border-b border-border/60">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Zap className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="font-bold text-lg">Jobbsökare</p>
-                  <p className="text-2xl font-black text-primary leading-none">0 kr</p>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground">Allt du behöver för att hitta och söka jobb med AI-stöd.</p>
-            </div>
-            <ul className="p-7 space-y-3 flex-1">
-              {seekerFeatures.map(f => (
-                <li key={f} className="flex items-start gap-2.5 text-sm">
-                  <CheckCircle className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <div className="px-7 pb-7">
-              <Button asChild className="w-full">
-                <Link href="/register">Kom igång gratis <ArrowRight className="ml-2 h-4 w-4" /></Link>
-              </Button>
-            </div>
-          </div>
-
-          {/* Rekryterare */}
-          <div className="rounded-2xl border border-border/60 bg-card flex flex-col overflow-hidden">
-            <div className="px-7 py-6 border-b border-border/60">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Users className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="font-bold text-lg">Rekryterare</p>
-                  <p className="text-2xl font-black text-primary leading-none">0 kr</p>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground">Hitta och ranka rätt kandidater med AI — utan bemanningsbyråns prislapp.</p>
-            </div>
-            <ul className="p-7 space-y-3 flex-1">
-              {recruiterFeatures.map(f => (
-                <li key={f} className="flex items-start gap-2.5 text-sm">
-                  <CheckCircle className="h-4 w-4 text-violet-500 flex-shrink-0 mt-0.5" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <div className="px-7 pb-7">
-              <Button asChild variant="outline" className="w-full border-violet-500/30 hover:bg-violet-500/10">
-                <Link href="/register">Skapa rekryterar-konto <ArrowRight className="ml-2 h-4 w-4" /></Link>
-              </Button>
-            </div>
-          </div>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-20">
+        <div className="max-w-2xl">
+          <h1 className="text-[2.5rem] font-medium leading-[1.1] tracking-[-0.025em] sm:text-5xl">Gratis under betan</h1>
+          <p className="mt-4 text-[15px] leading-relaxed text-body sm:text-lg">
+            Både jobbsökare och rekryterare använder Rekryo utan kostnad medan tjänsten är i beta. Du behöver inget kort.
+          </p>
         </div>
 
-        {/* Note */}
-        <p className="text-center text-sm text-muted-foreground mt-8">
-          Plattformen är i tidig fas. Vi tar inte betalt nu — och meddelar alltid i god tid om något förändras.
+        <div className="mt-16 grid gap-12 md:grid-cols-2">
+          {PLANS.map(plan => (
+            <section key={plan.title} aria-labelledby={`plan-${plan.title}`} className="flex flex-col border-t pt-6">
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 id={`plan-${plan.title}`} className="text-xl font-medium">{plan.title}</h2>
+                <p className="text-sm tabular-nums text-muted-foreground">0 kr under betan</p>
+              </div>
+              <p className="mt-2 text-[15px] text-body">{plan.description}</p>
+              <ul className="mt-6 flex-1 divide-y border-y">
+                {plan.features.map(f => (
+                  <li key={f} className="py-2.5 text-sm">{f}</li>
+                ))}
+              </ul>
+              <div className="mt-6">
+                <Button asChild variant={plan.primary ? 'default' : 'outline'}>
+                  <Link href={plan.href}>{plan.cta}</Link>
+                </Button>
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <p className="mt-16 max-w-2xl text-sm text-muted-foreground">
+          Vi tar inte betalt under betan. Om det ändras får du veta det i god tid innan.
         </p>
-      </section>
+      </main>
 
       <Footer />
     </div>
