@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  if (!rateLimit(`interview-feedback-summary:${user.id}`, 20)) {
+  if (!(await rateLimit(`interview-feedback-summary:${user.id}`, 20))) {
     return NextResponse.json({ error: 'För många förfrågningar. Försök igen om en timme.' }, { status: 429 })
   }
 

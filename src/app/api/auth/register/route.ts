@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { rateLimit } from '@/lib/rate-limit'
+import { rateLimit, clientIp } from '@/lib/rate-limit'
 import { sendVerificationEmail } from '@/lib/email'
 import { SITE_URL } from '@/lib/site'
 
@@ -26,8 +26,8 @@ const SENT = { message: 'Om adressen inte redan är registrerad har vi skickat e
 const SKIP_VERIFICATION = process.env.SKIP_EMAIL_VERIFICATION === 'true'
 
 export async function POST(req: Request) {
-  const ip = req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') ?? 'unknown'
-  if (!rateLimit(`register:${ip}`, 5, 60 * 60 * 1000)) {
+  const ip = clientIp(req)
+  if (!(await rateLimit(`register:${ip}`, 5, 60 * 60 * 1000))) {
     return NextResponse.json({ error: 'För många registreringsförsök. Försök igen om en timme.' }, { status: 429 })
   }
 

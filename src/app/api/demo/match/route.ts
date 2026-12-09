@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { rateLimit } from '@/lib/rate-limit'
+import { rateLimit, clientIp } from '@/lib/rate-limit'
 import Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
 
@@ -15,8 +15,8 @@ const schema = z.object({
 })
 
 export async function POST(req: Request) {
-  const ip = req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') ?? 'unknown'
-  if (!rateLimit(`demo:${ip}`, 5, 60 * 60 * 1000)) {
+  const ip = clientIp(req)
+  if (!(await rateLimit(`demo:${ip}`, 5, 60 * 60 * 1000))) {
     return NextResponse.json({ error: 'För många försök. Prova igen om en timme.' }, { status: 429 })
   }
 

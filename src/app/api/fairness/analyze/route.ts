@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const { data: profile } = await supabase.from('profiles').select('user_type').eq('id', user.id).single()
   if (profile?.user_type !== 'recruiter') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  if (!rateLimit(`fairness-analyze:${user.id}`, 30)) {
+  if (!(await rateLimit(`fairness-analyze:${user.id}`, 30))) {
     return NextResponse.json({ error: 'För många förfrågningar. Försök igen om en timme.' }, { status: 429 })
   }
 

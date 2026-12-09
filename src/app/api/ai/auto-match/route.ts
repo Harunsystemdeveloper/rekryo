@@ -17,7 +17,7 @@ export async function POST() {
 
   // Varje anrop kör upp till 10 parallella Claude-anrop — den dyraste routen per förfrågan.
   // Den triggas automatiskt efter en CV-analys, så några anrop i timmen räcker gott.
-  if (!rateLimit(`auto-match:${user.id}`, 5)) {
+  if (!(await rateLimit(`auto-match:${user.id}`, 5))) {
     return NextResponse.json({ error: 'För många förfrågningar. Försök igen om en timme.' }, { status: 429 })
   }
 

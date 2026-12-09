@@ -1,19 +1,49 @@
-// Simple in-memory rate limiter — resets on server restart (sufficient for MVP)
-// For production scale, replace with Redis-backed solution.
+import { createAdminClient } from '@/lib/supabase/server'
 
-const store = new Map<string, number[]>()
+// Rate limiting med en delad räknare i databasen (migration 0027). Räknaren i minnet
+// räckte inte på Vercel, där varje instans har eget minne som nollställs ofta.
+//
+// Om databasfunktionen saknas (migrationen inte körd) eller anropet misslyckas används
+// räknaren i minnet som reserv, så att en databasstörning inte stänger tjänsten.
 
-/**
- * Returns true if the request is allowed, false if rate limit exceeded.
- * @param key      Unique identifier (e.g. user ID or IP)
- * @param limit    Max requests allowed within the window
- * @param windowMs Time window in milliseconds (default: 1 hour)
- */
-export function rateLimit(key: string, limit = 20, windowMs = 60 * 60 * 1000): boolean {
+const memory = new Map<string, number[]>()
+let warned = false
+
+function memoryLimit(key: string, limit: number, windowMs: number): boolean {
   const now = Date.now()
-  const timestamps = (store.get(key) ?? []).filter(t => now - t < windowMs)
+  const timestamps = (memory.get(key) ?? []).filter(t => now - t < windowMs)
   if (timestamps.length >= limit) return false
   timestamps.push(now)
-  store.set(key, timestamps)
+  memory.set(key, timestamps)
   return true
+}
+
+/**
+ * Returnerar true om anropet tillåts, false om gränsen är nådd.
+ * @param key      Unik nyckel, t.ex. "analyze-cv:<användar-id>" eller "demo:<ip>"
+ * @param limit    Högsta antal anrop inom fönstret
+ * @param windowMs Fönstrets längd i millisekunder (standard en timme)
+ */
+export async function rateLimit(key: string, limit = 20, windowMs = 60 * 60 * 1000): Promise<boolean> {
+  try {
+    const { data, error } = await createAdminClient().rpc('rate_limit_hit', {
+      p_key: key,
+      p_limit: limit,
+      p_window_seconds: Math.max(1, Math.round(windowMs / 1000)),
+    })
+    if (error) throw error
+    return data === true
+  } catch (error) {
+    if (!warned) {
+      console.error('[rate-limit] delad räknare otillgänglig, använder minnet:', error instanceof Error ? error.message : error)
+      warned = true
+    }
+    return memoryLimit(key, limit, windowMs)
+  }
+}
+
+// IP-adressen för anonyma anrop. Vercel sätter x-forwarded-for med klientens adress först.
+export function clientIp(req: Request): string {
+  const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+  return forwarded || req.headers.get('x-real-ip') || 'unknown'
 }

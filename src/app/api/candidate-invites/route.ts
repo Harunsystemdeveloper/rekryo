@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const { job_id, seeker_id, message: finalMessage } = parsed.data
 
   const limitKey = finalMessage ? `candidate-invite:${user.id}` : `candidate-invite-draft:${user.id}`
-  if (!rateLimit(limitKey, 30)) {
+  if (!(await rateLimit(limitKey, 30))) {
     return NextResponse.json({ error: 'För många förfrågningar. Försök igen om en timme.' }, { status: 429 })
   }
 

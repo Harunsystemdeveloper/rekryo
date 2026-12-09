@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   const { q, score_ids } = parsed.data
 
   const scoring = !!score_ids
-  if (!rateLimit(scoring ? `external-jobs-score:${user.id}` : `external-jobs-search:${user.id}`, scoring ? 10 : 60)) {
+  if (!(await rateLimit(scoring ? `external-jobs-score:${user.id}` : `external-jobs-search:${user.id}`, scoring ? 10 : 60))) {
     return NextResponse.json({
       error: scoring
         ? 'Du har bedömt många annonser den senaste timmen. Försök igen senare.'

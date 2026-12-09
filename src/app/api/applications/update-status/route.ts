@@ -26,7 +26,7 @@ export async function POST(req: Request) {
 
   // Varje statusbyte skickar notis och mejl till kandidaten. Gränsen hindrar att
   // statusväxling används för att översvämma en kandidats inkorg.
-  if (!rateLimit(`update-status:${user.id}`, 200)) {
+  if (!(await rateLimit(`update-status:${user.id}`, 200))) {
     return NextResponse.json({ error: 'För många statusändringar. Försök igen om en stund.' }, { status: 429 })
   }
 

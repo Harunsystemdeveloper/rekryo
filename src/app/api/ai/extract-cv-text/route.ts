@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // PDF-tolkning av filer upp till 10 MB är CPU-tung, så antalet anrop begränsas.
-  if (!rateLimit(`extract-cv-text:${user.id}`, 10)) {
+  if (!(await rateLimit(`extract-cv-text:${user.id}`, 10))) {
     return NextResponse.json({ error: 'För många förfrågningar. Försök igen om en timme.' }, { status: 429 })
   }
 
