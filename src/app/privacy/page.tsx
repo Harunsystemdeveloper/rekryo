@@ -66,7 +66,9 @@ export default function PrivacyPage() {
           </ul>
           <p>
             Samtal med AI-karriärcoachen sparas bara i din egen webbläsare, inte hos oss. Det du skriver
-            skickas till AI-leverantören för att coachen ska kunna svara.
+            skickas till AI-leverantören för att coachen ska kunna svara, och coachen hämtar då också
+            din profil (bland annat namn och rubrik), dina CV-uppgifter, dina preferenser och dina
+            ansökningar för att kunna ge råd utifrån din situation.
           </p>
           <p>
             När coachen eller en bevakning söker jobb hos Arbetsförmedlingen skickas bara sökord och
@@ -105,7 +107,7 @@ export default function PrivacyPage() {
               uppgifterna används i sin rekrytering.
             </li>
             <li>
-              <strong>Alla inloggade rekryterare</strong> om du har valt att synas i talangpoolen, se
+              <strong>Rekryterare som vi har godkänt</strong> om du har valt att synas i talangpoolen, se
               punkt 5.
             </li>
             <li><strong>Den du har en konversation med</strong> ser dina meddelanden.</li>
@@ -113,7 +115,8 @@ export default function PrivacyPage() {
           </ul>
           <p>Vi säljer aldrig dina uppgifter och använder dem inte för reklam.</p>
           <p>
-            Rekryterarkonton kontrolleras inte i betaversionen. Om en rekryterare beter sig konstigt,
+            Under betan godkänner vi rekryterare manuellt innan de får se talangpoolen. Rekryterare
+            som du själv söker jobb hos ser din ansökan oavsett. Om en rekryterare beter sig konstigt,
             till exempel ber om pengar, kontouppgifter eller känsliga uppgifter, kontakta oss på
             adressen i punkt 1.
           </p>
@@ -126,7 +129,7 @@ export default function PrivacyPage() {
             talangpoolen direkt.
           </p>
           <p>
-            Talangpoolen visas för alla inloggade rekryterare, oavsett bransch. De ser namn, rubrik,
+            Talangpoolen visas bara för rekryterare som vi har godkänt manuellt, oavsett bransch. De ser namn, rubrik,
             ort, presentation, webbplats, kompetenser, erfarenhet, utbildning, språk och AI:ns
             sammanfattning av ditt CV. Själva CV-filen, ditt telefonnummer och din e-postadress visas
             aldrig där. Rekryterare kan skicka ett första meddelande till dig, och det kan vara skrivet

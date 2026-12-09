@@ -45,7 +45,7 @@ export function TalentPoolConsentCheckbox({
             Det här ser rekryterare
           </p>
           <ul className="space-y-1.5 text-muted-foreground">
-            <li>Inloggade rekryterare kan hitta dig även om du inte sökt deras jobb</li>
+            <li>Rekryterare som vi har godkänt kan hitta dig även om du inte sökt deras jobb</li>
             <li>Namn, rubrik, ort, bio, webbplats, kompetenser, erfarenhet, utbildning och språk</li>
             <li>En <strong className="font-medium text-foreground">AI-genererad</strong> sammanfattning av ditt CV och hur väl dina kompetenser överlappar deras jobb</li>
             <li>Rekryterare kan kontakta dig med ett meddelande som kan vara AI-genererat</li>

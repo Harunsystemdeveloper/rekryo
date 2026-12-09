@@ -350,7 +350,7 @@ export function CoachClient({ profile }: { profile: Profile }) {
         <div className="min-w-0">
           <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Karriärcoach</h1>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Ser din profil, dina ansökningar och aktiva jobb. Konversationen sparas bara i din webbläsare.
+            En AI-assistent som ser din profil, dina ansökningar och aktiva jobb. Konversationen sparas bara i din webbläsare.
           </p>
         </div>
         {messages.length > 1 && (
