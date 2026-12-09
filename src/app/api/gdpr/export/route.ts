@@ -24,6 +24,8 @@ export async function GET() {
     { data: scorecardsWritten },
     { data: shortlist },
     { data: invitesSent },
+    { data: jobPreferences },
+    { data: jobAlerts },
   ] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('cv_profiles').select('*').eq('seeker_id', user.id).maybeSingle(),
@@ -49,6 +51,9 @@ export async function GET() {
     supabase.from('interview_scorecards').select('*').eq('recruiter_id', user.id),
     supabase.from('shortlist').select('*').eq('recruiter_id', user.id),
     supabase.from('candidate_invites').select('*').eq('recruiter_id', user.id),
+    // Jobbsök: preferenser och bevakningar (token för avregistrering lämnas ute)
+    supabase.from('seeker_preferences').select('locations, roles, min_salary, work_types, updated_at').eq('seeker_id', user.id).maybeSingle(),
+    supabase.from('job_alerts').select('weekday, query, location, active, last_sent_at, sent_job_ids, created_at').eq('seeker_id', user.id),
   ])
 
   // Alla meddelanden i användarens konversationer, både skickade och mottagna. Tidigare
@@ -75,6 +80,8 @@ export async function GET() {
     },
     applications,
     saved_jobs: savedJobs,
+    job_preferences: jobPreferences ?? null,
+    job_alerts: jobAlerts ?? [],
     interview_schedules: interviewSchedules ?? [],
     invites_received: invitesReceived ?? [],
     notifications: notifications ?? [],

@@ -58,10 +58,20 @@ export default function PrivacyPage() {
               rättviseanalysen i punkt 8. Du kan ta bort dem när som helst.
             </li>
             <li><strong>AI-beslutsloggen:</strong> en logg över varje AI-bedömning som rör dig, se punkt 8.</li>
+            <li>
+              <strong>Jobbpreferenser och jobbevakningar:</strong> roller, orter, lägsta lön och
+              arbetsform som du anger, och de bevakningar du startar. Vi sparar också vilka jobb en
+              bevakning redan har mejlat, så att samma jobb inte skickas två gånger.
+            </li>
           </ul>
           <p>
             Samtal med AI-karriärcoachen sparas bara i din egen webbläsare, inte hos oss. Det du skriver
             skickas till AI-leverantören för att coachen ska kunna svara.
+          </p>
+          <p>
+            När coachen eller en bevakning söker jobb hos Arbetsförmedlingen skickas bara sökord och
+            ort till deras öppna jobbsök, aldrig uppgifter om dig. Annonserna bedöms sedan mot ditt CV
+            hos AI-leverantören, utan ditt namn.
           </p>
 
           <h2 className="text-xl font-semibold mt-8">3. Varför vi behandlar uppgifterna och med vilken rätt</h2>
@@ -147,8 +157,8 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-semibold mt-8">7. Hur länge vi sparar uppgifterna</h2>
           <p>
             Uppgifterna sparas så länge du har ett konto. Raderar du kontot tas allt bort direkt: kontot,
-            profilen, CV-filen och CV-uppgifterna, ansökningar, meddelanden, notiser och
-            AI-beslutsloggen. Raderar en rekryterare sitt konto försvinner också rekryterarens annonser
+            profilen, CV-filen och CV-uppgifterna, ansökningar, meddelanden, notiser, jobbpreferenser,
+            jobbevakningar och AI-beslutsloggen. Raderar en rekryterare sitt konto försvinner också rekryterarens annonser
             och de ansökningar som kommit in till dem. Kopior kan finnas kvar en kort tid i
             leverantörernas säkerhetskopior och loggar innan de skrivs över.
           </p>
