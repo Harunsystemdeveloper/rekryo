@@ -19,6 +19,7 @@ export interface ExternalJob {
   description: string
   skills: string[]
   occupation: string | null
+  logoUrl: string | null
 }
 
 type Label = { label?: string | null } | null | undefined
@@ -26,6 +27,7 @@ type Label = { label?: string | null } | null | undefined
 interface RawAd {
   id?: string | number
   headline?: string | null
+  logo_url?: string | null
   webpage_url?: string | null
   application_deadline?: string | null
   publication_date?: string | null
@@ -60,11 +62,15 @@ function toJob(ad: RawAd): ExternalJob | null {
     description: (ad.description?.text ?? '').trim().slice(0, 12000),
     skills: [...new Set(skills)],
     occupation: ad.occupation?.label ?? null,
+    // Bara logotyper som ligger hos Arbetsförmedlingen visas, aldrig adresser till tredje part
+    logoUrl: ad.logo_url?.startsWith('https://arbetsformedlingen.se/') ? ad.logo_url : null,
   }
 }
 
-export async function searchAds({ q, limit = 50, offset = 0 }: { q: string; limit?: number; offset?: number }): Promise<{ total: number; jobs: ExternalJob[] }> {
+export async function searchAds({ q, limit = 50, offset = 0, publishedAfter }: { q: string; limit?: number; offset?: number; publishedAfter?: string }): Promise<{ total: number; jobs: ExternalJob[] }> {
   const params = new URLSearchParams({ q, limit: String(Math.min(100, limit)), offset: String(offset) })
+  // Används av bevakningarna: bara annonser publicerade efter förra utskicket
+  if (publishedAfter) params.set('published-after', publishedAfter.slice(0, 19))
   const res = await fetch(`${BASE_URL}/search?${params}`, {
     headers: { accept: 'application/json' },
     next: { revalidate: 900 },
@@ -88,4 +94,16 @@ export function preRank(jobs: ExternalJob[], candidateSkills: string[]): Array<E
       return { ...job, overlap }
     })
     .sort((a, b) => b.overlap - a.overlap)
+}
+
+// En enskild annons, för följdfrågor i chatten och den interna annonssidan
+export async function getAd(id: string): Promise<ExternalJob | null> {
+  if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) return null
+  const res = await fetch(`${BASE_URL}/ad/${encodeURIComponent(id)}`, {
+    headers: { accept: 'application/json' },
+    next: { revalidate: 900 },
+    signal: AbortSignal.timeout(8000),
+  })
+  if (!res.ok) return null
+  return toJob(await res.json() as RawAd)
 }
