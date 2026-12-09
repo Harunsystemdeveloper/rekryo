@@ -10,6 +10,7 @@ import type { Profile } from '@/types/database'
 import type { JobCard } from '@/lib/job-search'
 import { ChatJobCards, describeJobsForHistory } from '@/components/seeker/chat-job-card'
 import { ChatPreferencesCard } from '@/components/seeker/chat-preferences-card'
+import { ChatAlertCard, type AlertProposal } from '@/components/seeker/chat-alert-card'
 import type { PreferenceFields } from '@/lib/preferences'
 
 interface Message {
@@ -19,6 +20,8 @@ interface Message {
   jobs?: JobCard[]
   /** Preferenser som coachen sparade i det här svaret */
   preferences?: PreferenceFields
+  /** Förslag på jobbevakning som kandidaten kan bekräfta */
+  alertProposal?: AlertProposal
 }
 
 const STORAGE_KEY_PREFIX = 'rekryo:coach:'
@@ -79,8 +82,8 @@ function CopyButton({ text }: { text: string }) {
 }
 
 // Coachens svar visas som text i full bredd, dina egna frågor som en lugn yta till höger
-function MessageBubble({ msg }: { msg: Message }) {
-  if (msg.role === 'assistant' && !msg.content && !msg.jobs?.length && !msg.preferences) return null
+function MessageBubble({ msg, onAlertCreated }: { msg: Message; onAlertCreated: () => void }) {
+  if (msg.role === 'assistant' && !msg.content && !msg.jobs?.length && !msg.preferences && !msg.alertProposal) return null
   if (msg.role === 'user') {
     return (
       <div className="flex justify-end">
@@ -102,6 +105,7 @@ function MessageBubble({ msg }: { msg: Message }) {
       )}
       {msg.preferences && <ChatPreferencesCard preferences={msg.preferences} />}
       {msg.jobs && msg.jobs.length > 0 && <ChatJobCards jobs={msg.jobs} />}
+      {msg.alertProposal && <ChatAlertCard proposal={msg.alertProposal} onCreated={onAlertCreated} />}
       {msg.content && <div className="mt-2"><CopyButton text={msg.content} /></div>}
     </div>
   )
@@ -236,7 +240,7 @@ export function CoachClient({ profile }: { profile: Profile }) {
           for (const raw of events) {
             const line = raw.trim()
             if (!line.startsWith('data:')) continue
-            let evt: { type: string; delta?: string; tool?: string; label?: string; message?: string; jobs?: JobCard[]; preferences?: PreferenceFields }
+            let evt: { type: string; delta?: string; tool?: string; label?: string; message?: string; jobs?: JobCard[]; preferences?: PreferenceFields; proposal?: AlertProposal }
             try {
               evt = JSON.parse(line.slice(5).trim())
             } catch {
@@ -271,6 +275,14 @@ export function CoachClient({ profile }: { profile: Profile }) {
                 if (last?.role === 'assistant') updated[updated.length - 1] = { ...last, preferences }
                 return updated
               })
+            } else if (evt.type === 'alert_proposal' && evt.proposal) {
+              const proposal = evt.proposal
+              setMessages(prev => {
+                const updated = [...prev]
+                const last = updated[updated.length - 1]
+                if (last?.role === 'assistant') updated[updated.length - 1] = { ...last, alertProposal: proposal }
+                return updated
+              })
             } else if (evt.type === 'tool_start' && evt.label) {
               setActiveTools(prev => [...prev, evt.label!])
             } else if (evt.type === 'tool_end') {
@@ -297,7 +309,7 @@ export function CoachClient({ profile }: { profile: Profile }) {
     setWorking(false)
     setMessages(prev => {
       const last = prev[prev.length - 1]
-      return last?.role === 'assistant' && !last.content.trim() && !last.jobs?.length && !last.preferences ? prev.slice(0, -1) : prev
+      return last?.role === 'assistant' && !last.content.trim() && !last.jobs?.length && !last.preferences && !last.alertProposal ? prev.slice(0, -1) : prev
     })
   }
 
@@ -351,7 +363,11 @@ export function CoachClient({ profile }: { profile: Profile }) {
         {messages.length <= 1 ? (
           <WelcomeView firstName={firstName} disabled={loading || streaming} onPick={sendMessage} />
         ) : messages.map((msg, i) => (
-          <MessageBubble key={i} msg={msg} />
+          <MessageBubble
+            key={i}
+            msg={msg}
+            onAlertCreated={() => setMessages(prev => prev.map((m, j) => j === i && m.alertProposal ? { ...m, alertProposal: { ...m.alertProposal, status: 'created' } } : m))}
+          />
         ))}
         {streaming && <ToolStatus labels={activeTools} />}
         {isTyping && <TypingIndicator />}

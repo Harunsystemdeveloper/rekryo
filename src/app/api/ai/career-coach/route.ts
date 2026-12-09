@@ -79,6 +79,19 @@ const tools: Anthropic.Tool[] = [
     },
   },
   {
+    name: 'propose_job_alert',
+    description: 'Föreslår en jobbevakning: en återkommande koll som mejlar användaren nya jobb som matchar profilen. Bevakningen skapas INTE av verktyget; användaren ser ett kort och bekräftar själv. Använd när användaren ber om regelbundna uppdateringar, eller erbjud det en gång efter ett jobbsök. Utan query och location används användarens sparade preferenser vid varje utskick.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        weekday: { type: 'number', description: 'Veckodag 1-7, där 1 = måndag och 7 = söndag. Standard 1.' },
+        query: { type: 'string', description: 'Valfritt: roll eller kompetens, t.ex. "frontendutvecklare"' },
+        location: { type: 'string', description: 'Valfritt: ort, t.ex. "Göteborg"' },
+      },
+      required: [],
+    },
+  },
+  {
     name: 'get_external_job',
     description: 'Hämtar hela annonstexten för ett jobb från Arbetsförmedlingen (kort med id som börjar med "af:"). Använd för följdfrågor om arbetsuppgifter, krav, villkor eller arbetsgivare.',
     input_schema: {
@@ -117,9 +130,12 @@ export const TOOL_LABELS: Record<string, string> = {
   search_jobs: 'Söker jobb och bedömer dem mot din profil',
   get_external_job: 'Läser annonsen',
   update_preferences: 'Sparar dina preferenser',
+  propose_job_alert: 'Förbereder en jobbevakning',
 }
 
-type ToolResult = { content: string; cards?: JobCard[]; preferences?: Preferences }
+export interface AlertProposal { weekday: number; query: string | null; location: string | null }
+
+type ToolResult = { content: string; cards?: JobCard[]; preferences?: Preferences; alertProposal?: AlertProposal }
 
 const WORK_TYPES = ['remote', 'hybrid', 'on-site'] as const
 
@@ -173,6 +189,18 @@ async function executeTool(
         const { error } = await admin.from('seeker_preferences').upsert({ seeker_id: userId, ...next, updated_at: new Date().toISOString() })
         if (error) return { content: JSON.stringify({ error: 'Preferenserna kunde inte sparas just nu' }) }
         return { preferences: next, content: JSON.stringify({ saved: true, preferences: next, note: 'Användaren ser en bekräftelse med de sparade preferenserna.' }) }
+      }
+      case 'propose_job_alert': {
+        const day = Math.round(Number(input.weekday))
+        const proposal: AlertProposal = {
+          weekday: day >= 1 && day <= 7 ? day : 1,
+          query: str(input.query, 100) || null,
+          location: str(input.location, 60) || null,
+        }
+        return {
+          alertProposal: proposal,
+          content: JSON.stringify({ proposed: proposal, note: 'Användaren ser ett kort med knappen Starta bevakning. Bevakningen är inte skapad förrän användaren klickar. Säg det kort.' }),
+        }
       }
       case 'get_external_job': {
         const id = str(input.id, 50).replace(/^af:/, '')
@@ -299,6 +327,11 @@ Personalisering:
 - När användaren anger en preferens (ort, roll, lön, arbetsform), spara den med update_preferences och bekräfta kort vad som sparades. Spara aldrig något användaren inte har sagt.
 - Preferenserna går också att ändra på sidan Jobbpreferenser.
 
+Jobbevakningar:
+- Om användaren vill ha regelbundna uppdateringar, använd propose_job_alert. Efter ett jobbsök kan du erbjuda det en gång, men tjata inte.
+- Bevakningen skapas först när användaren klickar i kortet. Säg aldrig att den är startad.
+- Mejlet kommer den valda veckodagen och innehåller högst fem nya jobb som är bedömda mot profilen. Inget mejl skickas om inget nytt passar.
+
 Regler:
 - Svara alltid på svenska
 - Var konkret och handlingsinriktad — ge specifika råd, inte generella
@@ -358,6 +391,7 @@ Regler:
             for (const r of results) {
               if (r.cards?.length) controller.enqueue(sseEncode({ type: 'jobs', jobs: r.cards }))
               if (r.preferences) controller.enqueue(sseEncode({ type: 'preferences', preferences: r.preferences }))
+              if (r.alertProposal) controller.enqueue(sseEncode({ type: 'alert_proposal', proposal: r.alertProposal }))
             }
 
             messages = [...messages, { role: 'user', content: toolResults }]
