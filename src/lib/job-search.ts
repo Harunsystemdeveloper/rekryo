@@ -2,6 +2,7 @@ import type { createAdminClient } from '@/lib/supabase/server'
 import { searchAds, preRank, type ExternalJob } from '@/lib/jobtech'
 import { matchExternalJobs } from '@/lib/ai/claude'
 import { logAiDecision } from '@/lib/ai/audit-log'
+import type { SeekerPreferences } from '@/types/database'
 
 // Gemensam jobbsökning för karriärcoachen och jobbevakningarna. Söker i Rekryos egna
 // annonser och i Arbetsförmedlingens, förrangordnar gratis på kandidatens kompetenser och
@@ -35,23 +36,39 @@ export interface SearchFilters {
   excludeIds?: string[]
 }
 
+export type Preferences = Pick<SeekerPreferences, 'locations' | 'roles' | 'min_salary' | 'work_types'>
+
 interface Candidate {
   skills: string[]
   experience_years: number | null
   summary: string | null
   headline: string | null
+  preferences: Preferences | null
+}
+
+// Saknas tabellen (migrationen inte körd) eller raden blir det helt enkelt inga preferenser
+export async function loadPreferences(admin: Admin, userId: string): Promise<Preferences | null> {
+  const { data, error } = await admin
+    .from('seeker_preferences')
+    .select('locations, roles, min_salary, work_types')
+    .eq('seeker_id', userId)
+    .maybeSingle()
+  if (error || !data) return null
+  return data as Preferences
 }
 
 export async function loadCandidate(admin: Admin, userId: string): Promise<Candidate> {
-  const [{ data: cv }, { data: profile }] = await Promise.all([
+  const [{ data: cv }, { data: profile }, preferences] = await Promise.all([
     admin.from('cv_profiles').select('skills, experience_years, ai_summary').eq('seeker_id', userId).maybeSingle(),
     admin.from('profiles').select('headline').eq('id', userId).maybeSingle(),
+    loadPreferences(admin, userId),
   ])
   return {
     skills: cv?.skills ?? [],
     experience_years: cv?.experience_years ?? null,
     summary: cv?.ai_summary ?? null,
     headline: profile?.headline ?? null,
+    preferences,
   }
 }
 
@@ -76,7 +93,7 @@ async function rekryoJobs(admin: Admin, candidate: Candidate, filters: SearchFil
   const now = new Date().toISOString()
   let query = admin
     .from('jobs')
-    .select('id, title, description, skills_required, location, recruiter_id, created_at')
+    .select('id, title, description, skills_required, location, work_type, salary_max, recruiter_id, created_at')
     .eq('status', 'active')
     .or(`deadline.is.null,deadline.gte.${now}`)
     .order('created_at', { ascending: false })
@@ -87,10 +104,14 @@ async function rekryoJobs(admin: Admin, candidate: Candidate, filters: SearchFil
 
   const terms = filters.query ? words(filters.query) : []
   const place = filters.location?.toLowerCase().trim()
+  const prefs = candidate.preferences
   const filtered = jobs.filter(j => {
     const text = `${j.title} ${j.description} ${(j.skills_required ?? []).join(' ')}`.toLowerCase()
     if (terms.length && !terms.some(t => text.includes(t))) return false
     if (place && !(j.location ?? '').toLowerCase().includes(place)) return false
+    // Preferenser: arbetsform och lägsta lön gäller bara när annonsen anger dem
+    if (prefs?.work_types.length && j.work_type && !prefs.work_types.includes(j.work_type)) return false
+    if (prefs?.min_salary && j.salary_max != null && j.salary_max < prefs.min_salary) return false
     return true
   })
 
@@ -155,6 +176,13 @@ export async function findJobs(
   { limit = 5, minScore = 0, assess = 8 }: { limit?: number; minScore?: number; assess?: number } = {}
 ): Promise<{ cards: JobCard[]; candidateHasCv: boolean }> {
   const candidate = await loadCandidate(admin, userId)
+  // Utan sökord eller ort i anropet används kandidatens sparade preferenser
+  const prefs = candidate.preferences
+  filters = {
+    ...filters,
+    query: filters.query || prefs?.roles[0] || undefined,
+    location: filters.location || prefs?.locations[0] || undefined,
+  }
   const exclude = new Set(filters.excludeIds ?? [])
   const [own, external] = await Promise.all([rekryoJobs(admin, candidate, filters), afJobs(candidate, filters)])
 
