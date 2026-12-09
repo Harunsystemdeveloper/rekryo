@@ -3,7 +3,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { z } from 'zod'
-import { findJobs, type JobCard } from '@/lib/job-search'
+import { findJobs, loadPreferences, type JobCard, type Preferences } from '@/lib/job-search'
 import { getAd } from '@/lib/jobtech'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
@@ -65,6 +65,20 @@ const tools: Anthropic.Tool[] = [
     },
   },
   {
+    name: 'update_preferences',
+    description: 'Sparar användarens jobbpreferenser: orter, roller, lägsta lön (kr/mån) och arbetsform. Använd BARA när användaren uttryckligen anger eller ändrar en preferens, t.ex. "jag vill bara jobba i Göteborg" eller "minst 45 000 i lön". Ange bara de fält som ändras; ett fält som anges ersätter det tidigare värdet. Preferenserna används sedan av search_jobs och jobbevakningar.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        locations: { type: 'array', items: { type: 'string' }, description: 'Orter, t.ex. ["Göteborg"]. Tom lista tar bort ortkravet.' },
+        roles: { type: 'array', items: { type: 'string' }, description: 'Roller eller yrken, t.ex. ["frontendutvecklare"]' },
+        min_salary: { type: ['number', 'null'], description: 'Lägsta månadslön i kronor, null tar bort kravet' },
+        work_types: { type: 'array', items: { type: 'string', enum: ['remote', 'hybrid', 'on-site'] }, description: 'Arbetsformer: remote (distans), hybrid, on-site (på plats)' },
+      },
+      required: [],
+    },
+  },
+  {
     name: 'get_external_job',
     description: 'Hämtar hela annonstexten för ett jobb från Arbetsförmedlingen (kort med id som börjar med "af:"). Använd för följdfrågor om arbetsuppgifter, krav, villkor eller arbetsgivare.',
     input_schema: {
@@ -102,9 +116,18 @@ export const TOOL_LABELS: Record<string, string> = {
   get_skill_gap_analysis: 'Räknar ut kompetensgap',
   search_jobs: 'Söker jobb och bedömer dem mot din profil',
   get_external_job: 'Läser annonsen',
+  update_preferences: 'Sparar dina preferenser',
 }
 
-type ToolResult = { content: string; cards?: JobCard[] }
+type ToolResult = { content: string; cards?: JobCard[]; preferences?: Preferences }
+
+const WORK_TYPES = ['remote', 'hybrid', 'on-site'] as const
+
+// Modellstyrd indata till preferenserna: rensade, korta listor och rimliga värden
+function cleanList(v: unknown, max: number): string[] | undefined {
+  if (!Array.isArray(v)) return undefined
+  return [...new Set(v.filter((x): x is string => typeof x === 'string').map(x => x.trim().slice(0, 60)).filter(Boolean))].slice(0, max)
+}
 
 function normalizeSkill(s: string) {
   return s.toLowerCase().trim()
@@ -135,6 +158,22 @@ async function executeTool(
           }),
         }
       }
+      case 'update_preferences': {
+        const current = (await loadPreferences(admin, userId)) ?? { locations: [], roles: [], min_salary: null, work_types: [] }
+        const locations = cleanList(input.locations, 10)
+        const roles = cleanList(input.roles, 10)
+        const workTypes = cleanList(input.work_types, 3)?.filter((w): w is Preferences['work_types'][number] => (WORK_TYPES as readonly string[]).includes(w))
+        const salary = input.min_salary === null ? null : Number(input.min_salary)
+        const next: Preferences = {
+          locations: locations ?? current.locations,
+          roles: roles ?? current.roles,
+          min_salary: 'min_salary' in input ? (salary === null || !Number.isFinite(salary) ? null : Math.min(1_000_000, Math.max(0, Math.round(salary)))) : current.min_salary,
+          work_types: workTypes ?? current.work_types,
+        }
+        const { error } = await admin.from('seeker_preferences').upsert({ seeker_id: userId, ...next, updated_at: new Date().toISOString() })
+        if (error) return { content: JSON.stringify({ error: 'Preferenserna kunde inte sparas just nu' }) }
+        return { preferences: next, content: JSON.stringify({ saved: true, preferences: next, note: 'Användaren ser en bekräftelse med de sparade preferenserna.' }) }
+      }
       case 'get_external_job': {
         const id = str(input.id, 50).replace(/^af:/, '')
         const ad = await getAd(id)
@@ -153,7 +192,8 @@ async function executeTool(
           admin.from('profiles').select('full_name, headline, bio, location').eq('id', userId).single(),
           admin.from('cv_profiles').select('skills, experience_years, education, ai_summary, languages').eq('seeker_id', userId).single(),
         ])
-        return { content: JSON.stringify({ profile, cv_profile: cv }) }
+        const preferences = await loadPreferences(admin, userId)
+        return { content: JSON.stringify({ profile, cv_profile: cv, preferences }) }
       }
       case 'get_active_jobs': {
         const limit = Math.min(Math.max(Number(input.limit) || 15, 1), 30) // modellstyrt värde — begränsa
@@ -254,6 +294,11 @@ Jobbsök:
 - Hitta aldrig på arbetsuppgifter, villkor eller fakta om arbetsgivaren som inte står i annonsen. Säg hellre att det inte framgår.
 - Saknar användaren CV, säg att bedömningen blir säkrare med ett uppladdat CV.
 
+Personalisering:
+- Läs användarens profil, CV och sparade preferenser (get_my_profile) innan du föreslår jobb, och utgå från dem. Använd också ansökningarna: avslag och tidigare sökta roller säger något om vad som passar.
+- När användaren anger en preferens (ort, roll, lön, arbetsform), spara den med update_preferences och bekräfta kort vad som sparades. Spara aldrig något användaren inte har sagt.
+- Preferenserna går också att ändra på sidan Jobbpreferenser.
+
 Regler:
 - Svara alltid på svenska
 - Var konkret och handlingsinriktad — ge specifika råd, inte generella
@@ -312,6 +357,7 @@ Regler:
             // Jobbkorten skickas till klienten som en egen händelse och visas i svaret
             for (const r of results) {
               if (r.cards?.length) controller.enqueue(sseEncode({ type: 'jobs', jobs: r.cards }))
+              if (r.preferences) controller.enqueue(sseEncode({ type: 'preferences', preferences: r.preferences }))
             }
 
             messages = [...messages, { role: 'user', content: toolResults }]

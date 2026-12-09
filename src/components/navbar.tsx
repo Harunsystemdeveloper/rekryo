@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { useState, useEffect } from 'react'
-import { Moon, Sun, Menu, User, LogOut, Settings, Home } from 'lucide-react'
+import { Moon, Sun, Menu, User, LogOut, Settings, Home, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -173,6 +173,12 @@ export function Navbar() {
                         <User className="mr-2 h-4 w-4" />
                         Min profil
                       </DropdownMenuItem>
+                      {profile?.user_type === 'job_seeker' && (
+                        <DropdownMenuItem render={<Link href="/seeker/preferences" />}>
+                          <SlidersHorizontal className="mr-2 h-4 w-4" />
+                          Jobbpreferenser
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem render={<Link href="/settings" />}>
                         <Settings className="mr-2 h-4 w-4" />
                         Inställningar
@@ -232,6 +238,16 @@ export function Navbar() {
                           <User className="h-4 w-4" />
                           Min profil
                         </Link>
+                        {profile?.user_type === 'job_seeker' && (
+                          <Link
+                            href="/seeker/preferences"
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-center gap-2 px-4 py-3 rounded-md text-sm font-medium hover:bg-accent"
+                          >
+                            <SlidersHorizontal className="h-4 w-4" />
+                            Jobbpreferenser
+                          </Link>
+                        )}
                         <Link
                           href="/settings"
                           onClick={() => setMobileOpen(false)}

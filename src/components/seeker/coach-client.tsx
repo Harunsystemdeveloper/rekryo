@@ -9,12 +9,16 @@ import remarkGfm from 'remark-gfm'
 import type { Profile } from '@/types/database'
 import type { JobCard } from '@/lib/job-search'
 import { ChatJobCards, describeJobsForHistory } from '@/components/seeker/chat-job-card'
+import { ChatPreferencesCard } from '@/components/seeker/chat-preferences-card'
+import type { PreferenceFields } from '@/lib/preferences'
 
 interface Message {
   role: 'user' | 'assistant'
   content: string
   /** Jobbkort som coachen hittade i det här svaret */
   jobs?: JobCard[]
+  /** Preferenser som coachen sparade i det här svaret */
+  preferences?: PreferenceFields
 }
 
 const STORAGE_KEY_PREFIX = 'rekryo:coach:'
@@ -76,7 +80,7 @@ function CopyButton({ text }: { text: string }) {
 
 // Coachens svar visas som text i full bredd, dina egna frågor som en lugn yta till höger
 function MessageBubble({ msg }: { msg: Message }) {
-  if (msg.role === 'assistant' && !msg.content && !msg.jobs?.length) return null
+  if (msg.role === 'assistant' && !msg.content && !msg.jobs?.length && !msg.preferences) return null
   if (msg.role === 'user') {
     return (
       <div className="flex justify-end">
@@ -96,6 +100,7 @@ function MessageBubble({ msg }: { msg: Message }) {
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
         </div>
       )}
+      {msg.preferences && <ChatPreferencesCard preferences={msg.preferences} />}
       {msg.jobs && msg.jobs.length > 0 && <ChatJobCards jobs={msg.jobs} />}
       {msg.content && <div className="mt-2"><CopyButton text={msg.content} /></div>}
     </div>
@@ -231,7 +236,7 @@ export function CoachClient({ profile }: { profile: Profile }) {
           for (const raw of events) {
             const line = raw.trim()
             if (!line.startsWith('data:')) continue
-            let evt: { type: string; delta?: string; tool?: string; label?: string; message?: string; jobs?: JobCard[] }
+            let evt: { type: string; delta?: string; tool?: string; label?: string; message?: string; jobs?: JobCard[]; preferences?: PreferenceFields }
             try {
               evt = JSON.parse(line.slice(5).trim())
             } catch {
@@ -256,6 +261,14 @@ export function CoachClient({ profile }: { profile: Profile }) {
                 if (last?.role === 'assistant') {
                   updated[updated.length - 1] = { ...last, jobs: [...(last.jobs ?? []), ...jobs] }
                 }
+                return updated
+              })
+            } else if (evt.type === 'preferences' && evt.preferences) {
+              const preferences = evt.preferences
+              setMessages(prev => {
+                const updated = [...prev]
+                const last = updated[updated.length - 1]
+                if (last?.role === 'assistant') updated[updated.length - 1] = { ...last, preferences }
                 return updated
               })
             } else if (evt.type === 'tool_start' && evt.label) {
@@ -284,7 +297,7 @@ export function CoachClient({ profile }: { profile: Profile }) {
     setWorking(false)
     setMessages(prev => {
       const last = prev[prev.length - 1]
-      return last?.role === 'assistant' && !last.content.trim() && !last.jobs?.length ? prev.slice(0, -1) : prev
+      return last?.role === 'assistant' && !last.content.trim() && !last.jobs?.length && !last.preferences ? prev.slice(0, -1) : prev
     })
   }
 
