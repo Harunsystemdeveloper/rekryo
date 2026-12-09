@@ -79,7 +79,41 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-14 lg:mt-20">
+          {/* Problemet i två siffror, en från varje håll. Bara siffror med källa som redan
+              finns på sidan: SCB via Realtid och Svenskt Näringslivs Rekryteringsenkät. */}
+          <dl className="mt-12 grid border-y sm:grid-cols-2 lg:mt-14">
+            <div className="flex gap-5 py-6 sm:pr-8">
+              <dt className="w-20 flex-shrink-0 text-[2.25rem] font-medium leading-none tracking-[-0.02em] tabular-nums">86%</dt>
+              <dd>
+                <p className="text-[15px] leading-relaxed text-body">
+                  av dem som tog högskoleexamen 2022 var förankrade på arbetsmarknaden sex månader
+                  senare. Andelen har sjunkit sedan dess.
+                </p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  SCB, via{' '}
+                  <a
+                    href="https://www.realtid.se/karriar-ledarskap/nyutexaminerade-har-svart-att-fa-jobb-varden-trotsar-trenden/"
+                    className="underline underline-offset-4 hover:text-foreground"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Realtid
+                  </a>
+                </p>
+              </dd>
+            </div>
+            <div className="flex gap-5 border-t py-6 sm:border-l sm:border-t-0 sm:pl-8">
+              <dt className="w-20 flex-shrink-0 text-[2.25rem] font-medium leading-none tracking-[-0.02em] tabular-nums">25%</dt>
+              <dd>
+                <p className="text-[15px] leading-relaxed text-body">
+                  av alla rekryteringsförsök misslyckas helt. Var fjärde tjänst förblir otillsatt.
+                </p>
+                <p className="mt-2 text-xs text-muted-foreground">Svenskt Näringsliv, Rekryteringsenkäten 2025/2026</p>
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-12 lg:mt-14">
             <MatchCardMockup />
           </div>
 
@@ -106,8 +140,8 @@ export default function HomePage() {
           <ScrollReveal className="mb-16 max-w-5xl">
             <div className="grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-16">
               <p className="text-pretty text-lg leading-[1.6] text-foreground">
-                Av dem som tog högskoleexamen 2022 var 86 procent förankrade på arbetsmarknaden sex
-                månader senare. Sedan dess har andelen sjunkit, både för högskolan och yrkeshögskolan.
+                Andelen nyutexaminerade som får fäste på arbetsmarknaden har sjunkit sedan 2022, både
+                för högskolan och yrkeshögskolan.
               </p>
               <p className="text-pretty text-lg leading-[1.6] text-body">
                 Tolv månader efter examen syns en tydlig nedgång för dem som tog examen 2023 och 2024,
