@@ -285,3 +285,12 @@ export interface AiDecisionLog {
   human_override_reason: string | null
   created_at: string
 }
+
+export interface SeekerPreferences {
+  seeker_id: string
+  locations: string[]
+  roles: string[]
+  min_salary: number | null
+  work_types: WorkType[]
+  updated_at: string
+}
