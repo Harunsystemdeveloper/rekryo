@@ -30,6 +30,11 @@ export async function DELETE() {
       cv_text_hash: null,
       skills: [],
       ai_summary: null,
+      // Allt AI:n tog fram ur CV:t försvinner med det, som integritetspolicyn lovar
+      education: null,
+      languages: [],
+      experience_years: null,
+      top_matches: null,
       last_analyzed_at: null,
     })
     .eq('seeker_id', user.id)
