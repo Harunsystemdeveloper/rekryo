@@ -7,10 +7,14 @@ import { toast } from 'sonner'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Profile } from '@/types/database'
+import type { JobCard } from '@/lib/job-search'
+import { ChatJobCards, describeJobsForHistory } from '@/components/seeker/chat-job-card'
 
 interface Message {
   role: 'user' | 'assistant'
   content: string
+  /** Jobbkort som coachen hittade i det här svaret */
+  jobs?: JobCard[]
 }
 
 const STORAGE_KEY_PREFIX = 'rekryo:coach:'
@@ -19,6 +23,7 @@ const GREETING = (name: string) =>
   `Hej ${name}. Jag ser din profil, dina ansökningar och de aktiva jobben, så råden utgår från din situation. Kontrollera gärna det som är viktigt för dig.`
 
 const SUGGESTED = [
+  { title: 'Hitta jobb som passar mig', prompt: 'Hitta jobb som passar min profil' },
   { title: 'Gå igenom mitt CV', prompt: 'Analysera mitt CV och ge förbättringstips' },
   { title: 'Vilket jobb passar mig bäst?', prompt: 'Vilket jobb passar mig bäst just nu, och vad saknar jag för att höja mitt matchningspoäng?' },
   { title: 'Skriv ett personligt brev', prompt: 'Hjälp mig skriva ett personligt brev' },
@@ -71,7 +76,7 @@ function CopyButton({ text }: { text: string }) {
 
 // Coachens svar visas som text i full bredd, dina egna frågor som en lugn yta till höger
 function MessageBubble({ msg }: { msg: Message }) {
-  if (msg.role === 'assistant' && !msg.content) return null
+  if (msg.role === 'assistant' && !msg.content && !msg.jobs?.length) return null
   if (msg.role === 'user') {
     return (
       <div className="flex justify-end">
@@ -86,9 +91,12 @@ function MessageBubble({ msg }: { msg: Message }) {
   return (
     <div>
       <p className="mb-1 text-xs text-muted-foreground">Karriärcoach</p>
-      <div className="prose-coach text-[15px] leading-relaxed">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
-      </div>
+      {msg.content && (
+        <div className="prose-coach text-[15px] leading-relaxed">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+        </div>
+      )}
+      {msg.jobs && msg.jobs.length > 0 && <ChatJobCards jobs={msg.jobs} />}
       {msg.content && <div className="mt-2"><CopyButton text={msg.content} /></div>}
     </div>
   )
@@ -183,8 +191,11 @@ export function CoachClient({ profile }: { profile: Profile }) {
     // Tomma svar (från ett avbrutet anrop) skulle få API:t att avvisa hela historiken
     const apiMessages = newMessages
       .slice(1)
-      .filter(m => m.content.trim())
-      .map(m => ({ role: m.role, content: m.content }))
+      .map(m => ({
+        role: m.role,
+        content: [m.content.trim(), m.jobs?.length ? describeJobsForHistory(m.jobs) : ''].filter(Boolean).join('\n\n').slice(0, 8000),
+      }))
+      .filter(m => m.content)
 
     try {
       const res = await fetch('/api/ai/career-coach', {
@@ -220,7 +231,7 @@ export function CoachClient({ profile }: { profile: Profile }) {
           for (const raw of events) {
             const line = raw.trim()
             if (!line.startsWith('data:')) continue
-            let evt: { type: string; delta?: string; tool?: string; label?: string; message?: string }
+            let evt: { type: string; delta?: string; tool?: string; label?: string; message?: string; jobs?: JobCard[] }
             try {
               evt = JSON.parse(line.slice(5).trim())
             } catch {
@@ -234,6 +245,16 @@ export function CoachClient({ profile }: { profile: Profile }) {
                 const last = updated[updated.length - 1]
                 if (last?.role === 'assistant') {
                   updated[updated.length - 1] = { ...last, content: last.content + evt.delta }
+                }
+                return updated
+              })
+            } else if (evt.type === 'jobs' && Array.isArray(evt.jobs)) {
+              const jobs = evt.jobs
+              setMessages(prev => {
+                const updated = [...prev]
+                const last = updated[updated.length - 1]
+                if (last?.role === 'assistant') {
+                  updated[updated.length - 1] = { ...last, jobs: [...(last.jobs ?? []), ...jobs] }
                 }
                 return updated
               })
@@ -263,7 +284,7 @@ export function CoachClient({ profile }: { profile: Profile }) {
     setWorking(false)
     setMessages(prev => {
       const last = prev[prev.length - 1]
-      return last?.role === 'assistant' && !last.content.trim() ? prev.slice(0, -1) : prev
+      return last?.role === 'assistant' && !last.content.trim() && !last.jobs?.length ? prev.slice(0, -1) : prev
     })
   }
 

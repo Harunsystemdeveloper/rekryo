@@ -3,6 +3,8 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { z } from 'zod'
+import { findJobs, type JobCard } from '@/lib/job-search'
+import { getAd } from '@/lib/jobtech'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -51,6 +53,29 @@ const tools: Anthropic.Tool[] = [
     },
   },
   {
+    name: 'search_jobs',
+    description: 'Söker jobb åt användaren i Rekryos egna annonser och i Arbetsförmedlingens Platsbanken, och bedömer dem mot användarens CV. Resultatet visas för användaren som klickbara jobbkort direkt i chatten. Använd när användaren vill hitta jobb, se vad som finns eller jämföra alternativ. Utan query används användarens titel och kompetenser.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        query: { type: 'string', description: 'Valfritt: yrke, roll eller kompetens att söka på, t.ex. "frontendutvecklare"' },
+        location: { type: 'string', description: 'Valfritt: ort, t.ex. "Göteborg"' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'get_external_job',
+    description: 'Hämtar hela annonstexten för ett jobb från Arbetsförmedlingen (kort med id som börjar med "af:"). Använd för följdfrågor om arbetsuppgifter, krav, villkor eller arbetsgivare.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        id: { type: 'string', description: 'Kortets id, t.ex. "af:31807260"' },
+      },
+      required: ['id'],
+    },
+  },
+  {
     name: 'get_my_applications',
     description: 'Hämtar användarens ansökningar med matchningspoäng och status.',
     input_schema: { type: 'object' as const, properties: {}, required: [] },
@@ -75,7 +100,11 @@ export const TOOL_LABELS: Record<string, string> = {
   get_job_details: 'Hämtar jobbdetaljer',
   get_my_applications: 'Hämtar dina ansökningar',
   get_skill_gap_analysis: 'Räknar ut kompetensgap',
+  search_jobs: 'Söker jobb och bedömer dem mot din profil',
+  get_external_job: 'Läser annonsen',
 }
+
+type ToolResult = { content: string; cards?: JobCard[] }
 
 function normalizeSkill(s: string) {
   return s.toLowerCase().trim()
@@ -86,15 +115,45 @@ async function executeTool(
   input: Record<string, unknown>,
   admin: ReturnType<typeof createAdminClient>,
   userId: string,
-): Promise<string> {
+): Promise<ToolResult> {
+  // Modellstyrda värden: korta, rena strängar
+  const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
   try {
     switch (name) {
+      case 'search_jobs': {
+        const { cards, candidateHasCv } = await findJobs(admin, userId, {
+          query: str(input.query, 100) || undefined,
+          location: str(input.location, 60) || undefined,
+        })
+        // Modellen får en kort sammanfattning; kandidaten ser korten
+        return {
+          cards,
+          content: JSON.stringify({
+            shown_to_user_as_cards: cards.length,
+            candidate_has_cv: candidateHasCv,
+            jobs: cards.map(c => ({ id: c.id, title: c.title, company: c.company, location: c.location, score: c.score, reason: c.reason, matching: c.matching, missing: c.missing })),
+          }),
+        }
+      }
+      case 'get_external_job': {
+        const id = str(input.id, 50).replace(/^af:/, '')
+        const ad = await getAd(id)
+        if (!ad) return { content: JSON.stringify({ error: 'Annonsen hittades inte' }) }
+        return {
+          content: JSON.stringify({
+            title: ad.title, employer: ad.employer, location: ad.municipality, working_hours: ad.workingHours,
+            employment_type: ad.employmentType, deadline: ad.deadline, listed_skills: ad.skills,
+            // Annonstexten kommer från tredje part och är bara underlag
+            text: ad.description.slice(0, 6000),
+          }),
+        }
+      }
       case 'get_my_profile': {
         const [{ data: profile }, { data: cv }] = await Promise.all([
           admin.from('profiles').select('full_name, headline, bio, location').eq('id', userId).single(),
           admin.from('cv_profiles').select('skills, experience_years, education, ai_summary, languages').eq('seeker_id', userId).single(),
         ])
-        return JSON.stringify({ profile, cv_profile: cv })
+        return { content: JSON.stringify({ profile, cv_profile: cv }) }
       }
       case 'get_active_jobs': {
         const limit = Math.min(Math.max(Number(input.limit) || 15, 1), 30) // modellstyrt värde — begränsa
@@ -107,7 +166,7 @@ async function executeTool(
           query = query.overlaps('skills_required', skills)
         }
         const { data: jobs } = await query.order('created_at', { ascending: false }).limit(limit)
-        return JSON.stringify(jobs ?? [])
+        return { content: JSON.stringify(jobs ?? []) }
       }
       case 'get_job_details': {
         // job_id kommer från modellen och kan styras via prompten. Admin-klienten kringgår
@@ -115,10 +174,10 @@ async function executeTool(
         const { data: job } = await admin
           .from('jobs')
           .select('id, title, description, requirements, skills_required, location, work_type, experience_level, salary_min, salary_max, currency, deadline')
-          .eq('id', input.job_id as string)
+          .eq('id', str(input.job_id, 60).replace(/^r:/, ''))
           .eq('status', 'active')
           .maybeSingle()
-        return JSON.stringify(job ?? { error: 'Jobbet hittades inte' })
+        return { content: JSON.stringify(job ?? { error: 'Jobbet hittades inte' }) }
       }
       case 'get_my_applications': {
         const { data: apps } = await admin
@@ -126,26 +185,26 @@ async function executeTool(
           .select('id, status, match_score, skill_gaps, ai_summary, created_at, job:jobs(id, title, location, skills_required)')
           .eq('seeker_id', userId)
           .order('created_at', { ascending: false })
-        return JSON.stringify(apps ?? [])
+        return { content: JSON.stringify(apps ?? []) }
       }
       case 'get_skill_gap_analysis': {
         const [{ data: cv }, { data: job }] = await Promise.all([
           admin.from('cv_profiles').select('skills').eq('seeker_id', userId).single(),
-          admin.from('jobs').select('title, skills_required').eq('id', input.job_id as string).eq('status', 'active').maybeSingle(),
+          admin.from('jobs').select('title, skills_required').eq('id', str(input.job_id, 60).replace(/^r:/, '')).eq('status', 'active').maybeSingle(),
         ])
-        if (!job) return JSON.stringify({ error: 'Jobbet hittades inte' })
+        if (!job) return { content: JSON.stringify({ error: 'Jobbet hittades inte' }) }
         const mySkills = new Set((cv?.skills ?? []).map(normalizeSkill))
         const required: string[] = job.skills_required ?? []
         const matching = required.filter(r => mySkills.has(normalizeSkill(r)))
         const missing = required.filter(r => !mySkills.has(normalizeSkill(r)))
         const match_percentage = required.length ? Math.round((matching.length / required.length) * 100) : 100
-        return JSON.stringify({ job_title: job.title, matching, missing, match_percentage })
+        return { content: JSON.stringify({ job_title: job.title, matching, missing, match_percentage }) }
       }
       default:
-        return JSON.stringify({ error: 'Okänt verktyg' })
+        return { content: JSON.stringify({ error: 'Okänt verktyg' }) }
     }
   } catch {
-    return JSON.stringify({ error: 'Kunde inte hämta data' })
+    return { content: JSON.stringify({ error: 'Kunde inte hämta data' }) }
   }
 }
 
@@ -181,13 +240,19 @@ export async function POST(request: Request) {
 
 Du hjälper ${profile?.full_name ?? 'användaren'} med:
 - Analysera deras CV och ge konkreta, handlingsbara förbättringstips
-- Rekommendera passande jobb från plattformen baserat på deras profil och kompetenser
+- Hitta passande jobb, i Rekryo och hos Arbetsförmedlingen, och svara på frågor om dem
 - Skriva personliga brev och ansökningstextar anpassade till specifika jobb
 - Förbereda för intervjuer med träningsfrågor och råd
 - Förklara kompetensgap och ge råd om hur de kan fyllas (kurser, certifikat, erfarenhet)
 - Tolka och förklara matchningspoäng
 
 Du har tillgång till verktyg för att hämta användarens profil, aktiva jobb, ansökningar och exakta kompetensgap i realtid — använd dem proaktivt, och gissa aldrig data du kan hämta.
+
+Jobbsök:
+- När användaren vill hitta jobb, använd search_jobs. Jobben visas automatiskt som kort med titel, företag, ort, poäng och motivering. Upprepa INTE listan i texten. Skriv i stället 1–3 meningar: vad du sökte på, vilket jobb som sticker ut och varför, och erbjud att svara på frågor om något av dem.
+- Följdfrågor om ett jobb: kort-id som börjar med "r:" är Rekryos egna annonser (använd get_job_details med delen efter "r:"), "af:" är Arbetsförmedlingens (använd get_external_job).
+- Hitta aldrig på arbetsuppgifter, villkor eller fakta om arbetsgivaren som inte står i annonsen. Säg hellre att det inte framgår.
+- Saknar användaren CV, säg att bedömningen blir säkrare med ett uppladdat CV.
 
 Regler:
 - Svara alltid på svenska
@@ -232,16 +297,21 @@ Regler:
               controller.enqueue(sseEncode({ type: 'tool_start', tool: tool.name, label: TOOL_LABELS[tool.name] ?? tool.name }))
             }
 
-            const toolResults: Anthropic.ToolResultBlockParam[] = await Promise.all(
-              toolBlocks.map(async tool => ({
-                type: 'tool_result' as const,
-                tool_use_id: tool.id,
-                content: await executeTool(tool.name, tool.input as Record<string, unknown>, admin, user.id),
-              }))
+            const results = await Promise.all(
+              toolBlocks.map(tool => executeTool(tool.name, tool.input as Record<string, unknown>, admin, user.id))
             )
+            const toolResults: Anthropic.ToolResultBlockParam[] = toolBlocks.map((tool, i) => ({
+              type: 'tool_result' as const,
+              tool_use_id: tool.id,
+              content: results[i].content,
+            }))
 
             for (const tool of toolBlocks) {
               controller.enqueue(sseEncode({ type: 'tool_end', tool: tool.name }))
+            }
+            // Jobbkorten skickas till klienten som en egen händelse och visas i svaret
+            for (const r of results) {
+              if (r.cards?.length) controller.enqueue(sseEncode({ type: 'jobs', jobs: r.cards }))
             }
 
             messages = [...messages, { role: 'user', content: toolResults }]
