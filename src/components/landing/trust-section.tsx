@@ -41,7 +41,7 @@ const pillars = [
 
 export function TrustSection() {
   return (
-    <section id="fortroende" className="scroll-mt-20 px-6 py-20 lg:py-24">
+    <section id="fortroende" className="scroll-mt-20 px-6 py-20 lg:py-16">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           eyebrow="AI-förordningen och GDPR"

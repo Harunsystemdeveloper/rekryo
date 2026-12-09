@@ -127,7 +127,7 @@ export default function AboutPage() {
       <main className="flex-1">
 
         {/* ── Hero: vänsterställd, samma tyngd som startsidan ── */}
-        <section className="px-6 pt-16 pb-16 sm:pt-24 lg:pb-20">
+        <section className="px-6 pt-16 pb-16 sm:pt-24 lg:pb-12">
           <div className="mx-auto max-w-6xl">
             <h1 className="max-w-3xl text-[2.6rem] font-medium leading-[1.04] tracking-[-0.025em] sm:text-6xl">
               Varför vi bygger Rekryo
@@ -149,7 +149,7 @@ export default function AboutPage() {
         </section>
 
         {/* ── Problemet i siffror: en ren siffrarad med källan under varje siffra ── */}
-        <section id="problemet" className="scroll-mt-20 px-6 py-20 lg:py-24">
+        <section id="problemet" className="scroll-mt-20 px-6 py-20 lg:py-16">
           <div className="mx-auto max-w-6xl">
             <SectionHeader
               title="Problemet i siffror"
@@ -181,7 +181,7 @@ export default function AboutPage() {
         </section>
 
         {/* ── Paradoxen förklarad: två textkolumner och en slutsats ── */}
-        <section className="px-6 py-20 lg:py-24">
+        <section className="px-6 py-20 lg:py-16">
           <div className="mx-auto max-w-6xl">
             <SectionHeader title="Hur kan det vara brist på kompetens när tusentals akademiker är arbetslösa?" />
 
@@ -213,7 +213,7 @@ export default function AboutPage() {
         </section>
 
         {/* ── Grundorsakerna: en lista med hårfina linjer ── */}
-        <section className="px-6 py-20 lg:py-24">
+        <section className="px-6 py-20 lg:py-16">
           <div className="mx-auto max-w-6xl">
             <SectionHeader
               title="Varför uppstår matchningsproblemet?"
@@ -232,7 +232,7 @@ export default function AboutPage() {
         </section>
 
         {/* ── Lösningen: numrerade steg, som "Så kommer du igång" på startsidan ── */}
-        <section className="px-6 py-20 lg:py-24">
+        <section className="px-6 py-20 lg:py-16">
           <div className="mx-auto max-w-6xl">
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
               <div className="lg:sticky lg:top-28 lg:self-start">
@@ -265,7 +265,7 @@ export default function AboutPage() {
         </section>
 
         {/* ── Kärnvärden: tre vanliga kolumner ── */}
-        <section className="px-6 py-20 lg:py-24">
+        <section className="px-6 py-20 lg:py-16">
           <div className="mx-auto max-w-6xl">
             <SectionHeader title="Våra kärnvärden" />
             <ul className="grid gap-x-10 sm:grid-cols-3">
@@ -280,7 +280,7 @@ export default function AboutPage() {
         </section>
 
         {/* ── Avslutning: samma lugna avslut som startsidan ── */}
-        <section className="px-6 py-20 lg:py-28">
+        <section className="px-6 py-20 lg:py-20">
           <div className="mx-auto grid max-w-6xl gap-8 border-t border-border pt-12 lg:grid-cols-[1.4fr_1fr] lg:items-end">
             <div>
               <h2 className="max-w-xl text-3xl font-medium tracking-[-0.02em] sm:text-[2.125rem]">
