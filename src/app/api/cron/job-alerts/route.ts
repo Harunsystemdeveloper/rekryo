@@ -10,6 +10,18 @@ import { todayWeekdayInSweden, WEEKDAY_LABELS } from '@/lib/job-alerts'
 export const maxDuration = 60
 
 const MIN_SCORE = 60
+
+// Utan e-postverifiering (SKIP_EMAIL_VERIFICATION) kan vem som helst registrera en annan
+// persons adress. Då skickas bevakningsmejl bara till adresser som uttryckligen listats i
+// ALERT_TEST_EMAILS, så att tjänsten aldrig mejlar någon som inte själv bekräftat adressen.
+const VERIFICATION_OFF = process.env.SKIP_EMAIL_VERIFICATION === 'true'
+const TEST_RECIPIENTS = new Set((process.env.ALERT_TEST_EMAILS ?? '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean))
+
+function mayReceive(user: { email?: string | null; email_confirmed_at?: string | null } | null | undefined): user is { email: string } {
+  if (!user?.email) return false
+  if (VERIFICATION_OFF) return TEST_RECIPIENTS.has(user.email.toLowerCase())
+  return !!user.email_confirmed_at
+}
 const TIME_BUDGET_MS = 50_000
 const DAY = 24 * 60 * 60 * 1000
 
@@ -59,10 +71,10 @@ export async function GET(req: Request) {
           admin.auth.admin.getUserById(alert.seeker_id),
           admin.from('profiles').select('full_name').eq('id', alert.seeker_id).maybeSingle(),
         ])
-        const email = authUser?.user?.email
-        if (email) {
+        const recipient = authUser?.user
+        if (mayReceive(recipient)) {
           didSend = await sendJobAlertEmail({
-            to: email,
+            to: recipient.email,
             firstName: profile?.full_name?.split(' ')[0] ?? null,
             weekdayLabel: WEEKDAY_LABELS[alert.weekday],
             jobs: cards,
@@ -85,6 +97,9 @@ export async function GET(req: Request) {
       console.error('[cron/job-alerts] alert failed:', alert.id, err)
     }
   }
+
+  // Städning: räknarrader för rate limiting äldre än två dygn behövs inte längre (0027)
+  await admin.from('rate_limits').delete().lt('window_start', new Date(Date.now() - 2 * DAY).toISOString())
 
   return NextResponse.json({ due: due.length, processed, sent })
 }

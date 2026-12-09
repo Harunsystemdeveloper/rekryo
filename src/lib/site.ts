@@ -7,7 +7,9 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://rekryo.com'
 
 export const EMAIL_DOMAIN = process.env.EMAIL_DOMAIN ?? new URL(SITE_URL).hostname.replace(/^www\./, '')
 
-export const EMAIL_FROM = `Rekryo <noreply@${EMAIL_DOMAIN}>`
+// EMAIL_FROM kan sättas för att testa utan egen domän, t.ex. "Rekryo <onboarding@resend.dev>".
+// Resends testavsändare kan bara skicka till adressen som Resend-kontot är registrerat på.
+export const EMAIL_FROM = process.env.EMAIL_FROM ?? `Rekryo <noreply@${EMAIL_DOMAIN}>`
 
 export const PRIVACY_EMAIL = `privacy@${EMAIL_DOMAIN}`
 
