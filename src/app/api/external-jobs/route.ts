@@ -1,3 +1,4 @@
+import { anonymizeSummary } from '@/lib/ai/anonymize'
 import { NextResponse, after } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
@@ -62,13 +63,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Ladda upp ditt CV först, så finns det något att jämföra med.' }, { status: 400 })
   }
 
+  const { data: owner } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle()
   const wanted = new Set(score_ids)
   const jobs = search.jobs.filter(j => wanted.has(j.id))
   if (jobs.length === 0) return NextResponse.json({ matches: [] })
 
   try {
     const { matches, usage } = await matchExternalJobs(
-      { skills, experience_years: cv?.experience_years ?? null, summary: cv?.ai_summary ?? null },
+      { skills, experience_years: cv?.experience_years ?? null, summary: anonymizeSummary(cv?.ai_summary, owner?.full_name) },
       jobs
     )
     after(() => logAiDecision({

@@ -1,3 +1,4 @@
+import { anonymizeSummary } from '@/lib/ai/anonymize'
 import type { createAdminClient } from '@/lib/supabase/server'
 import { searchAds, preRank, type ExternalJob } from '@/lib/jobtech'
 import { matchExternalJobs } from '@/lib/ai/claude'
@@ -60,13 +61,13 @@ export async function loadPreferences(admin: Admin, userId: string): Promise<Pre
 export async function loadCandidate(admin: Admin, userId: string): Promise<Candidate> {
   const [{ data: cv }, { data: profile }, preferences] = await Promise.all([
     admin.from('cv_profiles').select('skills, experience_years, ai_summary').eq('seeker_id', userId).maybeSingle(),
-    admin.from('profiles').select('headline').eq('id', userId).maybeSingle(),
+    admin.from('profiles').select('headline, full_name').eq('id', userId).maybeSingle(),
     loadPreferences(admin, userId),
   ])
   return {
     skills: cv?.skills ?? [],
     experience_years: cv?.experience_years ?? null,
-    summary: cv?.ai_summary ?? null,
+    summary: anonymizeSummary(cv?.ai_summary, profile?.full_name),
     headline: profile?.headline ?? null,
     preferences,
   }

@@ -1,3 +1,4 @@
+import { anonymizeSummary } from '@/lib/ai/anonymize'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { matchCandidates } from '@/lib/ai/claude'
 import { logAiDecision } from '@/lib/ai/audit-log'
@@ -31,6 +32,7 @@ export async function POST() {
   if (!cv?.skills?.length) {
     return NextResponse.json({ ok: true, message: 'No skills to match against' })
   }
+  const { data: owner } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle()
 
   // Find top active jobs with overlapping skills (max 10 to keep AI cost low)
   const { data: jobs } = await supabase
@@ -52,7 +54,7 @@ export async function POST() {
       cv_profile: {
         skills: cv.skills,
         experience_years: cv.experience_years,
-        ai_summary: cv.ai_summary,
+        ai_summary: anonymizeSummary(cv.ai_summary, owner?.full_name),
       },
     }
 

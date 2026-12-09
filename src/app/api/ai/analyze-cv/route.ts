@@ -1,3 +1,4 @@
+import { anonymizeSummary } from '@/lib/ai/anonymize'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { analyzeCv } from '@/lib/ai/claude'
 import { logAiDecision } from '@/lib/ai/audit-log'
@@ -45,6 +46,9 @@ export async function POST(request: Request) {
     }
 
     const { analysis, usage } = await analyzeCv(parsed.data.cv_text)
+    // Namnet tvättas bort ur sammanfattningen innan den sparas, se lib/ai/anonymize.ts
+    const { data: owner } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle()
+    analysis.summary = anonymizeSummary(analysis.summary, owner?.full_name)
     const normalizedSkills = await normalizeSkills(analysis.skills ?? [])
 
     // AI-fälten skrivs bara av servern (jobbsökaren saknar skrivrätt till dem sedan 0021)

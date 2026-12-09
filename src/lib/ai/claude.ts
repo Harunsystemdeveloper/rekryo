@@ -81,6 +81,7 @@ Regler:
 - tools_and_methods: specifika verktyg, system, metoder eller program som används i yrket (t.ex. journalsystem för vård, CAD för ingenjörer, Excel för ekonomi, programspråk för IT)
 - experience_years: uppskattad total erfarenhet i år (heltal)
 - languages: alla språk som nämns i CV
+- summary: skriv om kandidaten som "kandidaten". Nämn ALDRIG namn, ålder, kön, födelseår, nationalitet, familjeförhållanden eller hälsa, och använd inte "han" eller "hon" (skriv "hen" eller "kandidaten"). Sammanfattningen används i matchningen och får inte avslöja vem personen är.
 - Svara ENDAST med JSON, inga förklaringar utanför
 ${UNTRUSTED_INPUT_RULE}`,
     messages: [{ role: 'user', content: `Analysera detta CV:\n\n${untrusted('cv', cvText)}` }],
@@ -371,7 +372,7 @@ Regler:
   })
 
   const text = message.content[0].type === 'text' ? message.content[0].text : ''
-  return JSON.parse(text.replace(/```json\n?|\n?```/g, '').trim())
+  return { ...JSON.parse(text.replace(/```json\n?|\n?```/g, '').trim()), usage: message.usage }
 }
 
 /**

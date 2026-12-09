@@ -1,3 +1,4 @@
+import { anonymizeSummary } from '@/lib/ai/anonymize'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { matchCandidates, matchCandidatesLite } from '@/lib/ai/claude'
 import { logAiDecision } from '@/lib/ai/audit-log'
@@ -63,7 +64,10 @@ export async function POST(request: Request) {
     .from('cv_profiles')
     .select('seeker_id, skills, experience_years, ai_summary')
     .in('seeker_id', seekerIds)
-  const cvMap = new Map((cvProfiles ?? []).map(cv => [cv.seeker_id, cv]))
+  // Namnen hämtas bara för att tvätta bort dem ur sammanfattningarna, de skickas aldrig till AI:n
+  const { data: names } = await admin.from('profiles').select('id, full_name').in('id', seekerIds)
+  const nameMap = new Map((names ?? []).map(n => [n.id, n.full_name as string | null]))
+  const cvMap = new Map((cvProfiles ?? []).map(cv => [cv.seeker_id, { ...cv, ai_summary: anonymizeSummary(cv.ai_summary, nameMap.get(cv.seeker_id)) }]))
 
   const jobForHash = { title: job.title, description: job.description, skills_required: job.skills_required ?? [], experience_level: job.experience_level }
 
