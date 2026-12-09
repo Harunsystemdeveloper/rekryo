@@ -41,7 +41,7 @@ const pillars = [
 
 export function TrustSection() {
   return (
-    <section id="fortroende" className="scroll-mt-20 px-6 py-20 lg:py-16">
+    <section id="fortroende" className="scroll-mt-20 px-6 py-10 lg:py-12">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           eyebrow="AI-förordningen och GDPR"
@@ -56,7 +56,7 @@ export function TrustSection() {
         {/* En luftig lista i stället för sex likadana kort */}
         <ul className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
           {pillars.map((p, i) => (
-            <li key={p.title} className="border-t border-border py-7">
+            <li key={p.title} className="border-t border-border py-6">
               <ScrollReveal delay={(i % 3) * 60}>
                 <h3 className="mb-2 text-base font-semibold">
                   {p.title}

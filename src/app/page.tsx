@@ -53,7 +53,7 @@ export default function HomePage() {
       <Navbar />
 
       {/* ── Hero: text i en kolumn, sedan produkten i full bredd under ── */}
-      <section className="px-6 pt-16 pb-8 sm:pt-24 lg:pb-12">
+      <section className="px-6 pt-10 pb-6 sm:pt-16 lg:pb-8">
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
             <h1 className="max-w-3xl text-[2.6rem] font-medium leading-[1.04] tracking-[-0.025em] sm:text-6xl lg:text-[4.25rem]">
@@ -81,7 +81,7 @@ export default function HomePage() {
 
           {/* Problemet i två siffror, en från varje håll. Bara siffror med källa som redan
               finns på sidan: SCB via Realtid och Svenskt Näringslivs Rekryteringsenkät. */}
-          <dl className="mt-12 grid border-y sm:grid-cols-2 lg:mt-14">
+          <dl className="mt-10 grid border-y sm:grid-cols-2 lg:mt-12">
             <div className="flex gap-5 py-6 sm:pr-8">
               <dt className="w-20 flex-shrink-0 text-[2.25rem] font-medium leading-none tracking-[-0.02em] tabular-nums">86%</dt>
               <dd>
@@ -113,7 +113,7 @@ export default function HomePage() {
             </div>
           </dl>
 
-          <div className="mt-12 lg:mt-14">
+          <div className="mt-10 lg:mt-12">
             <MatchCardMockup />
           </div>
 
@@ -127,7 +127,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Paradoxen: samma problem sett från två håll ── */}
-      <section id="problemet" className="scroll-mt-20 px-6 pt-20 pb-10 lg:pt-16 lg:pb-10">
+      <section id="problemet" className="scroll-mt-20 px-6 pt-10 pb-6 lg:pt-12 lg:pb-6">
         <div className="mx-auto max-w-6xl">
           <SectionHeader
             eyebrow="Varför vi bygger Rekryo"
@@ -137,7 +137,7 @@ export default function HomePage() {
 
           {/* Siffrorna kommer från SCB:s registerstatistik så som Realtid återger den
               (9 september 2026). Inga egna exempel eller uppskattningar. */}
-          <ScrollReveal className="mb-16 max-w-5xl">
+          <ScrollReveal className="mb-10 max-w-5xl">
             <div className="grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-16">
               <p className="text-pretty text-lg leading-[1.6] text-foreground">
                 Andelen nyutexaminerade som får fäste på arbetsmarknaden har sjunkit sedan 2022, både
@@ -162,7 +162,7 @@ export default function HomePage() {
             </p>
           </ScrollReveal>
 
-          <ScrollReveal className="mb-12">
+          <ScrollReveal className="mb-8">
             <ParadoxStats />
           </ScrollReveal>
 
@@ -207,7 +207,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <p className="mt-16 max-w-2xl text-xl leading-[1.55] text-body">
+          <p className="mt-10 max-w-2xl text-xl leading-[1.55] text-body">
             Det finns tillräckligt med kompetens i Sverige. Det som saknas är ett bättre sätt att hitta den.{' '}
             <strong className="font-semibold text-foreground">Det är det vi bygger.</strong>
           </p>
@@ -215,7 +215,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Övergång från problem till lösning: samma matchning sedd från båda håll ── */}
-      <section className="px-6 pt-10 pb-20 lg:pt-10 lg:pb-16">
+      <section className="px-6 pt-6 pb-10 lg:pt-6 lg:pb-12">
         <div className="mx-auto max-w-6xl">
           <ScrollReveal>
             <SectionHeader
@@ -230,9 +230,9 @@ export default function HomePage() {
       </section>
 
       {/* ── Så fungerar det: tre steg i en numrerad lista ── */}
-      <section className="px-6 py-20 lg:py-16">
+      <section className="px-6 py-10 lg:py-12">
         <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <SectionHeader title="Så kommer du igång" description="Räkna med ungefär fem minuter, det mesta av tiden går åt till att hitta CV:t." />
             </div>
@@ -250,7 +250,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Live Demo ── */}
-      <section id="demo" className="section-alt relative scroll-mt-20 overflow-hidden px-6 py-20 lg:py-16">
+      <section id="demo" className="section-alt relative scroll-mt-20 overflow-hidden px-6 py-10 lg:py-12">
         <div className="relative mx-auto max-w-6xl">
           <ScrollReveal>
             <SectionHeader
@@ -274,9 +274,9 @@ export default function HomePage() {
       </section>
 
       {/* ── Features ── */}
-      <section className="px-6 py-20 lg:py-16">
+      <section className="px-6 py-10 lg:py-12">
         <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <SectionHeader
                 title="Vad Rekryo gör"
@@ -285,7 +285,7 @@ export default function HomePage() {
             </div>
             <ul className="grid gap-x-10 sm:grid-cols-2">
               {features.map((f, i) => (
-                <li key={f.title} className="border-t border-border py-7">
+                <li key={f.title} className="border-t border-border py-6">
                   <ScrollReveal delay={(i % 2) * 80}>
                     <h3 className="mb-2 text-base font-semibold">{f.title}</h3>
                     <p className="text-[15px] leading-[1.65] text-body">{f.description}</p>
@@ -298,7 +298,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Två perspektiv: samma designspråk, var sin produktvy ── */}
-      <section className="px-6 py-20 lg:py-16">
+      <section className="px-6 py-10 lg:py-12">
         <div className="mx-auto max-w-6xl">
           <SectionHeader
             title="Om du söker jobb, och om du anställer"
@@ -358,9 +358,9 @@ export default function HomePage() {
       <TrustSection />
 
       {/* ── FAQ ── */}
-      <section className="px-6 py-20 lg:py-16">
+      <section className="px-6 py-10 lg:py-12">
         <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeader title="Vanliga frågor" />
           </div>
@@ -416,8 +416,8 @@ export default function HomePage() {
       </section>
 
       {/* ── Avslutning: samma två ingångar som heron ── */}
-      <section className="px-6 py-20 lg:py-20">
-        <div className="mx-auto grid max-w-6xl gap-8 border-t border-border pt-12 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+      <section className="px-6 py-10 lg:py-12">
+        <div className="mx-auto grid max-w-6xl gap-8 border-t border-border pt-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <h2 className="max-w-xl text-3xl font-medium tracking-[-0.02em] sm:text-[2.125rem]">
             Gratis under betan. Börja med ett CV eller en annons.
           </h2>
