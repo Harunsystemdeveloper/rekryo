@@ -2,6 +2,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { TalentPoolClient } from '@/components/recruiter/talent-pool-client'
 import type { Metadata } from 'next'
+import { isVerifiedRecruiter, UNVERIFIED_RECRUITER_MESSAGE } from '@/lib/recruiter'
 
 export const metadata: Metadata = { title: 'Talangpool' }
 
@@ -17,6 +18,17 @@ export default async function TalentPoolPage() {
     .single()
 
   if (profile?.user_type !== 'recruiter') redirect('/dashboard')
+
+  // Under betan bara för godkända rekryterare (0028)
+  if (!(await isVerifiedRecruiter(createAdminClient(), user.id))) {
+    return (
+      <div className="max-w-2xl">
+        <h1 className="text-[1.75rem] font-medium tracking-[-0.02em]">Talangpool</h1>
+        <p className="mt-3 leading-relaxed text-muted-foreground">{UNVERIFIED_RECRUITER_MESSAGE}</p>
+        <p className="mt-3 text-sm text-muted-foreground">Kandidater som söker dina annonser ser du som vanligt under Mina annonser.</p>
+      </div>
+    )
+  }
 
   // Hämta jobbsökare som själva valt att synas i talangpoolen (GDPR-samtycke, se 0016).
   // Admin-klienten kringgår RLS, så samtyckesfiltret nedan är det enda som skyddar

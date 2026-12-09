@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { isVerifiedRecruiter } from '@/lib/recruiter'
 
 type UserType = 'job_seeker' | 'recruiter'
 
@@ -47,7 +48,8 @@ export async function ensureConversation(
     .maybeSingle()
 
   let allowed = !!application
-  if (!allowed && me.userType === 'recruiter') {
+  // Talangpoolen kräver en godkänd rekryterare (0028)
+  if (!allowed && me.userType === 'recruiter' && await isVerifiedRecruiter(admin, me.id)) {
     const { data: cv } = await admin
       .from('cv_profiles')
       .select('talent_pool_visible')

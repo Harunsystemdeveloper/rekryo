@@ -1,4 +1,5 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { isVerifiedRecruiter } from '@/lib/recruiter'
 import { redirect, notFound } from 'next/navigation'
 import { CandidatesClient } from '@/components/recruiter/candidates-client'
 import type { Metadata } from 'next'
@@ -55,7 +56,8 @@ export default async function CandidatesPage({ params }: { params: Promise<{ id:
     overlap: number
   }[] = []
 
-  if (job.skills_required?.length) {
+  // Förslag ur talangpoolen bara för godkända rekryterare (0028)
+  if (job.skills_required?.length && await isVerifiedRecruiter(createAdminClient(), user.id)) {
     const { data: cvMatches } = await supabase
       .from('cv_profiles')
       .select('seeker_id, skills, experience_years, seeker:profiles(id, full_name, avatar_url, headline, location)')

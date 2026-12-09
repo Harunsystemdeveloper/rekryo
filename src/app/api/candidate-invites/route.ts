@@ -1,5 +1,6 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { generateOutreachMessage } from '@/lib/ai/claude'
+import { isVerifiedRecruiter, UNVERIFIED_RECRUITER_MESSAGE } from '@/lib/recruiter'
 import { logAiDecision } from '@/lib/ai/audit-log'
 import { NextResponse, after } from 'next/server'
 import { dbError } from '@/lib/api-errors'
@@ -22,6 +23,10 @@ export async function POST(req: Request) {
 
   const { data: profile } = await supabase.from('profiles').select('user_type, full_name').eq('id', user.id).single()
   if (profile?.user_type !== 'recruiter') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  // Inbjudningar går till talangpoolen, som kräver en godkänd rekryterare (0028)
+  if (!(await isVerifiedRecruiter(createAdminClient(), user.id))) {
+    return NextResponse.json({ error: UNVERIFIED_RECRUITER_MESSAGE }, { status: 403 })
+  }
 
   const body = await req.json()
   const parsed = schema.safeParse(body)
