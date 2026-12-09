@@ -201,3 +201,58 @@ export async function sendNewMessageEmail({
     `,
   })
 }
+
+// Jobbevakning: saklig lista med de bästa nya jobben. Allt användar- och annonsstyrt
+// innehåll escapas. Avregistreringen går via en sida med en knapp (mejlfilter som förhandsladdar
+// länkar ska inte kunna stänga av bevakningen) och via List-Unsubscribe för one-click.
+export async function sendJobAlertEmail({
+  to,
+  firstName,
+  weekdayLabel,
+  jobs,
+  unsubscribeToken,
+}: {
+  to: string
+  firstName: string | null
+  weekdayLabel: string
+  jobs: { title: string; company: string | null; location: string | null; score: number; reason: string; href: string; source: 'rekryo' | 'af' }[]
+  unsubscribeToken: string
+}): Promise<boolean> {
+  const unsubscribePage = `${BASE_URL}/job-alerts/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`
+  const oneClick = `${BASE_URL}/api/job-alerts/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`
+  const subject = jobs.length === 1 ? '1 nytt jobb som matchar din profil' : `${jobs.length} nya jobb som matchar din profil`
+
+  const rows = jobs.map(j => {
+    const meta = [j.company, j.location].filter(Boolean).map(v => esc(v!)).join(' · ')
+    return `
+      <tr><td style="padding:16px 0;border-top:1px solid #e5e5e5">
+        <a href="${BASE_URL}${j.href}" style="color:#111;font-size:16px;font-weight:600;text-decoration:none">${esc(j.title)}</a>
+        <div style="color:#555;font-size:14px;margin-top:2px">${meta}${meta ? ' · ' : ''}${j.score} av 100</div>
+        ${j.reason ? `<div style="color:#222;font-size:14px;margin-top:6px;line-height:1.5">${esc(j.reason)}</div>` : ''}
+        ${j.source === 'af' ? '<div style="color:#777;font-size:12px;margin-top:6px">Källa: Arbetsförmedlingen</div>' : ''}
+      </td></tr>`
+  }).join('')
+
+  return send({
+    from: FROM,
+    to,
+    subject,
+    headers: {
+      'List-Unsubscribe': `<${oneClick}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+    html: `
+      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#111">
+        <p style="font-size:15px">Hej${firstName ? ` ${esc(firstName)}` : ''},</p>
+        <p style="font-size:15px;line-height:1.5">Här är nya jobb sedan förra veckan som Rekryo har bedömt mot din profil och dina preferenser.</p>
+        <table style="width:100%;border-collapse:collapse;border-bottom:1px solid #e5e5e5">${rows}</table>
+        <p style="color:#555;font-size:13px;line-height:1.5;margin-top:24px">
+          Du får det här mejlet varje ${esc(weekdayLabel)} eftersom du har en jobbevakning i Rekryo.
+          Poängen är AI:ns bedömning och bara ett stöd.<br>
+          <a href="${BASE_URL}/seeker/preferences" style="color:#555">Ändra bevakningen</a> ·
+          <a href="${unsubscribePage}" style="color:#555">Avsluta bevakningen</a>
+        </p>
+      </div>
+    `,
+  })
+}
