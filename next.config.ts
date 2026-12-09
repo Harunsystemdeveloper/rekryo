@@ -10,8 +10,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'production' ? '' : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  // Arbetsförmedlingen: arbetsgivarnas logotyper i jobbkorten (employer-logo-api)
-  `img-src 'self' data: blob: ${supabaseUrl} https://images.unsplash.com https://arbetsformedlingen.se`,
+  `img-src 'self' data: blob: ${supabaseUrl} https://images.unsplash.com`,
   "font-src 'self'",
   `connect-src 'self' ${supabaseUrl} ${supabaseWs}`,
   "frame-ancestors 'none'",

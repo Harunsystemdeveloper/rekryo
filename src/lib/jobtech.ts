@@ -62,8 +62,11 @@ function toJob(ad: RawAd): ExternalJob | null {
     description: (ad.description?.text ?? '').trim().slice(0, 12000),
     skills: [...new Set(skills)],
     occupation: ad.occupation?.label ?? null,
-    // Bara logotyper som ligger hos Arbetsförmedlingen visas, aldrig adresser till tredje part
-    logoUrl: ad.logo_url?.startsWith('https://arbetsformedlingen.se/') ? ad.logo_url : null,
+    // Logotypen hämtas via vår egen server (/api/af-logo), så att besökarens IP-adress inte
+    // går till Arbetsförmedlingen. Bara deras logotyp-API tas med.
+    logoUrl: ad.logo_url?.startsWith('https://arbetsformedlingen.se/rest/employer-logo-api/')
+      ? `/api/af-logo?src=${encodeURIComponent(ad.logo_url)}`
+      : null,
   }
 }
 
