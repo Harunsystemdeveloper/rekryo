@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { summarizeInterviewFeedback } from '@/lib/ai/claude'
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
+import { logAiDecision } from '@/lib/ai/audit-log'
 import { dbError } from '@/lib/api-errors'
 import { z } from 'zod'
 import { rateLimit } from '@/lib/rate-limit'
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
 
   const { data: scorecards, error } = await supabase
     .from('interview_scorecards')
-    .select('stage, overall_rating, recommendation, ratings, notes')
+    .select('stage, overall_rating, recommendation, ratings, notes, seeker_id')
     .eq('application_id', parsed.data.application_id)
     .eq('recruiter_id', user.id)
     .order('created_at', { ascending: true })
@@ -35,7 +36,21 @@ export async function POST(request: Request) {
   try {
     // Namnet skickas medvetet inte till modellen, av samma skäl som i matchningen: det kan
     // bära kön och etnicitet och påverka bedömningen (GDPR art. 5, AI-förordningen art. 10)
-    const result = await summarizeInterviewFeedback('Kandidaten', scorecards)
+    const seekerId = scorecards[0].seeker_id as string
+    const { usage, ...result } = await summarizeInterviewFeedback(
+      'Kandidaten',
+      scorecards.map(s => ({ stage: s.stage, overall_rating: s.overall_rating, recommendation: s.recommendation, ratings: s.ratings, notes: s.notes }))
+    )
+    // Sammanställningen är en AI-bedömning av kandidaten och loggas som de andra (art. 12)
+    after(() => logAiDecision({
+      triggeredByUserId: user.id,
+      subjectUserId: seekerId,
+      decisionType: 'candidate_summary',
+      applicationId: parsed.data.application_id,
+      decisionSummary: `Sammanställde intervjufeedback från ${scorecards.length} steg. Rekommendation: ${result.consensus ?? 'okänd'}.`,
+      decisionData: { type: 'interview_feedback_summary', consensus: result.consensus },
+      usage,
+    }))
     return NextResponse.json(result)
   } catch (err) {
     console.error('Interview feedback summary error:', err)
