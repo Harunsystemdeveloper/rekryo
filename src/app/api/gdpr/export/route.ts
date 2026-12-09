@@ -26,6 +26,8 @@ export async function GET() {
     { data: invitesSent },
     { data: jobPreferences },
     { data: jobAlerts },
+    { data: notesAboutMe },
+    { data: scorecardsAboutMe },
   ] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('cv_profiles').select('*').eq('seeker_id', user.id).maybeSingle(),
@@ -54,6 +56,11 @@ export async function GET() {
     // Jobbsök: preferenser och bevakningar (token för avregistrering lämnas ute)
     supabase.from('seeker_preferences').select('locations, roles, min_salary, work_types, updated_at').eq('seeker_id', user.id).maybeSingle(),
     supabase.from('job_alerts').select('weekday, query, location, active, last_sent_at, sent_job_ids, created_at').eq('seeker_id', user.id),
+    // Uppgifter som rekryterare har skrivit om dig (art. 15). Kandidaten har ingen läsrätt
+    // till tabellerna, därav service role, begränsat till den inloggades egna rader.
+    // Rekryterarens id lämnas ute; vilket jobb det gäller framgår av ansökan.
+    createAdminClient().from('candidate_notes').select('note, tags, created_at, updated_at').eq('seeker_id', user.id),
+    createAdminClient().from('interview_scorecards').select('application_id, stage, ratings, overall_rating, recommendation, notes, created_at').eq('seeker_id', user.id),
   ])
 
   // Alla meddelanden i användarens konversationer, både skickade och mottagna. Tidigare
@@ -81,6 +88,11 @@ export async function GET() {
     applications,
     saved_jobs: savedJobs,
     job_preferences: jobPreferences ?? null,
+    recruiter_assessments_about_you: {
+      notice: 'Anteckningar och intervjubedömningar som rekryterare har gjort om dig i Rekryo.',
+      notes: notesAboutMe ?? [],
+      interview_scorecards: scorecardsAboutMe ?? [],
+    },
     job_alerts: jobAlerts ?? [],
     interview_schedules: interviewSchedules ?? [],
     invites_received: invitesReceived ?? [],
