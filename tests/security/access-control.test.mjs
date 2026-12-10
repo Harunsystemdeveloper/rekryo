@@ -99,7 +99,16 @@ before(async () => {
 
 after(async () => {
   await admin.storage.from('cvs').remove([`${users.seek1?.id}/cv.pdf`])
-  for (const u of Object.values(users)) await admin.auth.admin.deleteUser(u.id)
+  // Samma nollställning som 0033 gör, så att städningen fungerar även innan den är körd
+  for (const u of Object.values(users)) {
+    await admin.from('ai_decision_logs').update({ triggered_by_user_id: null }).eq('triggered_by_user_id', u.id)
+    await admin.from('ai_decision_logs').update({ reviewed_by: null }).eq('reviewed_by', u.id)
+  }
+  await admin.from('ai_decision_logs').update({ job_id: null, application_id: null }).in('job_id', [ids.jobA, ids.jobB].filter(Boolean))
+  for (const u of Object.values(users)) {
+    const { error } = await admin.auth.admin.deleteUser(u.id)
+    if (error && !/not.?found/i.test(error.message)) console.error(`kunde inte radera testkonto: ${error.message}`)
+  }
   // Kontrollera att inget blev kvar
   const left = await admin.from('profiles').select('id').in('id', Object.values(users).map(u => u.id))
   assert.equal(left.data?.length ?? 0, 0, 'testkonton finns kvar')
@@ -256,6 +265,45 @@ test('exporten innehåller bara den egna användarens uppgifter', async () => {
   assert.equal(r.status, 200)
   assert.ok(!r.text.includes(users.seek1.id), 'exporten innehåller jobbsökare 1:s id')
   assert.ok(!r.text.includes('HEMLIG CV-TEXT'))
+})
+
+// --- Mänsklig kontroll (art. 22). Kräver migrationerna 0030 och 0032. ---
+
+test('statusändring loggas med vem som gjorde den och poängen vid tillfället (0030)', async () => {
+  // Direkt i databasen, inte via API:t, så att inget statusmejl skickas
+  await users.recA.db.from('applications').update({ status: 'reviewed' }).eq('id', ids.app)
+  const { data } = await admin.from('application_decision_log').select('actor_id, from_status, to_status, match_score_at_time').eq('application_id', ids.app).eq('event_type', 'status_change')
+  assert.deepEqual(data, [{ actor_id: users.recA.id, from_status: 'pending', to_status: 'reviewed', match_score_at_time: 70 }])
+  assert.equal((await users.recB.db.from('application_decision_log').select('id').eq('application_id', ids.app)).data?.length ?? 0, 0, 'B ser A:s beslutslogg')
+})
+
+test('kandidaten kan begära mänsklig granskning en gång, och rekryteraren notifieras (0030)', async () => {
+  const first = await api('seek1', 'POST', '/api/applications/request-review', { application_id: ids.app, note: 'Jag har erfarenheten under ett annat namn.' })
+  assert.equal(first.status, 200, first.text.slice(0, 200))
+  const again = await api('seek1', 'POST', '/api/applications/request-review', { application_id: ids.app })
+  assert.equal(again.status, 409)
+  const { data: n } = await admin.from('notifications').select('type').eq('user_id', users.recA.id).eq('type', 'review_requested')
+  assert.equal(n.length, 1)
+})
+
+test('rekryterarens justering hålls isär från AI:ns poäng (0032)', async () => {
+  const r1 = await api('recA', 'POST', '/api/applications/override-score', { application_id: ids.app, override_score: 55, reason: 'Saknar körkort som krävs för tjänsten' })
+  assert.equal(r1.status, 200, r1.text.slice(0, 200))
+  const r2 = await api('recA', 'POST', '/api/applications/override-score', { application_id: ids.app, override_score: 60, reason: 'Har körkort enligt intervjun, justerar igen' })
+  assert.equal(r2.status, 200)
+  const { data } = await admin.from('applications').select('match_score, ai_match_score').eq('id', ids.app).single()
+  assert.deepEqual(data, { match_score: 60, ai_match_score: 70 })
+  const { data: logs } = await admin.from('ai_decision_logs').select('decision_data').eq('application_id', ids.app).eq('model_id', 'human')
+  assert.ok(logs.every(l => l.decision_data.original_ai_score === 70), 'andra justeringen loggade fel ursprungspoäng')
+})
+
+test('en rekryterare som justerat en poäng kan radera sitt konto, och allt om hen försvinner (0033)', async () => {
+  // Körs efter justeringstestet ovan, så det finns en loggrad som pekar på A och A:s ansökan
+  const r = await api('recA', 'POST', '/api/gdpr/delete')
+  assert.equal(r.status, 200, r.text.slice(0, 200))
+  assert.equal((await admin.auth.admin.getUserById(users.recA.id)).data.user, null, 'kontot finns kvar')
+  assert.equal((await admin.from('jobs').select('id').eq('recruiter_id', users.recA.id)).data.length, 0)
+  assert.equal((await admin.from('ai_decision_logs').select('id').eq('triggered_by_user_id', users.recA.id)).data.length, 0)
 })
 
 // --- Utan inloggning ---
