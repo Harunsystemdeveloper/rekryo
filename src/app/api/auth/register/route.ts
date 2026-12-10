@@ -65,40 +65,49 @@ export async function POST(req: Request) {
   // Kontot skapas overifierat. Tidigare bekräftades e-posten direkt, så vem som helst
   // kunde registrera sig med någon annans adress, t.ex. ett företags, och utge sig för att
   // vara den. Användaren kan logga in först efter att ha klickat på länken i mejlet.
-  const { data, error } = await supabaseAdmin.auth.admin.generateLink({
+  const signupLink = () => supabaseAdmin.auth.admin.generateLink({
     type: 'signup',
     email,
     password,
     options: { data: { user_type, full_name, terms_accepted_at } },
   })
 
+  let { data, error } = await signupLink()
+
   if (error) {
-    if (error.code === 'email_exists' || error.code === 'user_already_exists') {
-      // Finns kontot men är obekräftat (t.ex. om länken gått ut) skickas en ny länk.
-      // Bekräftade konton får inget mejl. Svaret är detsamma i båda fallen.
-      const { data: existing } = await supabaseAdmin.auth.admin.generateLink({ type: 'magiclink', email })
-      if (existing?.user && !existing.user.email_confirmed_at) {
-        // Lösenordet och rollen kommer annars från den första registreringen. Då kunde vem
-        // som helst registrera någon annans adress i förväg med ett eget lösenord, vänta tills
-        // ägaren bekräftat via länken och sedan logga in på kontot. Ingen har kunnat logga in
-        // på ett obekräftat konto, så det är ofarligt att skriva över uppgifterna här.
-        const { error: resetError } = await supabaseAdmin.auth.admin.updateUserById(existing.user.id, {
-          password,
-          user_metadata: { user_type, full_name, terms_accepted_at },
-        })
-        if (resetError) {
-          console.error('[register] reset of unconfirmed account failed:', resetError.message)
-          return NextResponse.json(SENT)
-        }
-        await supabaseAdmin.from('profiles').update({ user_type, full_name: full_name ?? null }).eq('id', existing.user.id)
-        await sendVerificationEmail({
-          email,
-          link: `${BASE_URL}/api/auth/confirm?token_hash=${existing.properties.hashed_token}&type=magiclink`,
-        })
-      }
-      return NextResponse.json(SENT)
-    }
+    // Bekräftade konton får inget mejl. Svaret är detsamma, så att ingen kan ta reda på
+    // vilka adresser som har konto.
+    if (error.code === 'email_exists' || error.code === 'user_already_exists') return NextResponse.json(SENT)
     console.error('[register] generateLink failed:', error.message)
+    return NextResponse.json({ error: 'Kunde inte skapa kontot. Försök igen.' }, { status: 500 })
+  }
+
+  // Finns ett obekräftat konto med adressen (t.ex. om mejlet kom bort) ger Supabase en länk
+  // till det befintliga kontot, men behåller lösenordet och rollen från första försöket.
+  // Då skulle det nya lösenordet inte fungera efter bekräftelsen, och vem som helst kunde
+  // registrera någon annans adress i förväg med ett eget lösenord. Det känns igen på att
+  // kontot inte fick tidpunkten från den här registreringen. Uppgifterna skrivs över (ingen
+  // har kunnat logga in på kontot) och en ny länk skapas: den gamla slutar gälla när
+  // lösenordet ändras.
+  const existing = data.user
+  if (existing && existing.user_metadata?.terms_accepted_at !== terms_accepted_at && !existing.email_confirmed_at) {
+    const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(existing.id, {
+      password,
+      user_metadata: { user_type, full_name, terms_accepted_at },
+    })
+    if (updateError) {
+      console.error('[register] update of unconfirmed account failed:', updateError.message)
+      return NextResponse.json({ error: 'Kunde inte skapa kontot. Försök igen.' }, { status: 500 })
+    }
+    await supabaseAdmin.from('profiles').update({ user_type, full_name: full_name ?? null }).eq('id', existing.id)
+    ;({ data, error } = await signupLink())
+    if (error || !data) {
+      console.error('[register] new link for unconfirmed account failed:', error?.message)
+      return NextResponse.json({ error: 'Kunde inte skicka en ny länk. Försök igen.' }, { status: 500 })
+    }
+  }
+
+  if (!data?.user || !data.properties) {
     return NextResponse.json({ error: 'Kunde inte skapa kontot. Försök igen.' }, { status: 500 })
   }
 
