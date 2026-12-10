@@ -2,6 +2,7 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { dbError } from '@/lib/api-errors'
 import { z } from 'zod'
+import { logConsentEvent } from '@/lib/consent-log'
 
 const updateSchema = z.object({ visible: z.boolean() })
 
@@ -40,8 +41,11 @@ export async function PUT(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: 'Ogiltig indata' }, { status: 400 })
   const { visible } = parsed.data
 
+  const admin = createAdminClient()
+  const { data: current } = await admin.from('cv_profiles').select('talent_pool_visible').eq('seeker_id', user.id).maybeSingle()
+
   const consentAt = visible ? new Date().toISOString() : null
-  const { error } = await createAdminClient()
+  const { error } = await admin
     .from('cv_profiles')
     .upsert(
       { seeker_id: user.id, talent_pool_visible: visible, talent_pool_consent_at: consentAt },
@@ -49,5 +53,9 @@ export async function PUT(req: Request) {
     )
 
   if (error) return dbError('talent-pool/visibility', error, 500)
+  // Logga bara faktiska ändringar, inte att samma val sparas igen
+  if ((current?.talent_pool_visible ?? false) !== visible) {
+    await logConsentEvent(user.id, 'talent_pool', visible ? 'given' : 'withdrawn')
+  }
   return NextResponse.json({ visible, consent_at: consentAt })
 }

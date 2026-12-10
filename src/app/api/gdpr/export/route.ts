@@ -29,6 +29,7 @@ export async function GET() {
     { data: notesAboutMe },
     { data: scorecardsAboutMe },
     { data: decisionLog },
+    { data: consentEvents },
   ] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('cv_profiles').select('*').eq('seeker_id', user.id).maybeSingle(),
@@ -65,6 +66,7 @@ export async function GET() {
     // Statusbeslut och granskningsbegäranden om ens ansökningar (0030). Vem som fattade
     // beslutet lämnas ute, liksom i bedömningarna ovan.
     supabase.from('application_decision_log').select('application_id, event_type, from_status, to_status, match_score_at_time, note, created_at').eq('seeker_id', user.id).order('created_at', { ascending: true }),
+    supabase.from('consent_events').select('consent_type, action, consent_version, created_at').eq('user_id', user.id).order('created_at', { ascending: true }),
   ])
 
   // Alla meddelanden i användarens konversationer, både skickade och mottagna. Tidigare
@@ -111,6 +113,10 @@ export async function GET() {
       interview_scorecards: scorecardsWritten ?? [],
       shortlist: shortlist ?? [],
       invites_sent: invitesSent ?? [],
+    },
+    consent_history: {
+      notice: 'När du har lämnat och återkallat samtycke till talangpoolen och till de frivilliga demografiska uppgifterna.',
+      events: consentEvents ?? [],
     },
     application_decisions: {
       notice: 'Varje statusändring på dina ansökningar och varje begäran om mänsklig granskning, med matchpoängen vid tillfället. Statusändringar görs alltid av en rekryterare, aldrig automatiskt.',

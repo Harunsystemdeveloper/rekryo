@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { dbError } from '@/lib/api-errors'
 import { z } from 'zod'
+import { logConsentEvent } from '@/lib/consent-log'
 
 const CONSENT_VERSION = 'v1'
 
@@ -57,6 +58,7 @@ export async function POST(req: Request) {
     .single()
 
   if (error) return dbError('fairness/consent', error, 500)
+  await logConsentEvent(user.id, 'demographics', 'given', CONSENT_VERSION)
   return NextResponse.json({ demographics: data })
 }
 
@@ -65,7 +67,8 @@ export async function DELETE() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { error } = await supabase.from('candidate_demographics').delete().eq('seeker_id', user.id)
+  const { data: deleted, error } = await supabase.from('candidate_demographics').delete().eq('seeker_id', user.id).select('seeker_id')
   if (error) return dbError('fairness/consent', error, 500)
+  if (deleted?.length) await logConsentEvent(user.id, 'demographics', 'withdrawn', CONSENT_VERSION)
   return NextResponse.json({ success: true })
 }

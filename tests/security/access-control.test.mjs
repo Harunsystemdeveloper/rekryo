@@ -267,6 +267,20 @@ test('exporten innehåller bara den egna användarens uppgifter', async () => {
   assert.ok(!r.text.includes('HEMLIG CV-TEXT'))
 })
 
+// --- Talangpoolen. Loggen kräver migration 0034. ---
+
+test('talangpoolen: synlig bara medan samtycket gäller, och samtycket loggas (0034)', async () => {
+  assert.equal((await users.recB.db.from('profiles').select('id').eq('id', users.seek1.id)).data.length, 0, 'synlig före samtycke')
+  assert.equal((await api('seek1', 'PUT', '/api/talent-pool/visibility', { visible: true })).status, 200)
+  assert.equal((await users.recB.db.from('profiles').select('id').eq('id', users.seek1.id)).data.length, 1, 'kontroll: synlig med samtycke')
+  assert.equal((await api('seek1', 'PUT', '/api/talent-pool/visibility', { visible: false })).status, 200)
+  assert.equal((await users.recB.db.from('profiles').select('id').eq('id', users.seek1.id)).data.length, 0, 'synlig efter återkallat samtycke')
+  denied(await api('recB', 'POST', '/api/candidate-invites', { job_id: ids.jobB, seeker_id: users.seek1.id }), 'inbjudan efter återkallat samtycke')
+  const { data } = await admin.from('consent_events').select('consent_type, action').eq('user_id', users.seek1.id).order('created_at')
+  assert.deepEqual(data, [{ consent_type: 'talent_pool', action: 'given' }, { consent_type: 'talent_pool', action: 'withdrawn' }])
+  assert.equal((await users.recB.db.from('consent_events').select('id').eq('user_id', users.seek1.id)).data?.length ?? 0, 0, 'rekryterare ser samtyckesloggen')
+})
+
 // --- Mänsklig kontroll (art. 22). Kräver migrationerna 0030 och 0032. ---
 
 test('statusändring loggas med vem som gjorde den och poängen vid tillfället (0030)', async () => {
