@@ -21,6 +21,7 @@ import { createClient } from '@/lib/supabase/client'
 import { NotificationsBell } from '@/components/notifications-bell'
 import { Logo } from '@/components/logo'
 import type { Profile } from '@/types/database'
+import { clearPersonalLocalData } from '@/lib/local-data'
 
 export function Navbar() {
   const { theme, setTheme } = useTheme()
@@ -47,6 +48,7 @@ export function Navbar() {
   async function handleSignOut() {
     const supabase = createClient()
     await supabase.auth.signOut()
+    clearPersonalLocalData()
     window.location.href = '/'
   }
 

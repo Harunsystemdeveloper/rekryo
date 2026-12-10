@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
 import { Loader2, Download, Trash2, Shield, FileJson, AlertTriangle, Eye } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { clearPersonalLocalData } from '@/lib/local-data'
 import { DemographicsConsentCard } from '@/components/settings/demographics-consent-card'
 import { TalentPoolConsentCard } from '@/components/settings/talent-pool-consent'
 
@@ -47,6 +48,7 @@ export function PrivacySettingsClient() {
     const res = await fetch('/api/gdpr/delete', { method: 'POST' })
     const data = await res.json()
     if (!res.ok) { toast.error(data.error); setDeleting(false); return }
+    clearPersonalLocalData()
     toast.success('Ditt konto har raderats')
     router.push('/')
   }

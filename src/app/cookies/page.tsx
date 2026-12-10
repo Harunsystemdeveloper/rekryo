@@ -11,7 +11,7 @@ export default function CookiesPage() {
       <main className="flex-1 mx-auto max-w-3xl px-4 py-16">
         <h1 className="text-3xl font-bold mb-6">Cookiepolicy</h1>
         <div className="prose prose-sm dark:prose-invert max-w-none space-y-4">
-          <p className="text-muted-foreground">Senast uppdaterad: 2026-11-16</p>
+          <p className="text-muted-foreground">Senast uppdaterad: 2026-12-10</p>
 
           <h2 className="text-xl font-semibold mt-8">Vilka cookies använder vi?</h2>
 
@@ -32,10 +32,12 @@ export default function CookiesPage() {
             <li>om du har sett introduktionsguiden</li>
             <li>när du senast öppnade notiserna</li>
             <li>dina samtal med AI-karriärcoachen, så att de finns kvar om du laddar om sidan</li>
+            <li>AI:ns bedömningar av Arbetsförmedlingens annonser, bara så länge fliken är öppen, så att samma annons inte bedöms två gånger</li>
           </ul>
           <p>
-            Du tar bort dem genom att rensa webbplatsdata i webbläsaren, och coachens samtal även
-            med knappen Ny konversation.
+            Coachens samtal, notisvalet och annonsbedömningarna tas bort när du loggar ut eller
+            raderar kontot. Allt går också att ta bort genom att rensa webbplatsdata i webbläsaren,
+            och coachens samtal med knappen Ny konversation.
           </p>
 
           <h2 className="text-xl font-semibold mt-8">Tredjepartscookies</h2>

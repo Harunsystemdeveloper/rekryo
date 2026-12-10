@@ -70,7 +70,8 @@ export default function PrivacyPage() {
             </li>
           </ul>
           <p>
-            Samtal med AI-karriärcoachen sparas bara i din egen webbläsare, inte hos oss. Det du skriver
+            Samtal med AI-karriärcoachen sparas bara i din egen webbläsare, inte hos oss, och tas bort
+            därifrån när du loggar ut eller raderar kontot. Det du skriver
             skickas till AI-leverantören för att coachen ska kunna svara, och coachen hämtar då också
             din profil (bland annat namn och rubrik), dina CV-uppgifter, dina preferenser och dina
             ansökningar för att kunna ge råd utifrån din situation.
