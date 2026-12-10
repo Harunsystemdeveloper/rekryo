@@ -19,18 +19,26 @@ function esc(value: string): string {
 // svaret, men verifieringsmejlet måste fram för att kontot ska gå att använda.
 async function send(options: Parameters<Resend['emails']['send']>[0]): Promise<boolean> {
   if (!resend) return false
-  try {
-    // Resend kastar inte vid API-fel (t.ex. overifierad avsändardomän) utan returnerar error
-    const { error } = await resend.emails.send(options)
-    if (error) {
-      console.error('[email] send failed:', error.message)
+  // Resend begränsar antalet anrop per sekund. Registrerar sig många samtidigt (t.ex. en
+  // testgrupp) kan ett mejl nekas tillfälligt; då försöker vi igen i stället för att
+  // registreringen misslyckas.
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      // Resend kastar inte vid API-fel (t.ex. overifierad avsändardomän) utan returnerar error
+      const { error } = await resend.emails.send(options)
+      if (!error) return true
+      if (error.name === 'rate_limit_exceeded' && attempt < 4) {
+        await new Promise(resolve => setTimeout(resolve, 700 * attempt + Math.random() * 500))
+        continue
+      }
+      console.error('[email] send failed:', error.name, error.message)
+      return false
+    } catch (err) {
+      console.error('[email] send failed:', err)
       return false
     }
-    return true
-  } catch (err) {
-    console.error('[email] send failed:', err)
-    return false
   }
+  return false
 }
 
 export async function sendNewApplicationEmail({
