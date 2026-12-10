@@ -91,8 +91,7 @@ async function register(key, user_type, full_name) {
   ok(again.status === 200, `omregistrering ${key}: ${again.status} ${again.text.slice(0, 150)}`)
   const pre = await createClient(URL_, ANON, { auth: { persistSession: false } }).auth.signInWithPassword({ email, password: PASSWORD })
   ok(pre.error, `${key} kunde logga in före bekräftelse`)
-  // Anmärkning i stället för fel, så att resten av flödet testas även mot en äldre version
-  if (!/not confirmed/i.test(pre.error.message)) note(`${key}: efter omregistrering gäller inte det nya lösenordet (rättat i fix(auth), kräver driftsättning)`)
+  ok(/not confirmed/i.test(pre.error.message), `efter omregistrering gäller inte det nya lösenordet (${pre.error.message})`)
 
   // Mejlets länk kan inte läsas här. En ny länk av samma typ (signup) går genom samma
   // bekräftelseroute; lösenordet sätts om till samma värde för att länken ska kunna skapas.
@@ -230,9 +229,10 @@ async function main() {
     const again = await call('seeker', 'POST', '/api/applications/create', { job_id: jobId, phone: '070-000 00 00', cover_letter: 'x'.repeat(90) })
     ok(again.status >= 400, `dubbelansökan tilläts (${again.status})`)
     log(`ansökan skickad (status ${data.status}), dubbelansökan nekas`)
-    const { data: notes } = await admin.from('notifications').select('type').eq('user_id', u.recruiter.id)
-    if (!notes?.length) note('rekryteraren fick ingen notis om den nya ansökan')
-    else log(`rekryteraren fick notis (${notes.map(n => n.type).join(', ')})`)
+    await new Promise(r => setTimeout(r, 2000))
+    const { data: notes } = await admin.from('notifications').select('type').eq('user_id', u.recruiter.id).eq('type', 'new_application')
+    ok(notes?.length === 1, 'rekryteraren fick ingen notis om den nya ansökan')
+    log('rekryteraren fick en notis om ansökan')
   })
 
   await section('Rekryteraren matchar och granskar', async () => {
