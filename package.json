@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:security": "node --test --test-concurrency=1 tests/security/*.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/bedrock-sdk": "^0.36.0",
