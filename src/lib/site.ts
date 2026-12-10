@@ -11,7 +11,9 @@ export const EMAIL_DOMAIN = process.env.EMAIL_DOMAIN ?? new URL(SITE_URL).hostna
 // Resends testavsändare kan bara skicka till adressen som Resend-kontot är registrerat på.
 export const EMAIL_FROM = process.env.EMAIL_FROM ?? `Rekryo <noreply@${EMAIL_DOMAIN}>`
 
-export const PRIVACY_EMAIL = `privacy@${EMAIL_DOMAIN}`
+// Kontaktadress för frågor om personuppgifter och tjänsten. Projektets egen inkorg;
+// CONTACT_EMAIL kan sättas i Vercel för att byta adress utan kodändring.
+export const PRIVACY_EMAIL = process.env.CONTACT_EMAIL ?? 'inforekryo@gmail.com'
 
 // Rekryo drivs av en privatperson, som därmed är personuppgiftsansvarig.
 // GDPR art. 13 kräver att den personen anges i integritetspolicyn. Namnet sätts som

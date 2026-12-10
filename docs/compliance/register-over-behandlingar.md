@@ -2,7 +2,7 @@
 
 Utkast. Uppdateras när tjänsten ändras. Senast uppdaterat: 2026-11-16.
 
-**Personuppgiftsansvarig:** [namn], privatperson, Sverige. Kontakt: privacy@[domän].
+**Personuppgiftsansvarig:** [namn], privatperson, Sverige. Kontakt: inforekryo@gmail.com.
 **Dataskyddsombud:** inget utsett (krävs inte för verksamhetens storlek).
 
 ## Behandlingar
