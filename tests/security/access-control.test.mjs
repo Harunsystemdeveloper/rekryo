@@ -332,6 +332,36 @@ test('rate limiting: granskningsbegäran stoppas efter 20 försök per timme', a
   await admin.from('rate_limits').delete().like('key', `%:${users.seek2.id}`)
 })
 
+test('talangpoolen: en godkänd rekryterare utan koppling ser profilen men aldrig CV-text, CV-fil eller kontaktuppgifter', async () => {
+  // Rekryterare godkänns automatiskt vid registrering, så vem som helst kan nå talangpoolen
+  await makeUser('poolRec', 'recruiter', true)
+  await makeUser('poolSeek', 'job_seeker')
+  const seeker = users.poolSeek.id
+  const path = `${seeker}/${seeker}.txt`
+  const secret = /0709998877|pool\.hemlig@example\.org/
+  await admin.storage.from('cvs').upload(path, new Blob(['CV 0709998877 pool.hemlig@example.org'], { type: 'text/plain' }))
+  await admin.from('cv_profiles').upsert({
+    seeker_id: seeker, cv_url: path, cv_text: 'Tel 0709998877, pool.hemlig@example.org, React',
+    skills: ['React'], experience_years: 5, ai_summary: 'Erfaren utvecklare',
+    talent_pool_visible: true, talent_pool_consent_at: new Date().toISOString(),
+  }, { onConflict: 'seeker_id' })
+  const rec = users.poolRec
+
+  // Positiv kontroll: profilen syns, som talangpoolen är tänkt
+  const { data: prof } = await rec.db.from('profiles').select('id').eq('id', seeker)
+  assert.equal(prof?.length, 1, 'kandidaten i talangpoolen syns inte alls')
+  const page = await api('poolRec', 'GET', '/recruiter/talent-pool')
+  assert.ok(page.text.includes('Test poolSeek'), 'talangpoolssidan visar inte kandidaten')
+
+  const { data: cv } = await rec.db.from('cv_profiles').select('*').eq('seeker_id', seeker)
+  assert.ok(!secret.test(JSON.stringify(cv ?? [])), 'CV-texten med kontaktuppgifter syns')
+  assert.equal((await rec.db.storage.from('cvs').download(path)).data, null, 'CV-filen kan laddas ner')
+  assert.equal((await rec.db.storage.from('cvs').createSignedUrl(path, 60)).data, null, 'signerad länk till CV-filen skapades')
+  denied(await api('poolRec', 'GET', `/api/cv/file?seeker=${seeker}`), 'cv/file för kandidat i talangpoolen')
+  assert.ok(!secret.test(page.text) && !page.text.includes(`-poolSeek@`), 'talangpoolssidan visar kontaktuppgifter')
+  await admin.storage.from('cvs').remove([path])
+})
+
 // --- Utan inloggning ---
 
 test('anonym användare kommer inte åt personuppgifter', async () => {
