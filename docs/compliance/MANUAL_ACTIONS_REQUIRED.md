@@ -8,9 +8,7 @@ Senast uppdaterat: 2026-12-10. I prioritetsordning.
 2. **Kontrollera att alla äldre migrationer (0001–0028) är körda.** 0024 visade sig saknas.
 3. ~~Kör `npm run test:security`.~~ Klart 2026-12-10: 30 av 30. Kör igen efter varje ny migration.
 4. **Pusha koden.**
-5. **Ange personuppgiftsansvarig.** Policyn visar i dag "Rekryos grundare" (`OPERATOR_NAME`).
-   Art. 13 kräver identitet och kontaktuppgifter: namn eller företag med organisationsnummer.
-   Sätt `OPERATOR_NAME` i Vercel och fyll i RECORD_OF_PROCESSING.md.
+5. ~~Ange personuppgiftsansvarig.~~ Klart: `OPERATOR_NAME` är satt i Vercel och namnet visas i policyn.
 6. **Leverantörsavtal (DPA)** för Supabase, Vercel, Resend, Anthropic och, om Bedrock används, AWS:
    acceptera, spara kopia, kontrollera juridisk enhet, underbiträden och överföringsmekanism
    (DATA_PROCESSORS.md).

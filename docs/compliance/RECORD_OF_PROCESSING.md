@@ -2,8 +2,8 @@
 
 Utkast. Uppdateras när tjänsten ändras. Senast uppdaterat: 2026-12-10.
 
-**Personuppgiftsansvarig:** [namn eller företag, organisationsnummer], Sverige. Kontakt: den adress
-som är satt i `CONTACT_EMAIL` (policyn visar den). Se MANUAL_ACTIONS_REQUIRED.md, punkt 1.
+**Personuppgiftsansvarig:** den privatperson som anges i integritetspolicyn (`OPERATOR_NAME`),
+Sverige. Kontakt: adressen i policyn (`CONTACT_EMAIL`, annars inforekryo@gmail.com).
 **Dataskyddsombud:** inget utsett. Om det krävs är inte bedömt; se MANUAL_ACTIONS_REQUIRED.md.
 
 Rättsliga grunder markerade **[JURIDISK BEDÖMNING]** är förslag som inte har granskats juridiskt.
