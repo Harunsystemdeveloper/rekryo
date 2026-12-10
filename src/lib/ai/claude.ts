@@ -382,11 +382,13 @@ Regler:
  */
 export async function generateOutreachMessage(
   job: { title: string; description: string },
-  candidate: { name: string; skills: string[]; experience_years: number | null },
+  candidate: { firstName: string | null; skills: string[]; experience_years: number | null },
   matchingSkills: string[],
   companyName: string,
   recruiterName: string
 ) {
+  // Kandidatens namn skickas inte till AI:n (dataminimering, samma princip som vid matchning).
+  // AI:n inleder med "Hej!" och förnamnet sätts in här efteråt.
   const message = await anthropic.messages.create({
     model: 'claude-sonnet-4-6',
     max_tokens: 500,
@@ -394,6 +396,7 @@ export async function generateOutreachMessage(
 
 Regler:
 - Max 4-5 meningar, vänlig och professionell ton på svenska, inte påträngande
+- Inled exakt med "Hej!" utan namn, eftersom du inte vet vad kandidaten heter
 - Signera med avsändarens RIKTIGA namn (anges nedan) -- skriv aldrig ut hakparenteser, platshållare eller "[namn]"
 - Nämn 1-2 KONKRETA kompetenser kandidaten faktiskt har som matchar rollen (från matchande kompetenser) -- hitta aldrig på egna
 - Nämn ALDRIG saknade kompetenser i meddelandet -- det är bara internt underlag
@@ -406,13 +409,15 @@ Returnera ENDAST JSON: { "message": "meddelandetext" }
 ${UNTRUSTED_INPUT_RULE}`,
     messages: [{
       role: 'user',
-      content: `Avsändare (du): ${recruiterName}\nFöretag: ${companyName}\n${untrusted('job', `Jobb: ${job.title}\nBeskrivning: ${job.description}`)}\n\n${untrusted('cv', `Kandidat: ${candidate.name}\nKompetenser: ${candidate.skills.join(', ')}\nErfarenhet: ${candidate.experience_years ?? 'okänt'} år`)}\n\nMatchande kompetenser mot jobbet: ${matchingSkills.join(', ') || '(inga specifika, generell relevans)'}`,
+      content: `Avsändare (du): ${recruiterName}\nFöretag: ${companyName}\n${untrusted('job', `Jobb: ${job.title}\nBeskrivning: ${job.description}`)}\n\n${untrusted('cv', `Kompetenser: ${candidate.skills.join(', ')}\nErfarenhet: ${candidate.experience_years ?? 'okänt'} år`)}\n\nMatchande kompetenser mot jobbet: ${matchingSkills.join(', ') || '(inga specifika, generell relevans)'}`,
     }],
   })
 
   const text = message.content[0].type === 'text' ? message.content[0].text : ''
   const parsed = JSON.parse(text.replace(/```json\n?|\n?```/g, '').trim())
-  return { message: parsed.message as string, usage: message.usage }
+  let draft = String(parsed.message ?? '')
+  if (candidate.firstName && /^Hej!/.test(draft)) draft = draft.replace(/^Hej!/, `Hej ${candidate.firstName}!`)
+  return { message: draft, usage: message.usage }
 }
 
 export interface ExternalJobMatch {

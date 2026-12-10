@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     try {
       const { message: draft, usage } = await generateOutreachMessage(
         { title: job.title, description: job.description },
-        { name: seekerProfile?.full_name ?? 'Kandidat', skills: candidateSkills, experience_years: cv.experience_years },
+        { firstName: seekerProfile?.full_name?.trim().split(/\s+/)[0] || null, skills: candidateSkills, experience_years: cv.experience_years },
         matchingSkills,
         company?.company_name ?? 'Vårt företag',
         profile?.full_name ?? 'Rekryteraren'
