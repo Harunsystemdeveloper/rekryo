@@ -152,7 +152,8 @@ export default function PrivacyPage() {
               <strong>Anthropic</strong> (USA) tillhandahåller AI-modellen Claude som analyserar CV:n,
               beräknar matchningar, tar fram kompetensgap och intervjufrågor och driver karriärcoachen.
               Anthropic använder inte uppgifterna för att träna sina modeller och raderar dem normalt
-              inom 30 dagar.
+              inom 30 dagar. Anrop som Anthropics säkerhetssystem flaggar för missbruk kan sparas
+              längre.
             </li>
             <li><strong>Vercel</strong> (USA) driftar webbplatsen och hanterar därför tekniska uppgifter som IP-adress i sina loggar.</li>
             <li><strong>Resend</strong> (USA) skickar mejl från tjänsten, till exempel bekräftelsemejl och notiser.</li>

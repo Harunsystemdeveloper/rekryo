@@ -33,7 +33,7 @@ export function Footer() {
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               Matchar CV mot annonser med en förklarad poäng från 0 till 100, för den som söker
-              jobb och den som anställer. Uppgifterna lagras i EU.
+              jobb och den som anställer. Databasen och filerna lagras i EU.
             </p>
           </div>
 
