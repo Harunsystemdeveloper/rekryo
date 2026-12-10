@@ -2,6 +2,7 @@
 import { createClient } from '@supabase/supabase-js'
 import type { AiDecisionType } from '@/types/database'
 import { estimateCostUsd, type Usage } from './pricing'
+import { AI_PROVIDER } from './client'
 
 // Uses service role to bypass RLS for logging — logs are read-only for users
 function getServiceClient() {
@@ -41,7 +42,9 @@ export async function logAiDecision(params: LogAiDecisionParams): Promise<void> 
     application_id: params.applicationId ?? null,
     score: params.score ?? null,
     decision_summary: params.decisionSummary ?? null,
-    decision_data: params.decisionData ?? null,
+    // Var anropet kördes, för spårbarheten (AI-förordningen art. 12). Manuella ändringar
+    // loggas direkt i sina routes och får inget av detta.
+    decision_data: { ...(params.decisionData ?? {}), ai_provider: AI_PROVIDER, ai_region: AI_PROVIDER === 'bedrock' ? process.env.BEDROCK_REGION ?? null : null },
     input_skills: params.inputSkills ?? null,
     output_skills_matched: params.outputSkillsMatched ?? null,
     output_skills_missing: params.outputSkillsMissing ?? null,

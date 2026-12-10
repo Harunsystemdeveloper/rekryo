@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
-import Anthropic from '@anthropic-ai/sdk'
 import { z } from 'zod'
+import { ai, model } from '@/lib/ai/client'
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
 // Publik route utan inloggning — hårda gränser så att den inte kan användas för att skicka
 // stora mängder godtycklig text till Claude på vår bekostnad.
@@ -27,8 +26,8 @@ export async function POST(req: Request) {
   const { job_title, job_skills, candidate_skills } = parsed.data
 
   try {
-    const message = await anthropic.messages.create({
-      model: 'claude-haiku-4-5-20251001',
+    const message = await ai().messages.create({
+      model: model('haiku'),
       max_tokens: 400,
       messages: [{
         role: 'user',

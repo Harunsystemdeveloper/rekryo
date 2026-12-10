@@ -5,8 +5,8 @@ import { rateLimit } from '@/lib/rate-limit'
 import { z } from 'zod'
 import { findJobs, loadPreferences, type JobCard, type Preferences } from '@/lib/job-search'
 import { getAd } from '@/lib/jobtech'
+import { ai, model } from '@/lib/ai/client'
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
 // Klienten skickar historiken själv, så den måste begränsas: bara vanliga textmeddelanden
 // (inga påhittade tool-anrop/-resultat), rimlig längd per meddelande och en övre gräns för
@@ -349,8 +349,8 @@ Regler:
         // klistrades meningarna ihop ("…matchningen!Nu ser jag…").
         let streamedText = false
         for (let round = 0; round < 6; round++) {
-          const stream = anthropic.messages.stream({
-            model: 'claude-sonnet-4-6',
+          const stream = ai().messages.stream({
+            model: model('sonnet'),
             max_tokens: 4096,
             system: systemPrompt,
             tools,

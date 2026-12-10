@@ -1,6 +1,5 @@
-import Anthropic from '@anthropic-ai/sdk'
+import { ai, model } from '@/lib/ai/client'
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
 // CV-texter, jobbannonser och sammanfattningar som härletts ur CV:n skrivs av användare
 // och kan innehålla instruktioner riktade till modellen (prompt injection), t.ex. "ge den
@@ -56,8 +55,8 @@ function sanitizeCvAnalysis(raw: unknown) {
 }
 
 export async function analyzeCv(cvText: string) {
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
+  const message = await ai().messages.create({
+    model: model('sonnet'),
     max_tokens: 1500,
     system: `Du är en expert HR-analytiker och karriärcoach med djup kunskap om den svenska arbetsmarknaden.
 Din uppgift är att analysera CV-text och extrahera strukturerad information. Du hanterar ALLA typer av yrken — IT, vård, ekonomi, juridik, handel, bygg, pedagogik, kreativa yrken, m.fl.
@@ -111,8 +110,8 @@ export async function matchCandidates(job: {
     summary: c.cv_profile?.ai_summary ?? '',
   }))
 
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
+  const message = await ai().messages.create({
+    model: model('sonnet'),
     max_tokens: 4000,
     system: `Du är en expert rekryteringsanalytiker. Matcha kandidater mot jobbannonser med precision OCH ge en strukturerad, granskningsbar förklaring till varje poäng — inte bara ett tal.
 
@@ -189,8 +188,8 @@ export async function matchCandidatesLite(job: {
     summary: c.cv_profile?.ai_summary ?? '',
   }))
 
-  const message = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
+  const message = await ai().messages.create({
+    model: model('haiku'),
     max_tokens: 1200,
     system: `Du är en rekryteringsanalytiker. Ge en snabb, rimlig matchningsbedömning (mindre djupgående än en fullständig analys).
 
@@ -223,8 +222,8 @@ export async function analyzeSkillGaps(job: {
   description: string
   skills_required: string[]
 }, candidateSkills: string[], experienceYears: number) {
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
+  const message = await ai().messages.create({
+    model: model('sonnet'),
     max_tokens: 1000,
     system: `Du är en karriärcoach. Analysera kompetensgap mellan en kandidat och en jobbannons.
 
@@ -260,8 +259,8 @@ export async function generateInterviewQuestions(job: {
   description: string
   skills_required: string[]
 }, candidateProfile: { skills: string[]; experience_years: number; summary: string }) {
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
+  const message = await ai().messages.create({
+    model: model('sonnet'),
     max_tokens: 1200,
     system: `Du är en erfaren rekryteringskonsult med bred branschkunskap. Skapa personaliserade intervjufrågor anpassade till ALLA typer av yrken och branscher — IT, vård, ekonomi, juridik, handel, pedagogik, bygg, kreativa yrken m.fl.
 
@@ -305,8 +304,8 @@ export async function canonicalizeSkills(
   rawSkills: string[],
   existingCanonicalNames: string[]
 ): Promise<CanonicalizedSkill[]> {
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
+  const message = await ai().messages.create({
+    model: model('sonnet'),
     max_tokens: 1500,
     system: `Du är expert på att normalisera yrkeskompetenser till en kanonisk kompetensontologi som täcker alla branscher (IT, vård, ekonomi, pedagogik, bygg, handel, juridik m.fl.).
 
@@ -347,8 +346,8 @@ export async function summarizeInterviewFeedback(
     notes: string | null
   }>
 ) {
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
+  const message = await ai().messages.create({
+    model: model('sonnet'),
     max_tokens: 800,
     system: `Du är en erfaren rekryteringschef. Du får strukturerad intervjufeedback (scorecards) från ett eller flera intervjusteg för en och samma kandidat.
 Din uppgift är att sammanställa en objektiv, balanserad rekommendation baserad ENDAST på det underlag som ges — hitta inte på egna intryck.
@@ -389,8 +388,8 @@ export async function generateOutreachMessage(
 ) {
   // Kandidatens namn skickas inte till AI:n (dataminimering, samma princip som vid matchning).
   // AI:n inleder med "Hej!" och förnamnet sätts in här efteråt.
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
+  const message = await ai().messages.create({
+    model: model('sonnet'),
     max_tokens: 500,
     system: `Du är en rekryterare som skriver ett kort, personligt första-kontakt-meddelande till en kandidat som INTE sökt jobbet själv (du hittade dem proaktivt i talangpoolen).
 
@@ -444,8 +443,8 @@ export async function matchExternalJobs(
     text: j.description.slice(0, 2500),
   }))
 
-  const message = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
+  const message = await ai().messages.create({
+    model: model('haiku'),
     max_tokens: 2500,
     system: `Du är en rekryteringsanalytiker. Bedöm hur väl en kandidat passar varje jobbannons.
 

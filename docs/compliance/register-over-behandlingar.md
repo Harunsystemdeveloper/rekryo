@@ -27,7 +27,8 @@ Utkast. Uppdateras när tjänsten ändras. Senast uppdaterat: 2026-12-10.
 | Leverantör | Uppgift | Plats | Överföringsgrund | Avtal godkänt |
 |---|---|---|---|---|
 | Supabase | Databas, inloggning, fillagring | Irland (EU) | Inom EU | [ ] |
-| Anthropic | AI-modellen Claude | USA | Standardavtalsklausuler i DPA | [ ] |
+| Anthropic | AI-modellen Claude (när `AI_PROVIDER` inte är satt) | USA | Standardavtalsklausuler i DPA | [ ] |
+| Amazon Web Services (Bedrock) | AI-modellen Claude (när `AI_PROVIDER=bedrock`) | EU-region, t.ex. eu-north-1 | AWS DPA med standardavtalsklausuler, ingen överföring för AI-bearbetningen | [ ] |
 | Vercel | Drift av webbplatsen | USA, global | Standardavtalsklausuler / DPF | [ ] |
 | Resend | E-post | USA (företaget), sändning via EU-region | Standardavtalsklausuler i DPA | [ ] |
 

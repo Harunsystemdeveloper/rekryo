@@ -2,6 +2,7 @@ import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 import type { Metadata } from 'next'
 import { OPERATOR_NAME, PRIVACY_EMAIL } from '@/lib/site'
+import { AI_PROCESSED_IN_EU } from '@/lib/ai/client'
 
 export const metadata: Metadata = { title: 'Integritetspolicy' }
 
@@ -148,18 +149,32 @@ export default function PrivacyPage() {
               <strong>Supabase</strong> lagrar databasen, inloggningen och uppladdade filer på servrar i
               Irland (EU).
             </li>
-            <li>
-              <strong>Anthropic</strong> (USA) tillhandahåller AI-modellen Claude som analyserar CV:n,
-              beräknar matchningar, tar fram kompetensgap och intervjufrågor och driver karriärcoachen.
-              Anthropic använder inte uppgifterna för att träna sina modeller och raderar dem normalt
-              inom 30 dagar. Anrop som Anthropics säkerhetssystem flaggar för missbruk kan sparas
-              längre.
-            </li>
-            <li><strong>Vercel</strong> (USA) driftar webbplatsen och hanterar därför tekniska uppgifter som IP-adress i sina loggar.</li>
-            <li><strong>Resend</strong> (USA) skickar mejl från tjänsten, till exempel bekräftelsemejl och notiser.</li>
+            {/* Texten följer AI_PROVIDER (src/lib/ai/client.ts), så att den alltid stämmer med var anropen körs */}
+            {AI_PROCESSED_IN_EU ? (
+              <li>
+                <strong>Amazon Web Services</strong> (AWS, amerikanskt företag) kör AI-modellen Claude
+                från Anthropic i tjänsten Amazon Bedrock, på servrar i EU. Modellen analyserar CV:n,
+                beräknar matchningar, tar fram kompetensgap och intervjufrågor och driver karriärcoachen.
+                Uppgifterna lämnar inte EU för AI-bearbetningen, sparas inte av Bedrock efter svaret,
+                delas inte med Anthropic och används inte för att träna modeller.
+              </li>
+            ) : (
+              <li>
+                <strong>Anthropic</strong> (USA) tillhandahåller AI-modellen Claude som analyserar CV:n,
+                beräknar matchningar, tar fram kompetensgap och intervjufrågor och driver karriärcoachen.
+                Anthropic använder inte uppgifterna för att träna sina modeller och raderar dem normalt
+                inom 30 dagar. Anrop som Anthropics säkerhetssystem flaggar för missbruk kan sparas
+                längre.
+              </li>
+            )}
+            <li><strong>Vercel</strong> (amerikanskt företag) driftar webbplatsen på servrar i Dublin (EU) och hanterar därför tekniska uppgifter som IP-adress i sina loggar.</li>
+            <li><strong>Resend</strong> (amerikanskt företag) skickar mejl från tjänsten, till exempel bekräftelsemejl och notiser, från sin EU-region.</li>
           </ul>
           <p>
             När uppgifter förs över till USA sker det med stöd av EU-kommissionens
+            {AI_PROCESSED_IN_EU
+              ? 'Uppgifterna lagras och bearbetas i EU. Leverantörerna är amerikanska företag och kan i undantagsfall, till exempel vid support, komma åt uppgifter från USA. '
+              : 'AI-bearbetningen sker i USA. '}
             standardavtalsklausuler i leverantörernas personuppgiftsbiträdesavtal, eller av
             EU–USA-ramverket för dataskydd när leverantören är ansluten till det.
           </p>

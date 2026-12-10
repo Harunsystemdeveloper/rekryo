@@ -32,7 +32,7 @@ Rekryo använder AI för att bedöma och rangordna arbetssökande. Det är syste
 | Obehörig åtkomst till CV:n | Låg | Hög | Privat lagring, signerade länkar, radnivåsäkerhet, verifierad med testkonton 2026-12-10 | Låg |
 | Utpekande via rättviseanalysen | Låg | Hög | Grupper under fem personer visas inte alls, inte ens namn eller antal | Låg |
 | Manipulation av AI via CV-text | Medel | Medel | Användartext märks som data, AI-svar valideras | Låg–medel |
-| Överföring till USA | Hög (sker) | Medel | Standardavtalsklausuler, Anthropic tränar inte på data och raderar inom 30 dagar | Medel |
+| Överföring till USA | Hög med Anthropic, låg med Bedrock EU | Medel | Standardavtalsklausuler, Anthropic tränar inte på data och raderar inom 30 dagar. Med `AI_PROVIDER=bedrock` och EU-region körs AI-anropen inom EU och policyn visar det automatiskt | Medel med Anthropic, låg med Bedrock EU |
 | Känsliga uppgifter i CV:t (hälsa, religion) | Medel | Hög | Villkoren ber användare att inte lägga in sådant | Medel |
 | Minderåriga registrerar sig | Låg | Medel | Bekräftelse av 16 års ålder vid registrering | Låg |
 
