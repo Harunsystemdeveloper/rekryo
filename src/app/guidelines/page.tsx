@@ -40,16 +40,17 @@ export default function GuidelinesPage() {
               när en kompetens beskrivs med andra ord än i annonsen.
             </li>
             <li>
-              Har en annons många sökande bedöms de 28 med störst kompetensöverlapp av AI:n. Övriga
+              Har en annons många sökande bedöms de 28 med störst kompetensöverlapp av AI:n, alla av
+              samma modell. Övriga
               får ett poäng som bara bygger på hur väl kompetenslistorna överlappar, och kan därför
               underskattas. Gå igenom dem också.
             </li>
             <li>Poängen säger hur väl underlaget matchar annonsen, inte hur bra personen är.</li>
-          </ul>
             <li>
               Begär en kandidat mänsklig granskning får du en notis. Gå då igenom ansökan själv, utan
               att utgå från AI-poängen. Varje statusändring du gör loggas.
             </li>
+          </ul>
 
           <h2 className="text-xl font-semibold mt-8">2. Du fattar besluten</h2>
           <ul className="list-disc pl-6 space-y-2">

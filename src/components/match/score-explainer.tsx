@@ -5,7 +5,7 @@ import { Info } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 // "Hur räknas poängen?" — samma förklaring överallt där en AI-poäng visas. Texten ska
-// spegla koden: matchCandidates/matchCandidatesLite i lib/ai/claude.ts, förfiltreringen
+// spegla koden: matchCandidates i lib/ai/claude.ts, förfiltreringen
 // i lib/ai/skill-similarity.ts och nivåerna i score-ring.tsx. Ändras logiken där ska
 // texten här ändras med den.
 
@@ -47,7 +47,7 @@ export function ScoreExplainer({ variant, className = '' }: { variant: Variant; 
               AI:n jämför {variant === 'seeker' ? 'kompetenserna, erfarenheten och sammanfattningen i ditt CV' : 'kandidatens kompetenser, erfarenhet och CV-sammanfattning'} med annonsens titel, beskrivning, krav och nivå. Poängen väger samman kompetens, erfarenhet, utbildning och mjuka kompetenser, med tyngdpunkt på kompetens och erfarenhet.
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Namn och foto skickas aldrig med. Har en annons många sökande bedöms de 28 med störst kompetensöverlapp av AI:n, övriga får en poäng som bara bygger på hur väl kompetenslistorna överlappar.
+              Namn och foto skickas aldrig med. Har en annons många sökande bedöms de 28 med störst kompetensöverlapp av AI:n, alla av samma modell. Övriga får en poäng som bara bygger på hur väl kompetenslistorna överlappar.
             </p>
           </>
         )}

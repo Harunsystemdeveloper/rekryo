@@ -1,6 +1,7 @@
 import { anonymizeSummary } from '@/lib/ai/anonymize'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
-import { matchCandidates, matchCandidatesLite } from '@/lib/ai/claude'
+import { matchCandidates } from '@/lib/ai/claude'
+import { MODEL_IDS } from '@/lib/ai/client'
 import { logAiDecision } from '@/lib/ai/audit-log'
 import { preScoreCandidates, selectTopCandidates } from '@/lib/ai/skill-similarity'
 import { contentHash } from '@/lib/ai/cache-keys'
@@ -10,12 +11,17 @@ import { rateLimit } from '@/lib/rate-limit'
 
 const schema = z.object({ job_id: z.string().uuid() })
 
-// Steg 7: tre nivåer i matchningspipelinen, kostnad avtagande med relevans.
-// 1) Gratis skill-overlap-filter (alla kandidater)
-// 2) Nästa skikt -> Claude Haiku (billigare, "medium"-nivå, för de flesta kandidaterna)
-// 3) Toppkandidaterna -> Claude Sonnet (fullständig kategoriuppdelning, dyrare men bäst)
-const TOP_TIER_SONNET = 8
-const MID_TIER_HAIKU = 20
+// Matchningen i två steg:
+// 1) Gratis förfiltrering på kompetensöverlapp (alla kandidater)
+// 2) De AI_LIMIT med störst överlapp bedöms av Claude Sonnet, en kandidat per anrop.
+//
+// Tidigare bedömdes plats 1–8 av Sonnet och 9–28 av Haiku, flera kandidater i samma anrop.
+// Biastestet 2026-12-10 visade att samma kandidat fick olika poäng beroende på modell
+// (88 mot 80, och 88 mot 90). Poängen ska inte bero på vilken modell som råkade bedöma, och
+// inte på vilka andra kandidater som stod i samma anrop, så nu bedöms alla likadant.
+const AI_LIMIT = 28
+// Antal samtidiga anrop, för att inte slå i leverantörens gränser
+const CONCURRENCY = 7
 
 function buildMatchInputHash(job: { title: string; description: string; skills_required: string[]; experience_level: string | null }, cv: { skills: string[] | null; experience_years: number | null; ai_summary: string | null } | null): string {
   return contentHash(
@@ -87,11 +93,8 @@ export async function POST(request: Request) {
     // Steg 1: gratis skill-overlap-filter
     const requiredSkills = job.skills_required ?? []
     const prescored = preScoreCandidates(requiredSkills, candidates)
-    const aiEligible = selectTopCandidates(prescored, TOP_TIER_SONNET + MID_TIER_HAIKU)
+    const aiEligible = selectTopCandidates(prescored, AI_LIMIT)
     const belowThreshold = prescored.filter(c => !aiEligible.includes(c))
-
-    const sonnetTier = aiEligible.slice(0, TOP_TIER_SONNET)
-    const haikuTier = aiEligible.slice(TOP_TIER_SONNET)
 
     // Steg 7-cache: kandidater vars jobb+CV-underlag är oförändrat sedan förra matchningen
     // behöver inte skickas till Claude igen — vi återanvänder den sparade bedömningen.
@@ -99,19 +102,20 @@ export async function POST(request: Request) {
       cached: tier.filter(c => c.prevApp.match_input_hash === c.currentHash && c.prevApp.match_score != null),
       fresh: tier.filter(c => !(c.prevApp.match_input_hash === c.currentHash && c.prevApp.match_score != null)),
     })
-    const sonnetSplit = splitByCache(sonnetTier)
-    const haikuSplit = splitByCache(haikuTier)
+    const split = splitByCache(aiEligible)
 
-    const toClaudeInput = (c: typeof aiEligible[number]) => ({ id: c.id, cv_profile: c.cv_profile })
-
-    const [sonnetResult, haikuResult] = await Promise.all([
-      sonnetSplit.fresh.length > 0
-        ? matchCandidates(jobForHash, sonnetSplit.fresh.map(toClaudeInput))
-        : Promise.resolve({ matches: [], usage: null }),
-      haikuSplit.fresh.length > 0
-        ? matchCandidatesLite(jobForHash, haikuSplit.fresh.map(toClaudeInput))
-        : Promise.resolve({ matches: [], usage: null }),
-    ])
+    // En kandidat per anrop, högst CONCURRENCY åt gången. Varje bedömning får sin egen
+    // token-usage, så kostnaden i loggen är exakt per kandidat.
+    type Scored = { candidateId: string; hash: string; result: Awaited<ReturnType<typeof matchCandidates>> }
+    const scored: Scored[] = []
+    for (let i = 0; i < split.fresh.length; i += CONCURRENCY) {
+      const batch = split.fresh.slice(i, i + CONCURRENCY)
+      scored.push(...await Promise.all(batch.map(async c => ({
+        candidateId: c.id,
+        hash: c.currentHash,
+        result: await matchCandidates(jobForHash, [{ id: c.id, cv_profile: c.cv_profile }]),
+      }))))
+    }
 
     const allMatches: Array<{
       candidate_id: string
@@ -123,15 +127,20 @@ export async function POST(request: Request) {
       category_reasoning?: Record<string, string>
       top_positive_factors?: string[]
       top_gaps?: string[]
-      _tier: 'sonnet' | 'haiku' | 'cached' | 'prefiltered'
+      _tier: 'ai' | 'cached' | 'prefiltered'
       _hash?: string
+      _usage?: { input_tokens: number; output_tokens: number }
     }> = []
 
-    for (const m of sonnetResult.matches ?? []) allMatches.push({ ...m, _tier: 'sonnet', _hash: sonnetSplit.fresh.find(c => c.id === m.candidate_id)?.currentHash })
-    for (const m of haikuResult.matches ?? []) allMatches.push({ ...m, _tier: 'haiku', _hash: haikuSplit.fresh.find(c => c.id === m.candidate_id)?.currentHash })
+    for (const { candidateId, hash, result } of scored) {
+      // .filter skyddar mot att modellen svarar med ett annat id än det som skickades
+      for (const m of (result.matches ?? []).filter((m: Omit<(typeof allMatches)[number], '_tier'>) => m.candidate_id === candidateId)) {
+        allMatches.push({ ...m, _tier: 'ai', _hash: hash, _usage: result.usage ?? undefined })
+      }
+    }
 
     // Cachade — återanvänd sparad bedömning, ingen ny AI-kostnad.
-    for (const c of [...sonnetSplit.cached, ...haikuSplit.cached]) {
+    for (const c of split.cached) {
       const breakdown = c.prevApp.match_breakdown as { category_scores?: Record<string, number>; category_reasoning?: Record<string, string>; top_positive_factors?: string[]; top_gaps?: string[] } | null
       allMatches.push({
         candidate_id: c.id,
@@ -188,13 +197,6 @@ export async function POST(request: Request) {
       return { match, breakdown, applicationId: updatedApp?.id }
     }))
 
-    // Ett Claude-anrop bedömer hela nivån på en gång — fördela dess token-usage jämnt över
-    // kandidaterna så att summan i kostnadsanalysen blir anropets verkliga kostnad, inte N gånger den.
-    const sonnetCount = toWrite.filter(m => m._tier === 'sonnet').length
-    const haikuCount = toWrite.filter(m => m._tier === 'haiku').length
-    const shareOf = (usage: { input_tokens: number; output_tokens: number } | null, n: number) =>
-      usage && n > 0 ? { input_tokens: Math.round(usage.input_tokens / n), output_tokens: Math.round(usage.output_tokens / n) } : undefined
-
     // AI-förordningen art. 12: även förfiltrerade kandidater har fått ett automatiserat
     // poäng som rekryteraren ser, så de loggas likadant (utan modell och utan kostnad).
     after(() => Promise.all(updated.map(({ match, breakdown, applicationId }) => logAiDecision({
@@ -208,19 +210,15 @@ export async function POST(request: Request) {
       decisionData: { ...breakdown, tier: match._tier },
       outputSkillsMatched: match.matching_skills,
       outputSkillsMissing: match.missing_skills,
-      modelId: match._tier === 'haiku' ? 'claude-haiku-4-5-20251001' : match._tier === 'sonnet' ? 'claude-sonnet-4-6' : 'skill-overlap-prefilter',
-      usage: match._tier === 'sonnet' ? shareOf(sonnetResult.usage, sonnetCount)
-        : match._tier === 'haiku' ? shareOf(haikuResult.usage, haikuCount)
-        : undefined,
+      modelId: match._tier === 'ai' ? MODEL_IDS.sonnet : 'skill-overlap-prefilter',
+      usage: match._usage,
     }))))
 
-    const cacheHits = sonnetSplit.cached.length + haikuSplit.cached.length
     return NextResponse.json({
-      matches: allMatches.map(({ _tier, _hash, ...m }) => m),
+      matches: allMatches.map(({ _tier, _hash, _usage, ...m }) => m),
       cost_optimization: {
-        sent_to_sonnet: sonnetSplit.fresh.length,
-        sent_to_haiku: haikuSplit.fresh.length,
-        cache_hits: cacheHits,
+        sent_to_ai: split.fresh.length,
+        cache_hits: split.cached.length,
         prefiltered_free: belowThreshold.length,
       },
     })
