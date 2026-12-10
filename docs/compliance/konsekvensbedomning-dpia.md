@@ -1,6 +1,6 @@
 # Konsekvensbedömning avseende dataskydd (DPIA, GDPR art. 35)
 
-Förenklat utkast för betaversionen. Ska göras om före öppen lansering, gärna med juridiskt stöd. Senast uppdaterat: 2026-11-16.
+Förenklat utkast för betaversionen. Ska göras om före öppen lansering, gärna med juridiskt stöd. Senast uppdaterat: 2026-12-10.
 
 ## 1. Varför en DPIA behövs
 
@@ -24,19 +24,27 @@ Rekryo använder AI för att bedöma och rangordna arbetssökande. Det är syste
 
 | Risk | Sannolikhet | Konsekvens | Åtgärd | Kvarstående risk |
 |---|---|---|---|---|
-| AI:n bedömer fel eller snedvridet (t.ex. efter kön, ålder, ursprung) | Medel | Hög | Namn skickas inte, rättviseanalys med 4/5-regeln, mänskligt beslut, förklaringar | Medel. Systematiska biastester saknas. |
+| AI:n bedömer fel eller snedvridet (t.ex. efter kön, ålder, ursprung) | Medel | Hög | Namn skickas inte och tvättas ur sammanfattningen, rättviseanalys med 4/5-regeln, mänskligt beslut, förklaringar, biastest 2026-12-10 utan skillnader (se biastest-2026-12-10.md), riktlinjer för rekryterare | Låg–medel. Testet omfattar ett yrke; fler yrken behövs. |
+| Olika modeller ger olika poäng (Sonnet för plats 1–8, Haiku för 9–28, bara överlapp därefter) | Hög | Medel | Förklaras i poängförklaringen och riktlinjerna; rekryteraren uppmanas gå igenom alla sökande | Medel. Kalibrering eller samma modell för alla ej beslutad. |
 | Kandidaten förstår inte hur poängen räknas | Medel | Medel | "Hur räknas poängen?", motivering per poäng | Låg |
-| Falsk rekryterare samlar in CV:n eller lurar kandidater | Medel | Hög | Villkor, varningstext i policyn, inga kontaktuppgifter i talangpoolen | **Hög. Rekryterare kontrolleras inte i betan.** |
-| Obehörig åtkomst till CV:n | Låg | Hög | Privat lagring, signerade länkar, radnivåsäkerhet | Låg efter verifiering av databasreglerna |
+| Falsk rekryterare samlar in CV:n eller lurar kandidater | Medel | Hög | Talangpoolen och utskick kräver manuellt godkänd rekryterare, villkor och varningstext, inga kontaktuppgifter i talangpoolen, e-postverifiering | Medel. Vem som helst kan fortfarande publicera annonser och ta emot ansökningar med telefonnummer. |
+| Rekryterare avvisar på poängen utan egen granskning | Medel | Hög | Riktlinjer för rekryterare ingår i villkoren, poängändring kräver motivering och loggas | Medel. Efterlevnad kan inte kontrolleras tekniskt. |
+| Obehörig åtkomst till CV:n | Låg | Hög | Privat lagring, signerade länkar, radnivåsäkerhet, verifierad med testkonton 2026-12-10 | Låg |
+| Utpekande via rättviseanalysen | Låg | Hög | Grupper under fem personer visas inte alls, inte ens namn eller antal | Låg |
 | Manipulation av AI via CV-text | Medel | Medel | Användartext märks som data, AI-svar valideras | Låg–medel |
-| Överföring till USA | Hög (sker) | Medel | Standardavtalsklausuler, Anthropic tränar inte på data | Medel |
+| Överföring till USA | Hög (sker) | Medel | Standardavtalsklausuler, Anthropic tränar inte på data och raderar inom 30 dagar | Medel |
 | Känsliga uppgifter i CV:t (hälsa, religion) | Medel | Hög | Villkoren ber användare att inte lägga in sådant | Medel |
+| Minderåriga registrerar sig | Låg | Medel | Bekräftelse av 16 års ålder vid registrering | Låg |
 
 ## 5. Beslut
 
-Behandlingen kan genomföras i en sluten beta med kända testare. Före öppen lansering ska åtminstone följande vara på plats:
+Behandlingen kan genomföras i en öppen beta när följande är på plats:
 
-1. Kontroll av rekryterare och möjlighet att anmäla dem.
-2. Systematiska biastester av matchningen.
-3. Godkända personuppgiftsbiträdesavtal med alla leverantörer.
-4. Juridisk granskning av policy, villkor och denna bedömning.
+1. [x] Kontroll av rekryterare för talangpoolen, och möjlighet att anmäla dem (kontaktadress i policy och villkor).
+2. [x] Biastest av matchningen (2026-12-10). Ska göras om vid ändrad prompt eller modell.
+3. [ ] Godkända personuppgiftsbiträdesavtal med alla leverantörer (se registret).
+4. [ ] Beslut om annonser från rekryterare som inte är godkända (se risken om falska rekryterare).
+5. [ ] Juridisk granskning av policy, villkor och denna bedömning, gärna före eller kort efter lanseringen.
+
+Bedömningen görs om när tjänsten ändras väsentligt och senast före 2 december 2027, då
+AI-förordningens krav för högrisksystem enligt bilaga III börjar gälla (förordning (EU) 2026/1744).
