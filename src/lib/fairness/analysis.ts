@@ -44,7 +44,9 @@ export interface FairnessDimensionResult {
   adverse_impact: AdverseImpactResult
   significance: SignificanceResult | null
   human_review_required: boolean
-  excluded_small_groups: string[]
+  /** Antal grupper som döljs för att de har färre än MIN_GROUP_SIZE kandidater. Namn och
+   *  storlek lämnas ute: med en enda sökande hade "kvinna, 1 kandidat" pekat ut personen. */
+  hidden_small_groups: number
 }
 
 function twoProportionZ(n1: number, x1: number, n2: number, x2: number): number {
@@ -59,32 +61,23 @@ function twoProportionZ(n1: number, x1: number, n2: number, x2: number): number 
 
 /**
  * Kör fullständig fairness-analys för en dimension (t.ex. kön eller åldersgrupp).
- * Grupper under MIN_GROUP_SIZE exkluderas helt från statistiken (visas bara som "för få
- * datapunkter"), så att ingen enskild kandidat kan pekas ut.
+ * Grupper under MIN_GROUP_SIZE lämnas helt utanför resultatet, även namn och antal,
+ * så att ingen enskild kandidat kan pekas ut. Bara hur många grupper som döljs anges.
  */
 export function analyzeDimension(
   dimension: 'gender' | 'age_bucket',
   inputs: GroupInput[]
 ): FairnessDimensionResult {
-  const excluded_small_groups: string[] = []
-  const eligible = inputs.filter(g => {
-    if (g.n < MIN_GROUP_SIZE) {
-      excluded_small_groups.push(g.name)
-      return false
-    }
-    return true
-  })
+  const eligible = inputs.filter(g => g.n >= MIN_GROUP_SIZE)
+  const hidden_small_groups = inputs.length - eligible.length
 
-  const groups: GroupResult[] = inputs.map(g => {
-    const isEligible = g.n >= MIN_GROUP_SIZE
-    return {
-      name: g.name,
-      n: g.n,
-      selection_rate: isEligible ? g.selected / g.n : null,
-      avg_match_score: isEligible && g.scoreCount > 0 ? Math.round((g.scoreSum / g.scoreCount) * 10) / 10 : null,
-      included: isEligible,
-    }
-  })
+  const groups: GroupResult[] = eligible.map(g => ({
+    name: g.name,
+    n: g.n,
+    selection_rate: g.selected / g.n,
+    avg_match_score: g.scoreCount > 0 ? Math.round((g.scoreSum / g.scoreCount) * 10) / 10 : null,
+    included: true,
+  }))
 
   // Adverse impact ratio (EEOC 4/5-regeln): lägsta urvalsfrekvens delat med högsta.
   let adverse_impact: AdverseImpactResult = { reference_group: null, lowest_group: null, ratio: null, flagged: false }
@@ -120,7 +113,7 @@ export function analyzeDimension(
 
   const human_review_required = adverse_impact.flagged || (significance?.significant ?? false)
 
-  return { dimension, groups, adverse_impact, significance, human_review_required, excluded_small_groups }
+  return { dimension, groups, adverse_impact, significance, human_review_required, hidden_small_groups }
 }
 
 /** Åldersgrupp från födelseår, samma indelning som används genomgående i dashboarden. */

@@ -90,7 +90,9 @@ export async function POST(req: Request) {
   const result = {
     job_ids: jobIds,
     total_applications: applications.length,
-    total_candidates_with_demographics: totalWithDemographics,
+    // Under gränsen anges inte antalet: med en eller två sökande avslöjar det vem som
+    // har lämnat frivilliga uppgifter
+    total_candidates_with_demographics: totalWithDemographics >= MIN_GROUP_SIZE ? totalWithDemographics : null,
     min_group_size: MIN_GROUP_SIZE,
     gender: genderResult,
     age_bucket: ageResult,

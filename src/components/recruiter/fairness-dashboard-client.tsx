@@ -20,12 +20,12 @@ interface DimensionResult {
   adverse_impact: { reference_group: string | null; lowest_group: string | null; ratio: number | null; flagged: boolean }
   significance: { group_a: string; group_b: string; z_score: number; significant: boolean } | null
   human_review_required: boolean
-  excluded_small_groups: string[]
+  hidden_small_groups: number
 }
 
 interface AnalysisResult {
   total_applications: number
-  total_candidates_with_demographics: number
+  total_candidates_with_demographics: number | null
   min_group_size: number
   gender: DimensionResult
   age_bucket: DimensionResult
@@ -124,9 +124,9 @@ function DimensionCard({ result, minGroupSize }: { result: DimensionResult; minG
         </>
       )}
 
-      {result.excluded_small_groups.length > 0 && (
+      {result.hidden_small_groups > 0 && (
         <p className="mt-4 text-xs text-muted-foreground">
-          Visas inte, för få kandidater: {result.excluded_small_groups.join(', ')}
+          {result.hidden_small_groups === 1 ? 'En grupp visas inte' : `${result.hidden_small_groups} grupper visas inte`}, för få kandidater.
         </p>
       )}
     </section>
@@ -342,7 +342,7 @@ export function FairnessDashboardClient({ jobs, overview }: { jobs: { id: string
             )}
 
             <p className="text-xs text-muted-foreground">
-              {result.total_applications} ansökningar, varav {result.total_candidates_with_demographics} kandidater har lämnat frivilliga uppgifter. Grupper med färre än {result.min_group_size} kandidater visas inte.
+              {result.total_applications} ansökningar, varav {result.total_candidates_with_demographics ?? `färre än ${result.min_group_size}`} kandidater har lämnat frivilliga uppgifter. Grupper med färre än {result.min_group_size} kandidater visas inte.
             </p>
 
             <div className="grid gap-12 lg:grid-cols-2">
