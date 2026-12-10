@@ -28,6 +28,7 @@ export async function GET() {
     { data: jobAlerts },
     { data: notesAboutMe },
     { data: scorecardsAboutMe },
+    { data: decisionLog },
   ] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('cv_profiles').select('*').eq('seeker_id', user.id).maybeSingle(),
@@ -61,6 +62,9 @@ export async function GET() {
     // Rekryterarens id lämnas ute; vilket jobb det gäller framgår av ansökan.
     createAdminClient().from('candidate_notes').select('note, tags, created_at, updated_at').eq('seeker_id', user.id),
     createAdminClient().from('interview_scorecards').select('application_id, stage, ratings, overall_rating, recommendation, notes, created_at').eq('seeker_id', user.id),
+    // Statusbeslut och granskningsbegäranden om ens ansökningar (0030). Vem som fattade
+    // beslutet lämnas ute, liksom i bedömningarna ovan.
+    supabase.from('application_decision_log').select('application_id, event_type, from_status, to_status, match_score_at_time, note, created_at').eq('seeker_id', user.id).order('created_at', { ascending: true }),
   ])
 
   // Alla meddelanden i användarens konversationer, både skickade och mottagna. Tidigare
@@ -107,6 +111,10 @@ export async function GET() {
       interview_scorecards: scorecardsWritten ?? [],
       shortlist: shortlist ?? [],
       invites_sent: invitesSent ?? [],
+    },
+    application_decisions: {
+      notice: 'Varje statusändring på dina ansökningar och varje begäran om mänsklig granskning, med matchpoängen vid tillfället. Statusändringar görs alltid av en rekryterare, aldrig automatiskt.',
+      events: decisionLog ?? [],
     },
     ai_decisions: {
       notice: 'Alla automatiserade AI-beslut som berört dig, inklusive matchpoäng och CV-analys.',

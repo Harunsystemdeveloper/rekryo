@@ -103,7 +103,8 @@ export default function PrivacyPage() {
           </ul>
           <p>
             Inga beslut som får rättsliga följder för dig fattas enbart automatiskt (art. 22). AI:n
-            föreslår, och det är alltid en människa som beslutar.
+            föreslår, och det är alltid en människa som beslutar. Varje statusändring på en ansökan
+            loggas med vem som gjorde den och vilken matchpoäng ansökan hade då.
           </p>
 
           <h2 className="text-xl font-semibold mt-8">4. Vem som får se dina uppgifter</h2>
@@ -171,10 +172,10 @@ export default function PrivacyPage() {
             <li><strong>Resend</strong> (amerikanskt företag) skickar mejl från tjänsten, till exempel bekräftelsemejl och notiser, från sin EU-region.</li>
           </ul>
           <p>
-            När uppgifter förs över till USA sker det med stöd av EU-kommissionens
             {AI_PROCESSED_IN_EU
               ? 'Uppgifterna lagras och bearbetas i EU. Leverantörerna är amerikanska företag och kan i undantagsfall, till exempel vid support, komma åt uppgifter från USA. '
               : 'AI-bearbetningen sker i USA. '}
+            När uppgifter förs över till USA sker det med stöd av EU-kommissionens
             standardavtalsklausuler i leverantörernas personuppgiftsbiträdesavtal, eller av
             EU–USA-ramverket för dataskydd när leverantören är ansluten till det.
           </p>
@@ -211,7 +212,8 @@ export default function PrivacyPage() {
               <strong>Loggning (art. 12):</strong> varje CV-analys, matchning, kompetensgapsanalys,
               kandidatsammanfattning och rättviseanalys loggas med vilken modell som användes, vilka
               kompetenser som gick in och kom ut och en läsbar sammanfattning. Loggen innehåller inte
-              hela ditt CV.
+              hela ditt CV. Statusändringar på ansökningar och begäranden om mänsklig granskning
+              loggas också.
             </li>
             <li>
               <strong>Transparens (art. 13 och 50):</strong> det framgår alltid när AI har bedömt dig
@@ -240,7 +242,11 @@ export default function PrivacyPage() {
             <li>få ut dina uppgifter i ett maskinläsbart format (art. 20)</li>
             <li>invända mot behandling som bygger på berättigat intresse (art. 21)</li>
             <li>återkalla ett samtycke när som helst, utan att det påverkar behandlingen innan dess</li>
-            <li>få en förklaring av hur en AI-bedömning av dig gjorts och begära att en människa granskar den</li>
+            <li>
+              få en förklaring av hur en AI-bedömning av dig gjorts och begära att en människa granskar
+              den. Det gör du med knappen Begär mänsklig granskning under Mina ansökningar, och
+              rekryteraren får då en notis.
+            </li>
           </ul>
           <p>
             Export och radering gör du själv direkt under Inställningar → Integritet &amp; GDPR. För

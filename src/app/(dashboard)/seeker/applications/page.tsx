@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { WithdrawButton } from '@/components/seeker/withdraw-button'
+import { RequestReviewButton } from '@/components/seeker/request-review-button'
 import { ApplicationTimeline } from '@/components/seeker/application-timeline'
 import { MIN_APPLICANTS_FOR_RANKING, percentileBucketLabel, computePercentile } from '@/lib/applications/ranking'
 import { ScoreExplainer } from '@/components/match/score-explainer'
@@ -57,6 +58,12 @@ export default async function ApplicationsPage() {
     ? await supabase.from('interview_schedules').select('application_id').in('application_id', applicationIds)
     : { data: [] }
   const interviewedAppIds = new Set((interviews ?? []).map(i => i.application_id))
+
+  // Ansökningar där kandidaten redan begärt mänsklig granskning (0030)
+  const { data: reviewRequests } = applicationIds.length > 0
+    ? await supabase.from('application_decision_log').select('application_id').eq('event_type', 'review_requested').in('application_id', applicationIds)
+    : { data: [] }
+  const reviewRequestedIds = new Set((reviewRequests ?? []).map(r => r.application_id))
 
   // Anonymiserad konkurrensbild: hur många har sökt samma jobb, och ungefär var man ligger.
   // Kräver att läsa ANDRA sökandes match_score -- vanlig RLS tillåter bara egna ansökningar,
@@ -169,7 +176,7 @@ export default async function ApplicationsPage() {
                   </p>
                 )}
 
-                {(job?.recruiter_id || app.status === 'pending' || app.status === 'reviewed') && (
+                {(job?.recruiter_id || app.match_score != null || app.status === 'pending' || app.status === 'reviewed') && (
                   <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
                     {job?.recruiter_id && (
                       <Button size="sm" variant="outline" asChild>
@@ -177,6 +184,10 @@ export default async function ApplicationsPage() {
                           {recruiterName ? `Skriv till ${recruiterName.split(' ')[0]}` : 'Skriv till rekryteraren'}
                         </Link>
                       </Button>
+                    )}
+                    {/* Bara där en AI-poäng finns, för det är den som ska kunna granskas */}
+                    {app.match_score != null && (
+                      <RequestReviewButton applicationId={app.id} requested={reviewRequestedIds.has(app.id)} />
                     )}
                     {(app.status === 'pending' || app.status === 'reviewed') && (
                       <WithdrawButton applicationId={app.id} />
