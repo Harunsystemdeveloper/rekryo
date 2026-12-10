@@ -15,7 +15,7 @@ import { clearPersonalLocalData } from '@/lib/local-data'
 import { DemographicsConsentCard } from '@/components/settings/demographics-consent-card'
 import { TalentPoolConsentCard } from '@/components/settings/talent-pool-consent'
 
-export function PrivacySettingsClient() {
+export function PrivacySettingsClient({ privacyEmail, isSeeker }: { privacyEmail: string; isSeeker: boolean }) {
   const router = useRouter()
   const [exporting, setExporting] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -90,6 +90,12 @@ export function PrivacySettingsClient() {
             { right: 'Rätt till rättelse', article: 'Art. 16', desc: 'Ändra din profil och CV-data när som helst.', href: '/settings', action: 'Inställningar' },
             { right: 'Rätt till radering', article: 'Art. 17', desc: 'Radera ditt konto och all data som hör till det.', href: '#radera', action: 'Radera konto' },
             { right: 'Rätt till portabilitet', article: 'Art. 20', desc: 'Ladda ner din data i ett maskinläsbart format (JSON).', href: '#export', action: 'Ladda ner' },
+            // Begränsning och invändning hanteras manuellt: de kräver en bedömning i varje enskilt fall
+            { right: 'Rätt till begränsning', article: 'Art. 18', desc: 'Be oss pausa behandlingen medan till exempel en felaktig uppgift utreds. Vi svarar inom en månad.', href: `mailto:${privacyEmail}?subject=${encodeURIComponent('Begäran om begränsning av behandling')}`, action: 'Skicka begäran' },
+            { right: 'Rätt att invända', article: 'Art. 21', desc: 'Invänd mot behandling som bygger på berättigat intresse, till exempel AI-beslutsloggen eller säkerhetsloggar. Vi svarar inom en månad.', href: `mailto:${privacyEmail}?subject=${encodeURIComponent('Invändning mot behandling')}`, action: 'Skicka invändning' },
+            ...(isSeeker
+              ? [{ right: 'Mänsklig granskning', article: 'Art. 22', desc: 'Be rekryteraren gå igenom AI-bedömningen av en ansökan själv. Görs per ansökan.', href: '/seeker/applications', action: 'Mina ansökningar' }]
+              : []),
           ].map(item => (
             <div key={item.right} className="panel flex flex-col p-5">
               <div className="mb-2 flex items-center justify-between gap-2">
