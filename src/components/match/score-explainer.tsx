@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { Info } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
@@ -62,7 +63,7 @@ export function ScoreExplainer({ variant, className = '' }: { variant: Variant; 
         {variant !== 'preview' && variant !== 'external' && (
           <p className="text-xs leading-relaxed text-muted-foreground">
             {variant === 'recruiter'
-              ? 'Poängen är ett stöd, inte ett beslut. Du kan justera den, och justeringen sparas med din motivering i AI-loggen.'
+              ? <>Poängen är ett stöd, inte ett beslut. Du kan justera den, och justeringen sparas med din motivering i AI-loggen. Läs <Link href="/guidelines" className="text-foreground underline underline-offset-4">riktlinjerna för rekryterare</Link>.</>
               : 'Poängen är ett stöd för rekryteraren, inte ett beslut. Det är alltid en människa som avgör, och rekryteraren kan justera poängen med en motivering som loggas.'}
           </p>
         )}

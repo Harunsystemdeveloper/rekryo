@@ -13,7 +13,7 @@ export default function TermsPage() {
       <main className="flex-1 mx-auto max-w-3xl px-4 py-16">
         <h1 className="text-3xl font-bold mb-6">Användarvillkor</h1>
         <div className="prose prose-sm dark:prose-invert max-w-none space-y-4">
-          <p className="text-muted-foreground">Senast uppdaterade: 2026-11-16</p>
+          <p className="text-muted-foreground">Senast uppdaterade: 2026-12-10</p>
 
           <h2 className="text-xl font-semibold mt-8">1. Om Rekryo och de här villkoren</h2>
           <p>
@@ -73,6 +73,11 @@ export default function TermsPage() {
             </li>
             <li>Du får inte diskriminera kandidater, och du ansvarar för ditt beslut även när du har använt AI:ns poäng som stöd.</li>
             <li>Du får aldrig be kandidater om pengar, bankuppgifter, inloggningsuppgifter eller id-handlingar via tjänsten.</li>
+            <li>
+              Du ska följa <Link href="/guidelines">riktlinjerna för rekryterare</Link>, som beskriver hur
+              AI:ns poäng och bedömningar får användas. Bland annat får du aldrig avvisa en kandidat
+              enbart på grund av poängen.
+            </li>
           </ul>
 
           <h2 className="text-xl font-semibold mt-8">7. Förbjuden användning</h2>

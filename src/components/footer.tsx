@@ -17,6 +17,7 @@ const columns = [
       { href: '/privacy', label: 'Integritetspolicy' },
       { href: '/terms', label: 'Användarvillkor' },
       { href: '/cookies', label: 'Cookies' },
+      { href: '/guidelines', label: 'Riktlinjer för rekryterare' },
     ],
   },
 ]

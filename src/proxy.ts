@@ -48,7 +48,7 @@ export async function proxy(request: NextRequest) {
     .single()
 
   // Statiska marknadssidor ska gå att besöka även om onboarding inte är klar.
-  const staticMarketingPages = ['/', '/about', '/pricing', '/privacy', '/terms', '/cookies']
+  const staticMarketingPages = ['/', '/about', '/pricing', '/privacy', '/terms', '/cookies', '/guidelines']
   const isStaticMarketingPage = staticMarketingPages.includes(pathname)
   // API-anrop omdirigeras aldrig: varje route kontrollerar själv inloggningen, och onboardingen
   // anropar API:t innan den är klar. Tidigare följde fetch omdirigeringen till /onboarding och
