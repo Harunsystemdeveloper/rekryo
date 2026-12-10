@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     return dbError('applications/create', error)
   }
 
-  // Mejla rekryteraren efter svaret (after() håller funktionen vid liv tills det är klart)
+  // Notis och mejl till rekryteraren efter svaret (after() håller funktionen vid liv tills det är klart)
   after(async () => {
     try {
       const { data: job } = await supabase
@@ -80,14 +80,24 @@ export async function POST(req: Request) {
 
       if (!job) return
 
+      // .auth.admin och notiser till någon annan kräver service-role
+      const admin = createAdminClient()
+
+      // In-app-notis, synlig även om mejlet inte går fram
+      await admin.from('notifications').insert({
+        user_id: job.recruiter_id,
+        type: 'new_application',
+        title: 'Ny ansökan',
+        body: `${seeker?.full_name ?? 'En kandidat'} har sökt "${job.title}".`,
+        href: `/recruiter/jobs/${job_id}/candidates`,
+      })
+
       const { data: recruiter } = await supabase
         .from('profiles')
         .select('full_name')
         .eq('id', job.recruiter_id)
         .single()
 
-      // .auth.admin kräver service-role — den vanliga sessionsklienten har inte rättigheten.
-      const admin = createAdminClient()
       const { data: authData } = await admin.auth.admin.getUserById(job.recruiter_id)
 
       if (!authData?.user?.email) return
@@ -100,7 +110,7 @@ export async function POST(req: Request) {
         jobId: job_id,
       })
     } catch (err) {
-      console.error('[apply] email error:', err)
+      console.error('[apply] notification error:', err)
     }
   })
 
