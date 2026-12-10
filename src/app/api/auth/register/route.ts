@@ -86,14 +86,14 @@ export async function POST(req: Request) {
   }
 
   // Finns ett obekräftat konto med adressen (t.ex. om mejlet kom bort) ger Supabase en länk
-  // till det befintliga kontot, men behåller lösenordet och rollen från första försöket.
-  // Då skulle det nya lösenordet inte fungera efter bekräftelsen, och vem som helst kunde
-  // registrera någon annans adress i förväg med ett eget lösenord. Det känns igen på att
-  // kontot inte fick tidpunkten från den här registreringen. Uppgifterna skrivs över (ingen
-  // har kunnat logga in på kontot) och en ny länk skapas: den gamla slutar gälla när
-  // lösenordet ändras.
+  // till det befintliga kontot och uppdaterar metadata, men behåller lösenordet från första
+  // försöket. Då skulle det nya lösenordet inte fungera efter bekräftelsen, och vem som helst
+  // kunde registrera någon annans adress i förväg med ett eget lösenord. Ett befintligt konto
+  // går inte att skilja säkert från ett nytt i svaret, så lösenord och roll sätts alltid för
+  // obekräftade konton (ingen har kunnat logga in på dem), och en ny länk skapas: den förra
+  // slutar gälla när lösenordet ändras.
   const existing = data.user
-  if (existing && existing.user_metadata?.terms_accepted_at !== terms_accepted_at && !existing.email_confirmed_at) {
+  if (existing && !existing.email_confirmed_at) {
     const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(existing.id, {
       password,
       user_metadata: { user_type, full_name, terms_accepted_at },
