@@ -37,13 +37,22 @@ export default function PrivacyPage() {
 
           <h2 className="text-xl font-semibold mt-8">2. Vilka uppgifter vi behandlar</h2>
           <ul className="list-disc pl-6 space-y-2">
-            <li><strong>Konto:</strong> e-postadress, lösenord (lagras krypterat), namn och vilken roll du har.</li>
+            <li><strong>Konto:</strong> e-postadress, lösenord (sparas bara som en envägshash hos Supabase, aldrig i klartext), namn och vilken roll du har.</li>
             <li><strong>Profil:</strong> profilbild, rubrik, ort, kort presentation och webbplats, om du fyller i dem.</li>
             <li>
               <strong>CV (jobbsökare):</strong> den uppladdade filen, texten som läses ut ur den och det
               AI:n tar fram ur texten: kompetenser, antal års erfarenhet, utbildning, språk och en
               sammanfattning. Allt som står i ditt CV, till exempel namn och kontaktuppgifter,
               följer med i texten. Skriv därför inte in personnummer eller hälsouppgifter i CV:t.
+            </li>
+            <li>
+              <strong>Känsliga uppgifter i CV:t:</strong> ett CV kan innehålla uppgifter om hälsa,
+              etniskt ursprung, religion, politiska åsikter, fackligt medlemskap eller sexuell
+              läggning (känsliga personuppgifter, GDPR art. 9). Vi behöver inte sådana uppgifter och
+              ber dig att inte ta med dem. Skickar du ändå med dem finns de i CV-filen och den utlästa
+              texten, och texten skickas till AI-leverantören för analysen. AI:n är instruerad att
+              inte ta med sådana uppgifter i kompetenserna och sammanfattningen, och de används inte i
+              matchningen. Det skyddet bygger på AI:ns instruktioner och kan inte garanteras helt.
             </li>
             <li>
               <strong>Ansökningar:</strong> vilket jobb du sökt, telefonnummer, personligt brev,
@@ -74,7 +83,7 @@ export default function PrivacyPage() {
             Samtal med AI-karriärcoachen sparas bara i din egen webbläsare, inte hos oss, och tas bort
             därifrån när du loggar ut eller raderar kontot. Det du skriver
             skickas till AI-leverantören för att coachen ska kunna svara, och coachen hämtar då också
-            din profil (bland annat namn och rubrik), dina CV-uppgifter, dina preferenser och dina
+            din profil (rubrik, ort och presentation, inte ditt namn), dina CV-uppgifter, dina preferenser och dina
             ansökningar för att kunna ge råd utifrån din situation.
           </p>
           <p>
@@ -134,7 +143,9 @@ export default function PrivacyPage() {
             Talangpoolen låter rekryterare hitta jobbsökare som inte själva har sökt deras jobb. Du
             syns där bara om du aktivt har slagit på det. Valet är avstängt från början och ändras
             under Inställningar → Integritet &amp; GDPR. Stänger du av det försvinner du ur
-            talangpoolen direkt.
+            talangpoolen direkt. Vi sparar när du slog på och stängde av valet, så att vi kan visa
+            vad du samtyckt till. Meddelanden som en rekryterare redan skickat till dig finns kvar i
+            konversationen tills någon av er raderar sitt konto.
           </p>
           <p>
             Talangpoolen visas bara för rekryterare som vi har godkänt manuellt, oavsett bransch. De ser namn, rubrik,
@@ -206,7 +217,8 @@ export default function PrivacyPage() {
             <li>
               <strong>Mänsklig kontroll (art. 14):</strong> poängen är alltid ett förslag. En
               rekryterare kan ändra den men måste då ange en motivering, och både AI:ns poäng och
-              ändringen sparas.
+              ändringen sparas. En ändrad poäng visas som justerad av rekryteraren, med AI:ns poäng
+              bredvid, och skrivs inte över om matchningen körs igen.
             </li>
             <li>
               <strong>Loggning (art. 12):</strong> varje CV-analys, matchning, kompetensgapsanalys,
