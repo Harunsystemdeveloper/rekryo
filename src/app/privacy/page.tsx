@@ -237,8 +237,8 @@ export default function PrivacyPage() {
 
           <h2 className="text-xl font-semibold mt-8">10. Cookies</h2>
           <p>
-            Vi använder bara de cookies som behövs för inloggningen. Inställningar som tema, ditt
-            cookieval och karriärcoachens samtal sparas lokalt i din webbläsare. Vi använder ingen
+            Vi använder bara de cookies som behövs för inloggningen. Inställningar som tema, att du
+            stängt cookiemeddelandet och karriärcoachens samtal sparas lokalt i din webbläsare. Vi använder ingen
             spårning eller reklam. Läs mer i cookiepolicyn.
           </p>
 

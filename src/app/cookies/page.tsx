@@ -28,7 +28,7 @@ export default function CookiesPage() {
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>om du valt mörkt eller ljust läge</li>
-            <li>ditt svar på cookiemeddelandet</li>
+            <li>att du har stängt cookiemeddelandet</li>
             <li>om du har sett introduktionsguiden</li>
             <li>när du senast öppnade notiserna</li>
             <li>dina samtal med AI-karriärcoachen, så att de finns kvar om du laddar om sidan</li>
