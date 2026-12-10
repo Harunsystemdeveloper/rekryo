@@ -4,13 +4,10 @@ Senast uppdaterat: 2026-12-10. I prioritetsordning.
 
 ## Nu, före lansering
 
-1. **Kör migrationerna 0029–0034 i Supabase SQL Editor, i nummerordning.** 0031 är kritisk: utan den
-   kan vilken jobbsökare som helst göra sig till godkänd rekryterare (SECURITY_AUDIT.md, S1).
-   Kör därefter kontrollfrågorna längst ner i 0031.
+1. ~~Kör migrationerna 0029–0034.~~ Klart 2026-12-10, kontrollfrågan verifierad.
 2. **Kontrollera att alla äldre migrationer (0001–0028) är körda.** 0024 visade sig saknas.
-3. **Kör `npm run test:security`** mot den lokala servern efter migrationerna. Alla 30 ska godkännas.
-4. **Pusha koden** först efter steg 1. (Koden tål att migrationerna saknas, men skydden gäller inte
-   förrän de körts.)
+3. ~~Kör `npm run test:security`.~~ Klart 2026-12-10: 30 av 30. Kör igen efter varje ny migration.
+4. **Pusha koden.**
 5. **Ange personuppgiftsansvarig.** Policyn visar i dag "Rekryos grundare" (`OPERATOR_NAME`).
    Art. 13 kräver identitet och kontaktuppgifter: namn eller företag med organisationsnummer.
    Sätt `OPERATOR_NAME` i Vercel och fyll i RECORD_OF_PROCESSING.md.

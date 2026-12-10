@@ -19,7 +19,7 @@
 | docs(privacy): Beskriv känsliga uppgifter, samtyckeslogg och justerade poäng | Integritetspolicyn |
 | docs(compliance): ... | Dessa dokument |
 
-## Databasmigrationer (ej körda i produktion vid granskningen)
+## Databasmigrationer (körda i produktion 2026-12-10)
 
 | Migration | Ändring | Bakåtkompatibel |
 |---|---|---|
@@ -30,13 +30,14 @@
 | 0033 | Trigger före radering i `auth.users` | Ja |
 | 0034 | Tabell `consent_events` | Ja. Loggfel stoppar inte själva samtyckesändringen |
 
-Kör i nummerordning. 0031 innehåller kontrollfrågor.
+Körda i nummerordning i Supabase SQL Editor. Kontrollfrågan gav förväntat resultat: inga
+kolumnbehörigheter för roll och godkännande, 2 policyer, 4 triggers, båda tabellerna finns.
 
 ## Tester
 
 | Test | Kommando | Resultat 2026-12-10 |
 |---|---|---|
-| Behörighet, id-manipulation, samtycke, radering, rate limiting (30 tester, riktig databas) | `npm run test:security` | 22 godkända. 8 underkända, alla förklarade av migrationer som inte körts (SECURITY_AUDIT.md) |
+| Behörighet, id-manipulation, samtycke, radering, rate limiting (30 tester, riktig databas) | `npm run test:security` | 30 av 30 godkända efter migrationerna (före: 22 av 30) |
 | Känsliga uppgifter i CV-analysen (4 fall, riktiga AI-anrop) | `npm run eval:cv-sensitive` | 4 av 4 godkända |
 | Typkontroll | `npx tsc --noEmit` | Inga fel |
 | Lint | `npm run lint` på ändrade filer | Inga fel |

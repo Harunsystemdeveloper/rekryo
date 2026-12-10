@@ -7,8 +7,8 @@ raderades efter varje körning.
 
 | # | Fynd | Påverkan | Åtgärd | Status |
 |---|---|---|---|---|
-| S1 | Migration 0024 gällde inte i produktionsdatabasen. En inloggad jobbsökare kunde via REST-API:t sätta `user_type = 'recruiter'` och `recruiter_verified = true` på sin profil, och därefter se talangpoolen och bjuda in kandidater. Jobbsökare kunde också skapa annonser och kandidatanteckningar direkt | Rollbyte och åtkomst till talangpoolen | 0031 kör om 0024 och lägger en trigger som stoppar rollbyten oberoende av kolumnbehörigheter | **Kräver att 0031 körs.** Ingen riktig användare hade utnyttjat det (databasen hade en jobbsökare och inga rekryterare) |
-| S2 | En rekryterare som justerat en AI-poäng kunde inte radera sitt konto ("Database error deleting user"): flera ON DELETE SET NULL träffade samma loggrad | Rätten till radering fungerade inte | 0033 nollställer referenserna före raderingen | Kräver att 0033 körs |
+| S1 | Migration 0024 gällde inte i produktionsdatabasen. En inloggad jobbsökare kunde via REST-API:t sätta `user_type = 'recruiter'` och `recruiter_verified = true` på sin profil, och därefter se talangpoolen och bjuda in kandidater. Jobbsökare kunde också skapa annonser och kandidatanteckningar direkt | Rollbyte och åtkomst till talangpoolen | 0031 kör om 0024 och lägger en trigger som stoppar rollbyten oberoende av kolumnbehörigheter | Åtgärdat: 0031 körd i produktion 2026-12-10 och verifierad med kontrollfrågan och test 16–17. Ingen riktig användare hade utnyttjat det (databasen hade en jobbsökare och inga rekryterare) |
+| S2 | En rekryterare som justerat en AI-poäng kunde inte radera sitt konto ("Database error deleting user"): flera ON DELETE SET NULL träffade samma loggrad | Rätten till radering fungerade inte | 0033 nollställer referenserna före raderingen | Åtgärdat: 0033 körd 2026-12-10, verifierad med test 28 |
 
 Eftersom 0024 saknades bör projektägaren kontrollera att **alla** migrationer 0001–0034 är körda.
 Testerna nedan täcker de viktigaste, men inte varje migration.
@@ -18,8 +18,10 @@ Testerna nedan täcker de viktigaste, men inte varje migration.
 `npm run test:security` (tests/security/access-control.test.mjs), 30 tester. Varje nekande test har
 en positiv kontroll, så att ett tomt svar inte räknas som skydd av misstag.
 
-Resultat 2026-12-10, innan migrationerna 0029–0034 körts: **22 godkända, 8 underkända**. De
-underkända förklaras alla av migrationer som inte körts:
+**Resultat 2026-12-10 efter att migrationerna 0029–0034 körts: 30 av 30 godkända.** Alla
+testkonton raderades efteråt (kontrollerat: 0 kvar).
+
+Före migrationerna: 22 godkända, 8 underkända, alla förklarade av migrationer som inte körts:
 
 - 16, 17, 23: rollbyte, annonser och anteckningar från jobbsökare (S1, kräver 0031)
 - 24: samtyckeslogg (kräver 0034; själva synligheten i talangpoolen godkändes)

@@ -10,10 +10,10 @@ Senast uppdaterat: 2026-12-10.
 | CV-fil | Tills CV:t eller kontot raderas | `/api/cv` (byte eller borttagning) och `/api/gdpr/delete` tar bort filerna i lagringen | Ja |
 | Utläst CV-text, AI-uppgifter | Som CV-filen | Nollställs i `/api/cv`, raderas med kontot | Ja |
 | Ansökningar | Tills ansökan återkallas eller kontot (jobbsökarens eller rekryterarens) raderas | Cascade | Ja |
-| Beslutslogg för ansökningar (0030) | Som ansökan | Cascade | Kräver 0030 |
+| Beslutslogg för ansökningar (0030) | Som ansökan | Cascade | Ja |
 | Meddelanden, notiser, preferenser, bevakningar | Tills kontot raderas | Cascade | Ja |
-| AI-beslutslogg | Tills den registrerade raderar kontot | Cascade på subject_user_id. Referenser till en raderad rekryterare nollställs (0033) | Rekryterarradering kräver 0033 |
-| Samtyckeslogg (0034) | Tills kontot raderas | Cascade | Kräver 0034 |
+| AI-beslutslogg | Tills den registrerade raderar kontot | Cascade på subject_user_id. Referenser till en raderad rekryterare nollställs (0033) | Ja, även för rekryterare (0033) |
+| Samtyckeslogg (0034) | Tills kontot raderas | Cascade | Ja |
 | Demografiska uppgifter | Tills samtycket återkallas eller kontot raderas | `/api/fairness/consent` DELETE, cascade | Ja |
 | Räknare för rate limiting | Ett dygn | Cron-jobbet gallrar dagligen; raderas direkt vid kontoradering | Ja |
 | Karriärcoachens konversation | Inte hos Rekryo | Bara i webbläsaren, rensas vid utloggning och radering | Ja (kod); webbläsartest återstår |
