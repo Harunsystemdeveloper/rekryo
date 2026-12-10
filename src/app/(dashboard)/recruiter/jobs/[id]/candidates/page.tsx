@@ -58,7 +58,10 @@ export default async function CandidatesPage({ params }: { params: Promise<{ id:
 
   // Förslag ur talangpoolen bara för godkända rekryterare (0028)
   if (job.skills_required?.length && await isVerifiedRecruiter(createAdminClient(), user.id)) {
-    const { data: cvMatches } = await supabase
+    // Rekryteraren har ingen läsrätt till andras cv_profiles, så med den egna klienten blev
+    // listan alltid tom. Admin-klienten hämtar samma fält som talangpoolssidan och bara för
+    // dem som valt att synas; CV-text, CV-fil och kontaktuppgifter hämtas aldrig.
+    const { data: cvMatches } = await createAdminClient()
       .from('cv_profiles')
       .select('seeker_id, skills, experience_years, seeker:profiles(id, full_name, avatar_url, headline, location)')
       .overlaps('skills', job.skills_required)
