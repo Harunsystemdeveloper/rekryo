@@ -27,7 +27,7 @@ DATA_PROCESSORS.md för var de lagras och vart de skickas.
 | 9 | Art. 13 | Lösenord beskrevs som "krypterade" | Rättat till "envägshash" | Genomfört |
 | 10 | Art. 44 | AI-anropen går till USA | Bedrock EU som valbar leverantör, policyn följer inställningen | Kod klar; kräver AWS |
 | 11 | Art. 5 | Ansökningar till olika modeller fick olika poäng | Samma modell för alla AI-bedömda | Genomfört |
-| 12 | Art. 32 | Annonser kunde publiceras av vem som helst | 0029 kräver godkänd rekryterare | Åtgärdat |
+| 12 | Art. 32 | Annonser kunde publiceras av vem som helst | 0029 kräver godkänd rekryterare; sedan 2026-12-10 godkänns rekryterare automatiskt vid registrering (projektägarens beslut) | Kvarstående risk, se DPIA |
 | 13 | Art. 5.1 e | Ingen gallring av ansökningar eller inaktiva konton | – | Beslut krävs |
 | 14 | Art. 13 | Personuppgiftsansvarig med namn | `OPERATOR_NAME` i Vercel | Åtgärdat (verifierat live) |
 | 15 | Art. 9 | Rättslig grund för känsliga uppgifter i CV:n saknas | – | Juridisk bedömning |

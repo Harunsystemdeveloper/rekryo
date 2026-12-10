@@ -28,6 +28,11 @@ Senast uppdaterat: 2026-12-10. I prioritetsordning.
 12. **Åldersintervall i stället för födelseår** för rättviseanalysen: minskar uppgifterna men
     kräver att befintliga värden konverteras.
 
+12b. **Manuell kontroll av rekryterare före öppen lansering?** Sedan 2026-12-10 godkänns rekryterare
+    automatiskt. Stäng av en rekryterare som missbrukar tjänsten med
+    `update public.profiles set recruiter_verified = false where id = (select id from auth.users where email = '...');`
+    och pausa hens annonser.
+
 ## Juridisk bedömning
 
 13. **Art. 9:** rättslig grund för känsliga uppgifter som användare själva lägger i CV:n, och om
