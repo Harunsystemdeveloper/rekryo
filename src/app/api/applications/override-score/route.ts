@@ -33,7 +33,8 @@ export async function POST(request: Request) {
   // Verify recruiter owns the job this application belongs to
   const { data: application } = await supabase
     .from('applications')
-    .select('id, seeker_id, match_score, job:jobs(id, recruiter_id)')
+    // '*' så att routen fungerar även innan ai_match_score (0032) finns
+    .select('*, job:jobs(id, recruiter_id)')
     .eq('id', parsed.data.application_id)
     .single()
 
@@ -60,7 +61,9 @@ export async function POST(request: Request) {
     application_id: parsed.data.application_id,
     score: parsed.data.override_score,
     decision_summary: `Manuell överstyring av rekryterare: ${parsed.data.reason}`,
-    decision_data: { original_ai_score: application.match_score },
+    // Vid en andra justering är match_score redan rekryterarens, så AI:ns poäng tas från
+    // ai_match_score (0032) i första hand
+    decision_data: { original_ai_score: application.ai_match_score ?? application.match_score },
     model_id: 'human',
     was_reviewed_by_human: true,
     reviewed_by: user.id,
@@ -78,6 +81,8 @@ export async function POST(request: Request) {
     .from('applications')
     .update({
       match_score: parsed.data.override_score,
+      // Sparar AI:ns poäng första gången en människa justerar den (0032)
+      ai_match_score: application.ai_match_score ?? application.match_score,
       updated_at: new Date().toISOString(),
     })
     .eq('id', parsed.data.application_id)

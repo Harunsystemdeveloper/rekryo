@@ -28,6 +28,8 @@ interface Candidate {
   id: string
   status: string
   match_score: number | null
+  // AI:ns poäng när en rekryterare har justerat den (0032), annars null
+  ai_match_score?: number | null
   match_breakdown: MatchBreakdown | null
   ai_summary: string | null
   skill_gaps: string[] | null
@@ -112,7 +114,7 @@ export function CandidatesClient({
     if (!res.ok) {
       toast.error(data.error)
     } else {
-      setApps(apps.map(a => a.id === overrideApp.id ? { ...a, match_score: overrideScore } : a))
+      setApps(apps.map(a => a.id === overrideApp.id ? { ...a, match_score: overrideScore, ai_match_score: a.ai_match_score ?? a.match_score } : a))
       toast.success('Poängen är ändrad och loggad')
       setOverrideOpen(false)
     }
@@ -426,6 +428,9 @@ export function CandidatesClient({
                     <>
                       <p className="text-2xl font-semibold tabular-nums text-primary">{app.match_score}</p>
                       <p className="text-xs text-muted-foreground">{matchLevelLabel[level]}</p>
+                      {app.ai_match_score != null && (
+                        <p className="mt-1 text-xs text-muted-foreground">Justerad av rekryterare. AI: {app.ai_match_score}</p>
+                      )}
                     </>
                   ) : (
                     <p className="text-sm text-muted-foreground">Ej matchad</p>

@@ -96,6 +96,7 @@ export interface Application {
   job_id: string
   seeker_id: string
   match_score: number | null
+  ai_match_score?: number | null
   match_breakdown: MatchBreakdown | null
   ai_summary: string | null
   skill_gaps: string[] | null

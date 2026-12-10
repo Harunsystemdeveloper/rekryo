@@ -56,7 +56,8 @@ export async function POST(request: Request) {
   // Fetch only applicants who have actually applied for this specific job
   const { data: applications } = await supabase
     .from('applications')
-    .select('id, seeker_id, match_score, match_breakdown, ai_summary, skill_gaps, match_input_hash')
+    // '*' så att routen fungerar även innan ai_match_score (0032) finns
+    .select('*')
     .eq('job_id', parsed.data.job_id)
 
   if (!applications || applications.length === 0) {
@@ -94,13 +95,18 @@ export async function POST(request: Request) {
     const requiredSkills = job.skills_required ?? []
     const prescored = preScoreCandidates(requiredSkills, candidates)
     const aiEligible = selectTopCandidates(prescored, AI_LIMIT)
-    const belowThreshold = prescored.filter(c => !aiEligible.includes(c))
+    // Justerade poäng (0032) skrivs inte heller över av förfiltreringen
+    const belowThreshold = prescored.filter(c => !aiEligible.includes(c) && c.prevApp.ai_match_score == null)
 
     // Steg 7-cache: kandidater vars jobb+CV-underlag är oförändrat sedan förra matchningen
     // behöver inte skickas till Claude igen — vi återanvänder den sparade bedömningen.
+    // Har en rekryterare justerat poängen (ai_match_score satt, 0032) behålls den: AI:n
+    // ska inte tyst skriva över ett mänskligt beslut. Den räknas då som cachad.
+    const keep = (c: typeof aiEligible[number]) =>
+      (c.prevApp.match_input_hash === c.currentHash && c.prevApp.match_score != null) || c.prevApp.ai_match_score != null
     const splitByCache = (tier: typeof aiEligible) => ({
-      cached: tier.filter(c => c.prevApp.match_input_hash === c.currentHash && c.prevApp.match_score != null),
-      fresh: tier.filter(c => !(c.prevApp.match_input_hash === c.currentHash && c.prevApp.match_score != null)),
+      cached: tier.filter(keep),
+      fresh: tier.filter(c => !keep(c)),
     })
     const split = splitByCache(aiEligible)
 

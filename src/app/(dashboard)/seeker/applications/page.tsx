@@ -153,6 +153,9 @@ export default async function ApplicationsPage() {
                     <div className="flex-shrink-0 sm:text-right">
                       <p className="text-2xl font-semibold tabular-nums text-primary">{app.match_score}</p>
                       <p className="text-xs text-muted-foreground">av 100 i matchning</p>
+                      {app.ai_match_score != null && (
+                        <p className="text-xs text-muted-foreground">Justerad av rekryteraren. AI:ns poäng: {app.ai_match_score}</p>
+                      )}
                       <ScoreExplainer variant="seeker" className="mt-1" />
                     </div>
                   )}
