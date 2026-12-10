@@ -29,9 +29,10 @@ const SKIP_VERIFICATION = process.env.SKIP_EMAIL_VERIFICATION === 'true'
 
 export async function POST(req: Request) {
   const ip = clientIp(req)
-  // 20 per timme: en grupp som registrerar sig från samma nätverk (kontor, skola) ska inte
-  // stoppas. Varje konto måste ändå bekräftas via mejl innan det går att använda.
-  if (!(await rateLimit(`register:${ip}`, 20, 60 * 60 * 1000))) {
+  // 40 per timme: en grupp på 20–30 personer som registrerar sig från samma nätverk
+  // (kontor, skola, mobilnät bakom samma adress) ska inte stoppas, med marginal för
+  // felskrivningar. Varje konto måste ändå bekräftas via mejl innan det går att använda.
+  if (!(await rateLimit(`register:${ip}`, 40, 60 * 60 * 1000))) {
     return NextResponse.json({ error: 'För många registreringsförsök. Försök igen om en timme.' }, { status: 429 })
   }
 
