@@ -80,7 +80,8 @@ export default function ProfileView({ profile, cvProfile }: { profile: Profile; 
               CV &amp; AI-analys
             </CardTitle>
             <CardDescription>
-              Klistra in din CV-text nedan för AI-analys
+              Klistra in din CV-text nedan för AI-analys. Ta inte med personnummer eller uppgifter om
+              hälsa, religion, politik, fackligt medlemskap eller sexuell läggning.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

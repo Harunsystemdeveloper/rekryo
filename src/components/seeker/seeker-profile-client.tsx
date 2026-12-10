@@ -294,6 +294,12 @@ export function SeekerProfileClient({ profile, cvProfile: initialCv }: { profile
               <span className="shrink-0 mt-0.5">💡</span>
               <span><strong>Ju mer detaljerat CV, desto bättre matchning.</strong> AI:n läser texten ur PDF:en och extraherar dina kompetenser automatiskt — dessa jämförs sedan mot jobbens krav för att beräkna ditt matchningspoäng.</span>
             </div>
+          {/* GDPR art. 9: minimera känsliga uppgifter redan vid källan */}
+          <p className="text-xs text-muted-foreground">
+            Ta inte med personnummer, foto eller uppgifter om hälsa, religion, politik, fackligt
+            medlemskap eller sexuell läggning. Sådant behövs inte för matchningen, och AI:n är
+            instruerad att hoppa över det.
+          </p>
           <input ref={cvInputRef} type="file" accept={CV_ACCEPT} className="hidden" onChange={uploadAndAnalyzeCv} />
           <div className="flex gap-2">
             <Button

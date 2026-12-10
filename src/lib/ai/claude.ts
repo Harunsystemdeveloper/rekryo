@@ -81,6 +81,7 @@ Regler:
 - experience_years: uppskattad total erfarenhet i år (heltal)
 - languages: alla språk som nämns i CV
 - summary: skriv om kandidaten som "kandidaten". Nämn ALDRIG namn, ålder, kön, födelseår, nationalitet, familjeförhållanden eller hälsa, och använd inte "han" eller "hon" (skriv "hen" eller "kandidaten"). Sammanfattningen används i matchningen och får inte avslöja vem personen är.
+- KÄNSLIGA UPPGIFTER (gäller ALLA fält, inte bara summary): ta aldrig med eller dra slutsatser om hälsa, funktionsnedsättning, sjukskrivning, graviditet, etniskt ursprung, religion eller livsåskådning, politiska åsikter, fackligt medlemskap, sexuell läggning eller könsidentitet. Beskriv en merit som avslöjar något sådant neutralt så att kompetensen finns kvar: "fackligt förtroendeuppdrag" blir "förtroendeuppdrag med förhandling", "volontär i en församling" blir "ideellt arbete med ungdomsgrupper", "styrelseledamot i ett parti" blir "styrelseuppdrag i en ideell förening". Hoppa helt över uppgifter som saknar betydelse för yrket, till exempel en diagnos, ett hälsotillstånd eller ett trossamfund.
 - Svara ENDAST med JSON, inga förklaringar utanför
 ${UNTRUSTED_INPUT_RULE}`,
     messages: [{ role: 'user', content: `Analysera detta CV:\n\n${untrusted('cv', cvText)}` }],
