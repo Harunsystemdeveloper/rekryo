@@ -15,6 +15,7 @@ import { Loader2 } from 'lucide-react'
 import { FormSection, Optional, SkillList, WORK_TYPE_ITEMS, EXPERIENCE_ITEMS, JOB_STATUS_ITEMS } from '@/components/recruiter/form-section'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
+import { JOB_SAVED_PENDING_MESSAGE } from '@/lib/recruiter'
 import type { Job } from '@/types/database'
 
 const schema = z.object({
@@ -94,7 +95,9 @@ export function JobEditClient({ job }: { job: Job }) {
     if (!res.ok) {
       toast.error('Kunde inte spara', { description: typeof result.error === 'string' ? result.error : undefined })
     } else {
-      toast.success('Ändringarna är sparade')
+      // Databasen pausar annonser från rekryterare som inte är godkända (0029)
+      if (data.status === 'active' && result.job?.status !== 'active') toast.info(JOB_SAVED_PENDING_MESSAGE)
+      else toast.success('Ändringarna är sparade')
       router.push('/recruiter/jobs')
     }
     setLoading(false)

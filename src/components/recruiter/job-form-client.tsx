@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Loader2 } from 'lucide-react'
 import { FormSection, Optional, SkillList, WORK_TYPE_ITEMS, EXPERIENCE_ITEMS } from '@/components/recruiter/form-section'
 import { toast } from 'sonner'
+import { JOB_SAVED_PENDING_MESSAGE } from '@/lib/recruiter'
 
 const schema = z.object({
   title: z.string().min(3, 'Ange jobbtitel'),
@@ -175,7 +176,9 @@ export function JobFormClient() {
       setLoading(false)
       return
     }
-    toast.success('Annonsen är publicerad')
+    // Databasen pausar annonser från rekryterare som inte är godkända (0029)
+    if (result.job.status === 'active') toast.success('Annonsen är publicerad')
+    else toast.info(JOB_SAVED_PENDING_MESSAGE)
     router.push(`/recruiter/jobs/${result.job.id}/candidates`)
   }
 

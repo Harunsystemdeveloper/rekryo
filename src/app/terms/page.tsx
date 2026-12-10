@@ -61,6 +61,10 @@ export default function TermsPage() {
 
           <h2 className="text-xl font-semibold mt-8">6. Regler för rekryterare</h2>
           <ul className="list-disc pl-6 space-y-2">
+            <li>
+              Ditt konto godkänns manuellt innan dina annonser publiceras och innan du får använda
+              talangpoolen. Vi kan be om uppgifter som visar att du företräder företaget.
+            </li>
             <li>Du får bara publicera annonser för tjänster som finns och som du har rätt att rekrytera till.</li>
             <li>
               Kandidaternas uppgifter får bara användas för den rekrytering de gäller. Du får inte

@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
+import { JOB_SAVED_PENDING_MESSAGE } from '@/lib/recruiter'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -37,7 +38,7 @@ export default function NewJobForm() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return
 
-    const { error } = await supabase.from('jobs').insert({
+    const { data: job, error } = await supabase.from('jobs').insert({
       recruiter_id: user.id,
       title: data.title,
       description: data.description,
@@ -47,12 +48,14 @@ export default function NewJobForm() {
       work_type: data.work_type ?? null,
       salary_min: data.salary_min ? parseInt(data.salary_min) : null,
       salary_max: data.salary_max ? parseInt(data.salary_max) : null,
-    })
+    }).select('status').single()
 
     if (error) {
       toast.error('Kunde inte publicera annons', { description: error.message })
     } else {
-      toast.success('Annons publicerad!')
+      // Databasen pausar annonser från rekryterare som inte är godkända (0029)
+      if (job?.status === 'active') toast.success('Annons publicerad!')
+      else toast.info(JOB_SAVED_PENDING_MESSAGE)
       router.push('/recruiter/jobs')
     }
   }

@@ -121,8 +121,8 @@ export default function PrivacyPage() {
           </ul>
           <p>Vi säljer aldrig dina uppgifter och använder dem inte för reklam.</p>
           <p>
-            Under betan godkänner vi rekryterare manuellt innan de får se talangpoolen. Rekryterare
-            som du själv söker jobb hos ser din ansökan oavsett. Om en rekryterare beter sig konstigt,
+            Under betan godkänner vi rekryterare manuellt innan de får publicera annonser eller se
+            talangpoolen, så att du bara kan söka jobb hos rekryterare vi har godkänt. Om en rekryterare beter sig konstigt,
             till exempel ber om pengar, kontouppgifter eller känsliga uppgifter, kontakta oss på
             adressen i punkt 1.
           </p>

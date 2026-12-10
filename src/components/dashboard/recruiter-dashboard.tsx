@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
 import {
   BriefcaseIcon, FileTextIcon, PlusIcon, UsersIcon, Brain, MessageSquare, Clock, Scale,
@@ -10,6 +10,7 @@ import { ScoreRing } from '@/components/match/score-ring'
 import { ScoreExplainer } from '@/components/match/score-explainer'
 import { EmptyApplicationsIllustration } from '@/components/illustrations/empty-states'
 import type { Profile } from '@/types/database'
+import { isVerifiedRecruiter, VERIFICATION_REQUEST_MESSAGE } from '@/lib/recruiter'
 
 const workTypeLabels: Record<string, string> = { remote: 'Distans', hybrid: 'Hybrid', 'on-site': 'På plats' }
 
@@ -46,6 +47,7 @@ export default async function RecruiterDashboard({ profile }: { profile: Profile
   ])
 
   const firstName = profile.full_name?.split(' ')[0] ?? 'där'
+  const verified = await isVerifiedRecruiter(createAdminClient(), profile.id)
   const pending = pendingCount ?? 0
   const hasJobs = !!jobs && jobs.length > 0
 
@@ -70,6 +72,13 @@ export default async function RecruiterDashboard({ profile }: { profile: Profile
           </Link>
         </Button>
       </div>
+
+      {!verified && (
+        <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm" role="status">
+          <p className="font-medium">Ditt konto väntar på godkännande</p>
+          <p className="mt-1 leading-relaxed text-muted-foreground">{VERIFICATION_REQUEST_MESSAGE}</p>
+        </div>
+      )}
 
       {/* Nyckeltal, samma kortmönster som jobbsökarens dashboard */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
