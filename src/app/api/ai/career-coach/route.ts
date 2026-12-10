@@ -217,7 +217,8 @@ async function executeTool(
       }
       case 'get_my_profile': {
         const [{ data: profile }, { data: cv }] = await Promise.all([
-          admin.from('profiles').select('full_name, headline, bio, location').eq('id', userId).single(),
+          // Utan namn, se systemprompten
+          admin.from('profiles').select('headline, bio, location').eq('id', userId).single(),
           admin.from('cv_profiles').select('skills, experience_years, education, ai_summary, languages').eq('seeker_id', userId).single(),
         ])
         const preferences = await loadPreferences(admin, userId)
@@ -302,11 +303,10 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient()
-  const { data: profile } = await supabase.from('profiles').select('full_name').eq('id', user.id).single()
-
+  // Namnet skickas inte till AI:n: det behövs inte för råden (dataminimering, art. 5.1 c)
   const systemPrompt = `Du är Rekryos AI-karriärcoach — en personlig assistent för jobbsökare på den svenska arbetsmarknaden.
 
-Du hjälper ${profile?.full_name ?? 'användaren'} med:
+Du hjälper användaren med:
 - Analysera deras CV och ge konkreta, handlingsbara förbättringstips
 - Hitta passande jobb, i Rekryo och hos Arbetsförmedlingen, och svara på frågor om dem
 - Skriva personliga brev och ansökningstextar anpassade till specifika jobb
