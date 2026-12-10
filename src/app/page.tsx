@@ -54,7 +54,7 @@ export default function HomePage() {
 
       {/* ── Hero: text i en kolumn, sedan produkten i full bredd under ── */}
       <section className="px-6 pt-10 pb-6 sm:pt-16 lg:pb-8">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
           <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
             <h1 className="max-w-3xl text-[2.6rem] font-medium leading-[1.04] tracking-[-0.025em] sm:text-6xl lg:text-[4.25rem]">
               Ett CV är mer än nyckelorden i det.
@@ -128,7 +128,7 @@ export default function HomePage() {
 
       {/* ── Paradoxen: samma problem sett från två håll ── */}
       <section id="problemet" className="scroll-mt-20 px-6 pt-10 pb-6 lg:pt-12 lg:pb-6">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
           <SectionHeader
             eyebrow="Varför vi bygger Rekryo"
             title="Den som söker jobb och den som anställer missar ofta varandra"
@@ -216,7 +216,7 @@ export default function HomePage() {
 
       {/* ── Övergång från problem till lösning: samma matchning sedd från båda håll ── */}
       <section className="px-6 pt-6 pb-10 lg:pt-6 lg:pb-12">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
           <ScrollReveal>
             <SectionHeader
               title="En bedömning, två håll"
@@ -231,7 +231,7 @@ export default function HomePage() {
 
       {/* ── Så fungerar det: tre steg i en numrerad lista ── */}
       <section className="px-6 py-10 lg:py-12">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <SectionHeader title="Så kommer du igång" description="Räkna med ungefär fem minuter, det mesta av tiden går åt till att hitta CV:t." />
@@ -251,7 +251,7 @@ export default function HomePage() {
 
       {/* ── Live Demo ── */}
       <section id="demo" className="section-alt relative scroll-mt-20 overflow-hidden px-6 py-10 lg:py-12">
-        <div className="relative mx-auto max-w-6xl">
+        <div className="relative mx-auto max-w-6xl 2xl:max-w-7xl">
           <ScrollReveal>
             <SectionHeader
               title="Prova med ett jobb du funderar på"
@@ -275,7 +275,7 @@ export default function HomePage() {
 
       {/* ── Features ── */}
       <section className="px-6 py-10 lg:py-12">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <SectionHeader
@@ -299,7 +299,7 @@ export default function HomePage() {
 
       {/* ── Två perspektiv: samma designspråk, var sin produktvy ── */}
       <section className="px-6 py-10 lg:py-12">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
           <SectionHeader
             title="Om du söker jobb, och om du anställer"
             description="Samma förklarade matchning, men olika frågor. Som jobbsökare vill du veta om du passar. Som rekryterare vill du veta vem som passar bäst."
@@ -359,7 +359,7 @@ export default function HomePage() {
 
       {/* ── FAQ ── */}
       <section className="px-6 py-10 lg:py-12">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeader title="Vanliga frågor" />
@@ -417,7 +417,7 @@ export default function HomePage() {
 
       {/* ── Avslutning: samma två ingångar som heron ── */}
       <section className="px-6 py-10 lg:py-12">
-        <div className="mx-auto grid max-w-6xl gap-8 border-t border-border pt-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl gap-8 border-t border-border pt-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <h2 className="max-w-xl text-3xl font-medium tracking-[-0.02em] sm:text-[2.125rem]">
             Gratis under betan. Börja med ett CV eller en annons.
           </h2>

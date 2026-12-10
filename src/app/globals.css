@@ -385,3 +385,14 @@
 .dark .landing {
   --body: var(--muted-foreground);
 }
+
+/* Stora skärmar: hela gränssnittet skalas upp i proportion (allt är satt i rem), så att
+   sidan inte blir ett smalt fält med små element mitt på en bred skärm. Laptop och
+   telefon påverkas inte. Ligger utanför @layer, eftersom Tailwind v4 tog bort regeln
+   när den låg i @layer base. */
+@media (min-width: 1920px) {
+  html { font-size: 112.5%; }
+}
+@media (min-width: 2400px) {
+  html { font-size: 125%; }
+}

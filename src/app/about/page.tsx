@@ -128,7 +128,7 @@ export default function AboutPage() {
 
         {/* ── Hero: vänsterställd, samma tyngd som startsidan ── */}
         <section className="px-6 pt-10 pb-6 sm:pt-16 lg:pb-8">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
             <h1 className="max-w-3xl text-[2.6rem] font-medium leading-[1.04] tracking-[-0.025em] sm:text-6xl">
               Varför vi bygger Rekryo
             </h1>
@@ -150,7 +150,7 @@ export default function AboutPage() {
 
         {/* ── Problemet i siffror: en ren siffrarad med källan under varje siffra ── */}
         <section id="problemet" className="scroll-mt-20 px-6 py-10 lg:py-12">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
             <SectionHeader
               title="Problemet i siffror"
               description="Data från Svenskt Näringsliv, SCB, Saco och Akademikernas a-kassa målar en tydlig bild."
@@ -182,7 +182,7 @@ export default function AboutPage() {
 
         {/* ── Paradoxen förklarad: två textkolumner och en slutsats ── */}
         <section className="px-6 py-10 lg:py-12">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
             <SectionHeader title="Hur kan det vara brist på kompetens när tusentals akademiker är arbetslösa?" />
 
             <div className="grid gap-x-8 gap-y-10 lg:grid-cols-2">
@@ -214,7 +214,7 @@ export default function AboutPage() {
 
         {/* ── Grundorsakerna: en lista med hårfina linjer ── */}
         <section className="px-6 py-10 lg:py-12">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
             <SectionHeader
               title="Varför uppstår matchningsproblemet?"
               description="Sex strukturella hinder hindrar rätt kompetens från att möta rätt möjlighet."
@@ -233,7 +233,7 @@ export default function AboutPage() {
 
         {/* ── Lösningen: numrerade steg, som "Så kommer du igång" på startsidan ── */}
         <section className="px-6 py-10 lg:py-12">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
               <div className="lg:sticky lg:top-28 lg:self-start">
                 <SectionHeader
@@ -266,7 +266,7 @@ export default function AboutPage() {
 
         {/* ── Kärnvärden: tre vanliga kolumner ── */}
         <section className="px-6 py-10 lg:py-12">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
             <SectionHeader title="Våra kärnvärden" />
             <ul className="grid gap-x-10 sm:grid-cols-3">
               {values.map(v => (
@@ -281,7 +281,7 @@ export default function AboutPage() {
 
         {/* ── Avslutning: samma lugna avslut som startsidan ── */}
         <section className="px-6 py-10 lg:py-12">
-          <div className="mx-auto grid max-w-6xl gap-8 border-t border-border pt-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl gap-8 border-t border-border pt-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
             <div>
               <h2 className="max-w-xl text-3xl font-medium tracking-[-0.02em] sm:text-[2.125rem]">
                 Redo att vara en del av lösningen?

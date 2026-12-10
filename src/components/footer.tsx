@@ -24,7 +24,7 @@ const columns = [
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-border bg-muted/20">
-      <div className="mx-auto max-w-6xl px-6 py-12">
+      <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-6 py-12">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="space-y-4 md:col-span-2">
             <Link href="/" className="w-fit rounded-md focus-visible:outline-2 focus-visible:outline-offset-4" aria-label="Rekryo, startsidan">
