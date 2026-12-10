@@ -320,6 +320,18 @@ test('en rekryterare som justerat en poäng kan radera sitt konto, och allt om h
   assert.equal((await admin.from('ai_decision_logs').select('id').eq('triggered_by_user_id', users.recA.id)).data.length, 0)
 })
 
+test('rate limiting: granskningsbegäran stoppas efter 20 försök per timme', async () => {
+  // Påhittat ansöknings-id: gränsen kontrolleras före allt annat, så inget skrivs
+  const fake = '00000000-0000-4000-8000-000000000000'
+  // Tidigare tester kan ha använt av kvoten
+  await admin.from('rate_limits').delete().like('key', `request-review:${users.seek2.id}`)
+  const statuses = []
+  for (let i = 0; i < 21; i++) statuses.push((await api('seek2', 'POST', '/api/applications/request-review', { application_id: fake })).status)
+  assert.ok(statuses.slice(0, 20).every(s => s !== 429), `stoppades för tidigt: ${statuses.join(',')}`)
+  assert.equal(statuses[20], 429)
+  await admin.from('rate_limits').delete().like('key', `%:${users.seek2.id}`)
+})
+
 // --- Utan inloggning ---
 
 test('anonym användare kommer inte åt personuppgifter', async () => {
