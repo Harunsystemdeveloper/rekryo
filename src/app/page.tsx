@@ -192,15 +192,46 @@ export default function HomePage() {
             <div className="border-t border-border pt-6">
               <h3 className="mb-6 text-lg font-semibold">Den som anställer</h3>
               <dl className="space-y-5">
+                {/* Varje siffra är kontrollerad mot källan den länkar till (2026-12-10). */}
                 {[
-                  { value: '58%', text: 'av arbetsgivarna fick problem vid sitt senaste rekryteringsförsök' },
-                  { value: '60%', text: 'anger bristande erfarenhet eller fel utbildning som rekryteringshinder' },
-                  { value: '56%', text: 'av beslutsfattarna ser att politiken bidragit lite eller inget till bättre matchning' },
-                  { value: '67%', text: 'av Unionens medlemmar har lågt förtroende för regeringens arbetsmarknadspolitik' },
+                  {
+                    value: '58%',
+                    text: 'av arbetsgivarna hade problem vid sitt senaste rekryteringsförsök',
+                    source: 'Arbetsförmedlingen, prognos januari 2025',
+                    href: 'https://arbetsformedlingen.se/for-arbetsgivare/tips-inspiration-och-nyheter/nyheter/2025-01-14-arbetsgivarnas-storsta-utmaningar-vid-rekrytering',
+                  },
+                  {
+                    value: '64%',
+                    text: 'av beslutsfattarna med rekryteringssvårigheter säger att det saknas personer med rätt utbildning',
+                    source: 'Unionen och Verian, beslutsfattare, oktober 2025',
+                    href: 'https://via.tt.se/files/20109/4231423/284906/sv',
+                  },
+                  {
+                    value: '56%',
+                    text: 'av beslutsfattarna anser att regeringens arbetsmarknadspolitik i låg grad eller inte alls förbättrar matchningen',
+                    source: 'Unionen och Verian, beslutsfattare, oktober 2025',
+                    href: 'https://via.tt.se/files/20109/4231423/284906/sv',
+                  },
+                  {
+                    value: '67%',
+                    text: 'av Unionens medlemmar har lågt förtroende för svensk arbetsmarknadspolitik',
+                    source: 'Unionen, medlemsundersökning, mars 2025',
+                    href: 'https://via.tt.se/files/20109/4231423/284906/sv',
+                  },
                 ].map(row => (
                   <div key={row.value} className="flex items-baseline gap-5">
                     <dt className="w-20 flex-shrink-0 text-2xl font-semibold tabular-nums tracking-tight">{row.value}</dt>
-                    <dd className="text-sm leading-relaxed text-body">{row.text}</dd>
+                    <dd className="text-sm leading-relaxed text-body">
+                      {row.text}
+                      <a
+                        href={row.href}
+                        className="mt-1 block w-fit text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {row.source}
+                      </a>
+                    </dd>
                   </div>
                 ))}
               </dl>
