@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:security": "node --test --test-concurrency=1 tests/security/*.test.mjs",
+    "test:e2e": "node tests/e2e/live-flow.mjs",
     "eval:cv-sensitive": "node tests/ai/cv-sensitive-data.eval.mjs"
   },
   "dependencies": {
