@@ -124,7 +124,7 @@ export default function PrivacyPage() {
               uppgifterna används i sin rekrytering.
             </li>
             <li>
-              <strong>Rekryterare som vi har godkänt</strong> om du har valt att synas i talangpoolen, se
+              <strong>Rekryterare på Rekryo</strong> om du har valt att synas i talangpoolen, se
               punkt 5.
             </li>
             <li><strong>Den du har en konversation med</strong> ser dina meddelanden.</li>
@@ -132,10 +132,10 @@ export default function PrivacyPage() {
           </ul>
           <p>Vi säljer aldrig dina uppgifter och använder dem inte för reklam.</p>
           <p>
-            Under betan godkänner vi rekryterare manuellt innan de får publicera annonser eller se
-            talangpoolen, så att du bara kan söka jobb hos rekryterare vi har godkänt. Om en rekryterare beter sig konstigt,
-            till exempel ber om pengar, kontouppgifter eller känsliga uppgifter, kontakta oss på
-            adressen i punkt 1.
+            Rekryterare granskas inte manuellt innan de får publicera annonser eller se
+            talangpoolen. Vi kan inte garantera att varje annons är äkta. Om en rekryterare beter sig
+            konstigt, till exempel ber om pengar, kontouppgifter eller känsliga uppgifter, sök inte
+            jobbet och kontakta oss på adressen i punkt 1, så stänger vi av kontot.
           </p>
 
           <h2 className="text-xl font-semibold mt-8">5. Talangpoolen</h2>
@@ -148,7 +148,8 @@ export default function PrivacyPage() {
             konversationen tills någon av er raderar sitt konto.
           </p>
           <p>
-            Talangpoolen visas bara för rekryterare som vi har godkänt manuellt, oavsett bransch. De ser namn, rubrik,
+            Talangpoolen visas för alla rekryterare med bekräftad e-postadress, oavsett bransch. De
+            granskas inte manuellt, så slå bara på valet om du är bekväm med det. De ser namn, rubrik,
             ort, presentation, webbplats, kompetenser, erfarenhet, utbildning, språk och AI:ns
             sammanfattning av ditt CV. Själva CV-filen, ditt telefonnummer och din e-postadress visas
             aldrig där. Rekryterare kan skicka ett första meddelande till dig, och det kan vara skrivet

@@ -183,7 +183,7 @@ async function main() {
   })
 
   let jobId
-  await section('Annons: pausad tills rekryteraren är godkänd', async () => {
+  await section('Annons publiceras direkt', async () => {
     const r = await call('recruiter', 'POST', '/api/jobs/create', {
       title: `Frontendutvecklare (test ${RUN})`,
       description: 'Vi söker en frontendutvecklare som vill bygga tillgängliga webbapplikationer i React och TypeScript tillsammans med ett litet team. Testannons som raderas automatiskt.',
@@ -198,16 +198,13 @@ async function main() {
       jobId = data?.id
     }
     ok(jobId, 'annonsens id saknas')
-    const { data: before } = await admin.from('jobs').select('status').eq('id', jobId).single()
-    ok(before.status === 'paused', `annons från ej godkänd rekryterare har status ${before.status}`)
-    log('annonsen sparades som pausad')
-
-    // Det du gör i SQL-editorn när du godkänner en rekryterare
-    await admin.from('profiles').update({ recruiter_verified: true }).eq('id', u.recruiter.id)
-    await admin.from('jobs').update({ status: 'active', updated_at: new Date().toISOString() }).eq('id', jobId)
-    const { data: afterV } = await admin.from('jobs').select('status').eq('id', jobId).single()
-    ok(afterV.status === 'active', `annonsen blev inte aktiv efter godkännande: ${afterV.status}`)
-    log('efter godkännande är annonsen publicerad')
+    const { data: job } = await admin.from('jobs').select('status').eq('id', jobId).single()
+    ok(job.status === 'active', `annonsen publicerades inte direkt: ${job.status}`)
+    const { data: rp } = await admin.from('profiles').select('recruiter_verified').eq('id', u.recruiter.id).single()
+    ok(rp.recruiter_verified === true, 'rekryteraren godkändes inte automatiskt')
+    const { data: sp } = await admin.from('profiles').select('recruiter_verified').eq('id', u.seeker.id).single()
+    ok(sp.recruiter_verified !== true, 'jobbsökaren markerades som godkänd rekryterare')
+    log('rekryteraren godkändes automatiskt och annonsen publicerades direkt')
     await page('recruiter', '/recruiter/jobs')
   })
 

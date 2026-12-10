@@ -52,12 +52,13 @@ export async function POST(req: Request) {
   )
 
   if (SKIP_VERIFICATION) {
-    const { error } = await supabaseAdmin.auth.admin.createUser({
+    const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
       user_metadata: { user_type, full_name, terms_accepted_at },
     })
+    if (created?.user) await supabaseAdmin.from('profiles').update({ recruiter_verified: user_type === 'recruiter' }).eq('id', created.user.id)
     if (error) {
       const exists = error.code === 'email_exists' || error.code === 'user_already_exists'
       return NextResponse.json({ error: exists ? 'Det finns redan ett konto med den adressen.' : 'Kunde inte skapa kontot.' }, { status: exists ? 409 : 500 })
@@ -113,6 +114,11 @@ export async function POST(req: Request) {
   if (!data?.user || !data.properties) {
     return NextResponse.json({ error: 'Kunde inte skapa kontot. Försök igen.' }, { status: 500 })
   }
+
+  // Rekryterare godkänns direkt, utan manuell kontroll: annonser publiceras och talangpoolen
+  // öppnas så snart e-posten är bekräftad. Kontrollerna i databasen (0028, 0029) finns kvar,
+  // så att godkännandet kan dras in för en rekryterare som missbrukar tjänsten.
+  await supabaseAdmin.from('profiles').update({ recruiter_verified: user_type === 'recruiter' }).eq('id', data.user.id)
 
   const link = `${BASE_URL}/api/auth/confirm?token_hash=${data.properties.hashed_token}&type=signup`
   const sent = await sendVerificationEmail({ email, link })

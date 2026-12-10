@@ -1,9 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { PRIVACY_EMAIL } from '@/lib/site'
 
-// Under betan godkänns rekryterare manuellt innan de får publicera annonser (0029), se
-// talangpoolen, skriva till personer där eller bjuda in dem (0028). Stänger säkert: saknas kolumnen eller
-// raden räknas rekryteraren som inte godkänd.
+// Godkända rekryterare får publicera annonser (0029), se talangpoolen, skriva till personer
+// där och bjuda in dem (0028). Sedan 2026-12-10 godkänns rekryterare automatiskt vid
+// registreringen (/api/auth/register); godkännandet kan dras in för den som missbrukar
+// tjänsten. Stänger säkert: saknas kolumnen eller raden räknas rekryteraren som inte godkänd.
 export async function isVerifiedRecruiter(admin: SupabaseClient, userId: string): Promise<boolean> {
   const { data, error } = await admin
     .from('profiles')
