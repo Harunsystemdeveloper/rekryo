@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { OnboardingWizard } from '@/components/onboarding/onboarding-wizard'
@@ -34,6 +35,14 @@ export default async function OnboardingPage() {
       </div>
 
       <OnboardingWizard profile={profile} />
+
+      <p className="mt-10 text-sm text-muted-foreground">
+        Vill du inte fortsätta? Du kan ladda ner dina uppgifter eller radera kontot under{' '}
+        <Link href="/settings/privacy" className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
+          Integritet &amp; GDPR
+        </Link>
+        .
+      </p>
     </div>
   )
 }

@@ -50,8 +50,14 @@ export async function proxy(request: NextRequest) {
   // Statiska marknadssidor ska gå att besöka även om onboarding inte är klar.
   const staticMarketingPages = ['/', '/about', '/pricing', '/privacy', '/terms', '/cookies']
   const isStaticMarketingPage = staticMarketingPages.includes(pathname)
+  // API-anrop omdirigeras aldrig: varje route kontrollerar själv inloggningen, och onboardingen
+  // anropar API:t innan den är klar. Tidigare följde fetch omdirigeringen till /onboarding och
+  // fick 200 med HTML, så valet att synas i talangpoolen sparades aldrig.
+  const isApi = pathname.startsWith('/api/')
+  // Export och radering ska gå att nå även för den som avbryter onboardingen (GDPR art. 15, 17)
+  const isPrivacySettings = pathname === '/settings/privacy'
 
-  if (profile && !profile.onboarding_complete && pathname !== '/onboarding' && !isStaticMarketingPage) {
+  if (profile && !profile.onboarding_complete && pathname !== '/onboarding' && !isStaticMarketingPage && !isApi && !isPrivacySettings) {
     return NextResponse.redirect(new URL('/onboarding', request.url))
   }
 
