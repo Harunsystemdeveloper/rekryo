@@ -10,6 +10,8 @@ const schema = z.object({
   password: z.string().min(8, 'Lösenord måste vara minst 8 tecken').max(72),
   user_type: z.enum(['job_seeker', 'recruiter']),
   full_name: z.string().max(200).optional(),
+  // Bekräftelse av 16 års ålder och användarvillkoren, kontrolleras även här och inte bara i formuläret
+  accept_terms: z.literal(true, 'Du behöver bekräfta att du är minst 16 år och godkänner användarvillkoren'),
 })
 
 const BASE_URL = SITE_URL
@@ -37,6 +39,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Ogiltiga uppgifter' }, { status: 400 })
   }
   const { email, password, user_type, full_name } = parsed.data
+  // När villkoren godkändes, så att det går att visa vilken version som gällde
+  const terms_accepted_at = new Date().toISOString()
 
   const supabaseAdmin = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -49,7 +53,7 @@ export async function POST(req: Request) {
       email,
       password,
       email_confirm: true,
-      user_metadata: { user_type, full_name },
+      user_metadata: { user_type, full_name, terms_accepted_at },
     })
     if (error) {
       const exists = error.code === 'email_exists' || error.code === 'user_already_exists'
@@ -65,7 +69,7 @@ export async function POST(req: Request) {
     type: 'signup',
     email,
     password,
-    options: { data: { user_type, full_name } },
+    options: { data: { user_type, full_name, terms_accepted_at } },
   })
 
   if (error) {
@@ -80,7 +84,7 @@ export async function POST(req: Request) {
         // på ett obekräftat konto, så det är ofarligt att skriva över uppgifterna här.
         const { error: resetError } = await supabaseAdmin.auth.admin.updateUserById(existing.user.id, {
           password,
-          user_metadata: { user_type, full_name },
+          user_metadata: { user_type, full_name, terms_accepted_at },
         })
         if (resetError) {
           console.error('[register] reset of unconfirmed account failed:', resetError.message)

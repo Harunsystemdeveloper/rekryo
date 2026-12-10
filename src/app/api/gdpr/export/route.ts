@@ -77,6 +77,7 @@ export async function GET() {
       id: user.id,
       email: user.email,
       created_at: user.created_at,
+      terms_accepted_at: user.user_metadata?.terms_accepted_at ?? null,
     },
     profile,
     cv_profile: cvProfile,

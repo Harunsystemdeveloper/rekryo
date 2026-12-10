@@ -17,6 +17,9 @@ import type { UserType } from '@/types/database'
 const schema = z.object({
   email: z.string().email('Ange en giltig e-postadress'),
   password: z.string().min(8, 'Lösenord måste vara minst 8 tecken'),
+  // Villkoren kräver 16 år (GDPR art. 8: i Sverige kan den som fyllt 13 samtycka själv,
+  // men tjänsten gäller anställning och riktar sig inte till yngre)
+  accept: z.boolean().refine(v => v, 'Du behöver bekräfta för att skapa ett konto'),
 })
 type FormData = z.infer<typeof schema>
 
@@ -30,6 +33,7 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
+    defaultValues: { accept: false },
   })
 
   const isRecruiter = userType === 'recruiter'
@@ -45,7 +49,7 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
     setLoading(true)
     const res = await fetch('/api/auth/register', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: data.email, password: data.password, user_type: userType }),
+      body: JSON.stringify({ email: data.email, password: data.password, user_type: userType, accept_terms: data.accept }),
     })
     const result = await res.json()
     if (!res.ok) {
@@ -171,12 +175,24 @@ export function RegisterForm({ defaultUserType = 'job_seeker' }: { defaultUserTy
             : <p id="password-hint" className="text-xs text-muted-foreground">Minst 8 tecken</p>}
         </div>
 
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Genom att registrera dig godkänner du våra{' '}
-          <Link href="/terms" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">användarvillkor</Link>
-          {' '}och{' '}
-          <Link href="/privacy" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">integritetspolicy</Link>.
-        </p>
+        <div className="space-y-2">
+          <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-primary"
+              aria-describedby={errors.accept ? 'accept-error' : undefined}
+              {...register('accept')}
+            />
+            <span className="text-muted-foreground">
+              Jag är minst 16 år och godkänner{' '}
+              <Link href="/terms" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">användarvillkoren</Link>.
+              Jag har läst{' '}
+              <Link href="/privacy" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">integritetspolicyn</Link>, som
+              beskriver hur mina uppgifter och AI används.
+            </span>
+          </label>
+          {errors.accept && <p id="accept-error" className="text-xs text-destructive">{errors.accept.message}</p>}
+        </div>
 
         <Button type="submit" disabled={loading} className="h-11 w-full">
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
