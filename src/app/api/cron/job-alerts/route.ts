@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { findJobs } from '@/lib/job-search'
 import { sendJobAlertEmail } from '@/lib/email'
 import { todayWeekdayInSweden, WEEKDAY_LABELS } from '@/lib/job-alerts'
+import { pruneRateLimits } from '@/lib/rate-limit'
 
 // Körs en gång per dygn av Vercel Cron (vercel.json). Skickar bevakningar vars veckodag är
 // idag, och tar igen sådana som inte hann köras (äldre än sex dagar). Skyddad med
@@ -33,6 +34,9 @@ export async function GET(req: Request) {
 
   const started = Date.now()
   const admin = createAdminClient()
+
+  // Samma dagliga körning rensar gamla räknare för anropsbegränsning (IP-adresser och id)
+  await pruneRateLimits()
   const today = todayWeekdayInSweden()
 
   const { data: alerts, error } = await admin

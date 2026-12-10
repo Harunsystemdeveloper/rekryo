@@ -1,6 +1,7 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { PRIVACY_EMAIL } from '@/lib/site'
+import { deleteRateLimitsForUser } from '@/lib/rate-limit'
 
 // GDPR art. 17 — rätten att bli raderad. Gäller både jobbsökare och rekryterare.
 //
@@ -40,6 +41,9 @@ export async function POST() {
     admin.storage.from('avatars').remove(exts.map(ext => `avatars/${user.id}.${ext}`)), // profilbild från onboardingen
     admin.storage.from('logos').remove(exts.flatMap(ext => [`logos/${user.id}.${ext}`, `covers/${user.id}.${ext}`])), // företagslogotyp och karriärsidans omslagsbild
   ]).catch(() => null)
+
+  // Räknarna för anropsbegränsning har användarens id i nyckeln och hänger inte på kontot
+  await deleteRateLimitsForUser(user.id)
 
   const { error } = await admin.auth.admin.deleteUser(user.id)
   if (error) {

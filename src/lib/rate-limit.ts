@@ -47,3 +47,19 @@ export function clientIp(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
   return forwarded || req.headers.get('x-real-ip') || 'unknown'
 }
+
+// Räknarna innehåller IP-adresser och användar-id i nyckeln, så de får inte ligga kvar.
+// Det längsta fönstret är en timme; allt äldre än ett dygn tas bort av det dagliga cron-jobbet.
+export const RATE_LIMIT_RETENTION_MS = 24 * 60 * 60 * 1000
+
+export async function pruneRateLimits(): Promise<void> {
+  const cutoff = new Date(Date.now() - RATE_LIMIT_RETENTION_MS).toISOString()
+  const { error } = await createAdminClient().from('rate_limits').delete().lt('window_start', cutoff)
+  if (error) console.error('[rate-limit] rensning misslyckades:', error.message)
+}
+
+// Vid kontoradering: räknare vars nyckel slutar med användarens id, t.ex. "analyze-cv:<id>"
+export async function deleteRateLimitsForUser(userId: string): Promise<void> {
+  const { error } = await createAdminClient().from('rate_limits').delete().like('key', `%:${userId}`)
+  if (error) console.error('[rate-limit] radering för användare misslyckades:', error.message)
+}

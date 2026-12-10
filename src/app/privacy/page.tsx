@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <main className="flex-1 mx-auto max-w-3xl px-4 py-16">
         <h1 className="text-3xl font-bold mb-6">Integritetspolicy</h1>
         <div className="prose prose-sm dark:prose-invert max-w-none space-y-4">
-          <p className="text-muted-foreground">Senast uppdaterad: 2026-11-16</p>
+          <p className="text-muted-foreground">Senast uppdaterad: 2026-12-10</p>
 
           <h2 className="text-xl font-semibold mt-8">1. Vem som ansvarar för dina uppgifter</h2>
           <p>
@@ -62,6 +62,11 @@ export default function PrivacyPage() {
               <strong>Jobbpreferenser och jobbevakningar:</strong> roller, orter, lägsta lön och
               arbetsform som du anger, och de bevakningar du startar. Vi sparar också vilka jobb en
               bevakning redan har mejlat, så att samma jobb inte skickas två gånger.
+            </li>
+            <li>
+              <strong>Skydd mot missbruk:</strong> för att begränsa hur många anrop som görs sparar vi
+              en räknare med din IP-adress (vid registrering och vissa anrop utan inloggning) eller
+              ditt användar-id. Räknarna raderas efter ett dygn, och direkt om du raderar kontot.
             </li>
           </ul>
           <p>
