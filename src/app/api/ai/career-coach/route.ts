@@ -19,7 +19,19 @@ const inputSchema = z.object({
   })).min(1).max(100),
 })
 
+// Kontaktuppgifter behövs inte för råd om CV:t och skickas inte till AI:n
+function maskContactDetails(text: string): string {
+  return text
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[e-post]')
+    .replace(/(\+46|0)[\d\s-]{7,14}\d/g, '[telefon]')
+}
+
 const tools: Anthropic.Tool[] = [
+  {
+    name: 'get_my_cv_text',
+    description: 'Hämtar texten i användarens uppladdade CV, så som den lästs ut ur filen, med e-post och telefonnummer ersatta. Använd BARA när användaren ber om en granskning av själva CV:t, till exempel ATS-anpassning eller hur det är skrivet. Layout, tabeller och bilder syns inte i texten.',
+    input_schema: { type: 'object' as const, properties: {}, required: [] },
+  },
   {
     name: 'get_my_profile',
     description: 'Hämtar användarens profil och CV-data: kompetenser, erfarenhet, utbildning, sammanfattning.',
@@ -122,6 +134,7 @@ const tools: Anthropic.Tool[] = [
 
 // Friendly Swedish status labels shown in the UI while a tool runs
 export const TOOL_LABELS: Record<string, string> = {
+  get_my_cv_text: 'Läser ditt CV',
   get_my_profile: 'Läser din profil',
   get_active_jobs: 'Söker bland aktiva jobb',
   get_job_details: 'Hämtar jobbdetaljer',
@@ -214,6 +227,11 @@ async function executeTool(
             text: ad.description.slice(0, 6000),
           }),
         }
+      }
+      case 'get_my_cv_text': {
+        const { data: cv } = await admin.from('cv_profiles').select('cv_text').eq('seeker_id', userId).maybeSingle()
+        if (!cv?.cv_text) return { content: JSON.stringify({ cv_text: null, note: 'Användaren har inget uppladdat CV med läsbar text.' }) }
+        return { content: JSON.stringify({ cv_text: maskContactDetails(cv.cv_text).slice(0, 12000) }) }
       }
       case 'get_my_profile': {
         const [{ data: profile }, { data: cv }] = await Promise.all([
@@ -331,6 +349,16 @@ Jobbevakningar:
 - Om användaren vill ha regelbundna uppdateringar, använd propose_job_alert. Efter ett jobbsök kan du erbjuda det en gång, men tjata inte.
 - Bevakningen skapas först när användaren klickar i kortet. Säg aldrig att den är startad.
 - Mejlet kommer den valda veckodagen och innehåller högst fem nya jobb som är bedömda mot profilen. Inget mejl skickas om inget nytt passar.
+
+ATS-anpassning av CV:
+- När användaren vill göra CV:t ATS-anpassat: hämta CV-texten med get_my_cv_text och profilen med get_my_profile. Har användaren sökt jobb eller nämnt ett, hämta annonsen för att jämföra nyckelord.
+- Ge konkreta ändringar med före och efter där det går, utifrån det som faktiskt står i CV:t:
+  - Struktur och standardrubriker som system känner igen: Profil, Arbetslivserfarenhet, Utbildning, Kompetenser, Språk, Certifikat.
+  - Nyckelord: skriv kompetenser och jobbtitlar så som de står i annonser för rollen, både förkortning och utskrivet (t.ex. "Customer Relationship Management (CRM)").
+  - Tydliga datum och titlar per anställning, enkel punktlista för arbetsuppgifter och resultat.
+- Säg att du bara ser texten, inte layouten. Ge därför de allmänna formateringsråden som en checklista: undvik tabeller, flera spalter, textrutor, bilder, ikoner och diagram, lägg inte viktig information i sidhuvud eller sidfot, och spara som textbaserad PDF eller Word.
+- Föreslå aldrig kompetenser eller erfarenheter som inte stöds av CV:t, och avråd från att fylla CV:t med nyckelord. Systemen gör CV:t sökbart; en människa läser det sedan.
+- Lova aldrig att CV:t "går igenom" ett visst system.
 
 Regler:
 - Svara alltid på svenska

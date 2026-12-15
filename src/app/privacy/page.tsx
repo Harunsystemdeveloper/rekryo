@@ -84,7 +84,9 @@ export default function PrivacyPage() {
             därifrån när du loggar ut eller raderar kontot. Det du skriver
             skickas till AI-leverantören för att coachen ska kunna svara, och coachen hämtar då också
             din profil (rubrik, ort och presentation, inte ditt namn), dina CV-uppgifter, dina preferenser och dina
-            ansökningar för att kunna ge råd utifrån din situation.
+            ansökningar för att kunna ge råd utifrån din situation. Ber du coachen granska själva CV:t,
+            till exempel göra det ATS-anpassat, hämtar den också texten i ditt CV. E-postadresser och
+            telefonnummer tas bort ur texten innan den skickas.
           </p>
           <p>
             När coachen eller en bevakning söker jobb hos Arbetsförmedlingen skickas bara sökord och

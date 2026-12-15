@@ -29,13 +29,68 @@ const STORAGE_KEY_PREFIX = 'rekryo:coach:'
 const GREETING = (name: string) =>
   `Hej ${name}. Jag ser din profil, dina ansökningar och de aktiva jobben, så råden utgår från din situation. Kontrollera gärna det som är viktigt för dig.`
 
-const SUGGESTED = [
+const SUGGESTED: { title: string; prompt: string; desc?: string }[] = [
   { title: 'Hitta jobb som passar mig', prompt: 'Hitta jobb som passar min profil' },
   { title: 'Gå igenom mitt CV', prompt: 'Analysera mitt CV och ge förbättringstips' },
+  {
+    title: 'Gör mitt CV ATS-anpassat',
+    desc: 'Anpassa CV:t så att det lättare hittas i rekryteringssystem',
+    prompt: 'Gör mitt CV ATS-anpassat. Gå igenom CV:t och föreslå konkreta ändringar så att rekryteringssystem lättare kan läsa och hitta det.',
+  },
   { title: 'Vilket jobb passar mig bäst?', prompt: 'Vilket jobb passar mig bäst just nu, och vad saknar jag för att höja mitt matchningspoäng?' },
   { title: 'Skriv ett personligt brev', prompt: 'Hjälp mig skriva ett personligt brev' },
   { title: 'Förbered mig för en intervju', prompt: 'Hur förbereder jag mig för en intervju?' },
 ]
+
+// Saklig bakgrund till ATS-funktionen. Siffrorna är kontrollerade mot källorna 2026-12-15:
+// Jobscan: 99,7 % av 384 tillfrågade rekryterare använder filter; kompetenser 76,4 %,
+// utbildning 59,7 %, jobbtitlar 55,3 %. HBS/Accenture: 88 % av arbetsgivarna (USA,
+// Storbritannien, Tyskland) anser att kvalificerade högkompetenta kandidater sorteras bort.
+function AtsInfo() {
+  return (
+    <details className="group mt-6 rounded-lg border border-border px-4 py-3 text-sm">
+      <summary className="cursor-pointer list-none font-medium marker:hidden focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center justify-between gap-3">
+          Vad är ATS?
+          <span className="text-muted-foreground transition-transform group-open:rotate-45" aria-hidden>+</span>
+        </span>
+      </summary>
+      <div className="mt-3 space-y-3 leading-relaxed text-muted-foreground">
+        <p>
+          Många företag använder system (ATS, applicant tracking system) för att hantera ansökningar.
+          Systemen läser CV:n och gör dem sökbara för rekryteraren.
+        </p>
+        <p>
+          I en enkät från Jobscan (2025) med 384 rekryterare uppgav nästan alla att de använder
+          filter i systemen, oftast på kompetenser, utbildning och jobbtitlar. I en rapport från
+          Harvard Business School och Accenture anser 88 procent av de tillfrågade arbetsgivarna
+          att kvalificerade kandidater sorteras bort för att de inte matchar de exakta kriterierna
+          i jobbannonsen.
+        </p>
+        <p>
+          Det betyder inte att CV:t kastas automatiskt, men att det riskerar att inte dyka upp när
+          rekryteraren söker. En tydlig struktur och rätt ord ökar chansen att CV:t hittas.
+        </p>
+        <div>
+          <p className="font-medium text-foreground">Källor</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5">
+            <li>
+              <a href="https://www.jobscan.co/state-of-the-job-search" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground">
+                Jobscan, State of the Job Search 2025
+              </a>{' '}
+              (Jobscan säljer verktyg för ATS-anpassning)
+            </li>
+            <li>
+              <a href="https://www.hbs.edu/managing-the-future-of-work/research/Pages/hidden-workers-untapped-talent.aspx" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground">
+                Harvard Business School och Accenture, Hidden Workers: Untapped Talent (2021)
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </details>
+  )
+}
 
 // Startvy innan första frågan: en rubrik och fyra förslag som en lista
 function WelcomeView({ firstName, disabled, onPick }: { firstName: string; disabled: boolean; onPick: (prompt: string) => void }) {
@@ -55,11 +110,12 @@ function WelcomeView({ firstName, disabled, onPick }: { firstName: string; disab
               className="w-full py-3.5 text-left hover:bg-muted/50 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <span className="block text-sm font-medium">{s.title}</span>
-              <span className="mt-0.5 block text-sm text-muted-foreground">{s.prompt}</span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{s.desc ?? s.prompt}</span>
             </button>
           </li>
         ))}
       </ul>
+      <AtsInfo />
     </div>
   )
 }
