@@ -8,6 +8,7 @@ import { MapPin, Globe, Calendar, Briefcase, AlertCircle, ArrowLeft } from 'luci
 import type { Metadata } from 'next'
 import { daysUntil } from '@/lib/utils'
 import { safeHttpUrl } from '@/lib/safe-url'
+import { ReportJob } from '@/components/report-job'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
@@ -185,6 +186,9 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           <Button size="lg" asChild>
             <Link href="/register">Skapa konto och ansök gratis</Link>
           </Button>
+        </div>
+        <div className="border-t pt-4">
+          <ReportJob jobId={job.id} />
         </div>
       </div>
     </div>

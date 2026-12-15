@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import { JobDetailClient } from '@/components/seeker/job-detail-client'
 import { JobViewTracker } from '@/components/job-view-tracker'
+import { ReportJob } from '@/components/report-job'
 import type { Metadata } from 'next'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -71,6 +72,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         userId={user.id}
         similarJobs={similarJobs}
       />
+      <div className="mx-auto mt-8 max-w-5xl border-t pt-4">
+        <ReportJob jobId={id} />
+      </div>
     </>
   )
 }
