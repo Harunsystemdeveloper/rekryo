@@ -8,6 +8,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { AI_ASSISTED_NOTE } from '@/lib/ai-label'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -119,7 +120,7 @@ export function InviteCandidateDialog({ seekerId, seekerName, jobs, trigger }: P
                   maxLength={2000}
                 />
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs text-muted-foreground">Läs igenom innan du skickar. Texten skickas som den står här.</p>
+                  <p className="text-xs text-muted-foreground">Läs igenom innan du skickar. Texten skickas som den står här, med raden &quot;{AI_ASSISTED_NOTE}&quot; sist, eftersom den började som ett förslag från AI:n.</p>
                   <button
                     type="button"
                     onClick={writeDraft}

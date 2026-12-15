@@ -1,5 +1,6 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { generateOutreachMessage } from '@/lib/ai/claude'
+import { AI_ASSISTED_NOTE } from '@/lib/ai-label'
 import { isVerifiedRecruiter, UNVERIFIED_RECRUITER_MESSAGE } from '@/lib/recruiter'
 import { logAiDecision } from '@/lib/ai/audit-log'
 import { NextResponse, after } from 'next/server'
@@ -86,8 +87,10 @@ export async function POST(req: Request) {
     }
   }
 
-  // Steg 2: skicka texten som rekryteraren har godkänt
-  const outreachText = finalMessage
+  // Steg 2: skicka texten som rekryteraren har godkänt. Texten började alltid som AI:ns
+  // förslag, så mottagaren får veta det (AI-förordningen art. 50, försiktig tolkning tills
+  // frågan är juridiskt bedömd).
+  const outreachText = `${finalMessage}\n\n${AI_ASSISTED_NOTE}`
   try {
     // Konversationer skapas bara av servern (0022). Samtycket till talangpoolen är
     // kontrollerat ovan, och recruiter_id är alltid den inloggade rekryteraren.
