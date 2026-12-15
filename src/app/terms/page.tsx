@@ -13,7 +13,7 @@ export default function TermsPage() {
       <main className="flex-1 mx-auto max-w-3xl px-4 py-16">
         <h1 className="text-3xl font-bold mb-6">Användarvillkor</h1>
         <div className="prose prose-sm dark:prose-invert max-w-none space-y-4">
-          <p className="text-muted-foreground">Senast uppdaterade: 2026-12-10</p>
+          <p className="text-muted-foreground">Senast uppdaterade: 2026-12-15</p>
 
           <h2 className="text-xl font-semibold mt-8">1. Om Rekryo och de här villkoren</h2>
           <p>
@@ -62,8 +62,10 @@ export default function TermsPage() {
           <h2 className="text-xl font-semibold mt-8">6. Regler för rekryterare</h2>
           <ul className="list-disc pl-6 space-y-2">
             <li>
-              Du ska företräda det företag du rekryterar för. Vi kan be om uppgifter som visar det,
-              och stänga av konton som bryter mot reglerna, utan förvarning.
+              Du ska företräda det företag du rekryterar för. Under betan granskar vi varje
+              rekryterarkonto innan annonser publiceras och talangpoolen öppnas. Vi kan be om
+              uppgifter som visar att du företräder företaget, och stänga av konton som bryter mot
+              reglerna, utan förvarning.
             </li>
             <li>Du får bara publicera annonser för tjänster som finns och som du har rätt att rekrytera till.</li>
             <li>

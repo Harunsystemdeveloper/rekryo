@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <main className="flex-1 mx-auto max-w-3xl px-4 py-16">
         <h1 className="text-3xl font-bold mb-6">Integritetspolicy</h1>
         <div className="prose prose-sm dark:prose-invert max-w-none space-y-4">
-          <p className="text-muted-foreground">Senast uppdaterad: 2026-12-10</p>
+          <p className="text-muted-foreground">Senast uppdaterad: 2026-12-15</p>
 
           <h2 className="text-xl font-semibold mt-8">1. Vem som ansvarar för dina uppgifter</h2>
           <p>
@@ -76,7 +76,7 @@ export default function PrivacyPage() {
             <li>
               <strong>Skydd mot missbruk:</strong> för att begränsa hur många anrop som görs sparar vi
               en räknare med din IP-adress (vid registrering och vissa anrop utan inloggning) eller
-              ditt användar-id. Räknarna raderas efter ett dygn, och direkt om du raderar kontot.
+              ditt användar-id. Räknarna raderas automatiskt inom tre dygn, och direkt om du raderar kontot.
             </li>
           </ul>
           <p>
@@ -134,10 +134,13 @@ export default function PrivacyPage() {
           </ul>
           <p>Vi säljer aldrig dina uppgifter och använder dem inte för reklam.</p>
           <p>
-            Rekryterare granskas inte manuellt innan de får publicera annonser eller se
-            talangpoolen. Vi kan inte garantera att varje annons är äkta. Om en rekryterare beter sig
-            konstigt, till exempel ber om pengar, kontouppgifter eller känsliga uppgifter, sök inte
-            jobbet och kontakta oss på adressen i punkt 1, så stänger vi av kontot.
+            Under betan granskar vi varje rekryterarkonto manuellt innan rekryteraren får publicera
+            annonser eller se talangpoolen. Granskningen minskar risken för falska annonser men kan
+            inte garantera att varje annons är äkta. Om en rekryterare beter sig konstigt, till
+            exempel ber om pengar, kontouppgifter eller känsliga uppgifter, sök inte jobbet och
+            använd Anmäl annonsen på annonssidan eller kontakta oss på adressen i punkt 1, så
+            stänger vi av kontot. En anmälan skickas till oss som mejl, med din e-postadress om du
+            är inloggad.
           </p>
 
           <h2 className="text-xl font-semibold mt-8">5. Talangpoolen</h2>
@@ -150,8 +153,8 @@ export default function PrivacyPage() {
             konversationen tills någon av er raderar sitt konto.
           </p>
           <p>
-            Talangpoolen visas för alla rekryterare med bekräftad e-postadress, oavsett bransch. De
-            granskas inte manuellt, så slå bara på valet om du är bekväm med det. De ser namn, rubrik,
+            Talangpoolen visas för alla rekryterare som vi har godkänt, oavsett bransch. Slå bara på
+            valet om du är bekväm med det. Rekryterarna ser namn, rubrik,
             ort, presentation, webbplats, kompetenser, erfarenhet, utbildning, språk och AI:ns
             sammanfattning av ditt CV. Själva CV-filen, ditt telefonnummer och din e-postadress visas
             aldrig där. Rekryterare kan skicka ett första meddelande till dig, och det kan vara skrivet
@@ -182,7 +185,7 @@ export default function PrivacyPage() {
                 längre.
               </li>
             )}
-            <li><strong>Vercel</strong> (amerikanskt företag) driftar webbplatsen på servrar i Dublin (EU) och hanterar därför tekniska uppgifter som IP-adress i sina loggar.</li>
+            <li><strong>Vercel</strong> (amerikanskt företag) driftar webbplatsen. Servern som hanterar dina uppgifter körs i Dublin (EU), medan sidornas statiska filer levereras från Vercels globala nätverk, från den server som ligger närmast dig. Vercel hanterar därför tekniska uppgifter som IP-adress i sina loggar.</li>
             <li><strong>Resend</strong> (amerikanskt företag) skickar mejl från tjänsten, till exempel bekräftelsemejl och notiser, från sin EU-region.</li>
           </ul>
           <p>
