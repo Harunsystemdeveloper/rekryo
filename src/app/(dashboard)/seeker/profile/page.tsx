@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { SeekerProfileClient } from '@/components/seeker/seeker-profile-client'
 import type { Metadata } from 'next'
+import { AI_PROCESSED_IN_EU } from '@/lib/ai/client'
 
 export const metadata: Metadata = { title: 'Min profil' }
 
@@ -17,5 +18,5 @@ export default async function SeekerProfilePage() {
 
   if (!profile) redirect('/onboarding')
 
-  return <SeekerProfileClient profile={profile} cvProfile={cvProfile} />
+  return <SeekerProfileClient profile={profile} cvProfile={cvProfile} aiProcessedInEu={AI_PROCESSED_IN_EU} />
 }

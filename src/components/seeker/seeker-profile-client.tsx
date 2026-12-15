@@ -30,7 +30,7 @@ const profileSchema = z.object({
   website: z.string().url().optional().or(z.literal('')),
 })
 
-export function SeekerProfileClient({ profile, cvProfile: initialCv }: { profile: Profile; cvProfile: CvProfile | null }) {
+export function SeekerProfileClient({ profile, cvProfile: initialCv, aiProcessedInEu }: { profile: Profile; cvProfile: CvProfile | null; aiProcessedInEu: boolean }) {
   const [saving, setSaving] = useState(false)
   const [cvProfile, setCvProfile] = useState(initialCv)
   const [skills, setSkills] = useState<string[]>(initialCv?.skills ?? [])
@@ -299,6 +299,14 @@ export function SeekerProfileClient({ profile, cvProfile: initialCv }: { profile
             Ta inte med personnummer, foto eller uppgifter om hälsa, religion, politik, fackligt
             medlemskap eller sexuell läggning. Sådant behövs inte för matchningen, och AI:n är
             instruerad att hoppa över det.
+          </p>
+          {/* GDPR art. 13: var texten behandlas, sagt där uppgiften samlas in */}
+          <p className="text-xs text-muted-foreground">
+            {aiProcessedInEu
+              ? 'Texten i CV:t analyseras av AI-modellen Claude via Amazon Bedrock på servrar i EU. '
+              : 'Texten i CV:t skickas till Anthropic i USA, som driver AI-modellen Claude, för analysen. '}
+            Uppgifterna används inte för att träna modeller.{' '}
+            <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">Läs mer i integritetspolicyn</a>
           </p>
           <input ref={cvInputRef} type="file" accept={CV_ACCEPT} className="hidden" onChange={uploadAndAnalyzeCv} />
           <div className="flex gap-2">
