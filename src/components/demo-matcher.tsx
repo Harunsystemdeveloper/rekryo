@@ -51,8 +51,8 @@ const STEPS = ['Tar fram jobbets krav', 'Jämför kompetenserna', 'Skriver motiv
 
 const copy = {
   seeker: {
-    jobSkillsLabel: 'Jobbets krav',
-    jobSkillsPlaceholder: 't.ex. Patientvård, Excel, Projektledning',
+    jobSkillsLabel: 'Jobbets krav (kompetenser i annonsen)',
+    jobSkillsPlaceholder: 't.ex. Bokföring, Excel, Fakturahantering',
     thirdLabel: 'Dina kompetenser',
     thirdPlaceholder: 't.ex. Kundservice, Redovisning, Omvårdnad',
     validationError: 'Skriv en jobbtitel och minst en av dina kompetenser.',
@@ -199,6 +199,17 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
     }
   }
 
+  // Fyller i fälten utan att räkna, så att man ser hur de ska se ut
+  function fillExample() {
+    const ex = examples[persona]
+    setJobTitle(ex.title)
+    setJobSkills(ex.job)
+    setCandidateSkills(ex.candidate)
+    setJobSkillInput('')
+    setCandidateSkillInput('')
+    setError('')
+  }
+
   function runExample() {
     const ex = examples[persona]
     setJobTitle(ex.title)
@@ -227,9 +238,9 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
                 value={jobTitle}
                 onChange={e => {
                   setJobTitle(e.target.value)
-                  // Förvalda krav gäller bara exakt det föreslagna jobbet; annars tar AI:n fram dem
+                  // Skriver man exakt ett föreslaget jobb fylls dess krav i, om man inte redan angett egna
                   const preset = exampleJobs.find(j => j.title.toLowerCase() === e.target.value.trim().toLowerCase())
-                  setJobSkills(preset ? preset.requirements : [])
+                  if (preset && jobSkills.length === 0) setJobSkills(preset.requirements)
                 }}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); runDemo() } }}
               />
@@ -264,21 +275,24 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
             </div>
           )}
 
-          {persona === 'recruiter' && (
-            <div className="space-y-1.5">
-              <label htmlFor={`demo-job-${persona}`} className="text-sm font-medium">{c.jobSkillsLabel}</label>
-              <Input
-                id={`demo-job-${persona}`}
-                aria-describedby={`demo-job-${persona}-hint`}
-                placeholder={c.jobSkillsPlaceholder}
-                value={jobSkillInput}
-                onChange={e => setJobSkillInput(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill(jobSkillInput, jobSkills, setJobSkills, setJobSkillInput) } }}
-              />
-              <p id={`demo-job-${persona}-hint`} className="text-xs text-muted-foreground">{ENTER_HINT}</p>
-              <SkillChips skills={jobSkills} tone="job" onRemove={s => setJobSkills(jobSkills.filter(x => x !== s))} />
-            </div>
-          )}
+          {/* Båda rollerna anger jobbets krav, så att det syns vad matchningen jämför mot */}
+          <div className="space-y-1.5">
+            <label htmlFor={`demo-job-${persona}`} className="text-sm font-medium">{c.jobSkillsLabel}</label>
+            <Input
+              id={`demo-job-${persona}`}
+              aria-describedby={`demo-job-${persona}-hint`}
+              placeholder={c.jobSkillsPlaceholder}
+              value={jobSkillInput}
+              onChange={e => setJobSkillInput(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill(jobSkillInput, jobSkills, setJobSkills, setJobSkillInput) } }}
+            />
+            <p id={`demo-job-${persona}-hint`} className="text-xs text-muted-foreground">
+              {persona === 'seeker'
+                ? 'Skriv kompetenserna som står i annonsen och tryck Enter efter varje. Lämnar du fältet tomt föreslår AI:n typiska krav för yrket.'
+                : ENTER_HINT}
+            </p>
+            <SkillChips skills={jobSkills} tone="job" onRemove={s => setJobSkills(jobSkills.filter(x => x !== s))} />
+          </div>
 
           <div className="space-y-1.5">
             <label htmlFor={`demo-cand-${persona}`} className="text-sm font-medium">{c.thirdLabel}</label>
@@ -301,6 +315,12 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
               ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />Analyserar</>
               : 'Beräkna matchningspoäng'}
           </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            Osäker på vad du ska skriva?{' '}
+            <button type="button" onClick={fillExample} className="rounded font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              Visa ett exempel
+            </button>
+          </p>
         </div>
       </div>
 

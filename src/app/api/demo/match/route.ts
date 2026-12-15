@@ -23,6 +23,47 @@ const resultSchema = z.object({
   verdict: z.string().max(400),
 })
 
+// Avstånd mellan två strängar i antal ändrade tecken, för att känna igen ett krav även när
+// AI:n stavat det lite annorlunda
+function editDistance(a: string, b: string): number {
+  const row = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0]
+    row[0] = i
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = row[j]
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1))
+      prev = tmp
+    }
+  }
+  return row[b.length]
+}
+
+// Användarens egna krav ska visas med användarens stavning, och varje krav i exakt en lista.
+// AI:ns svar mappas därför tillbaka till de angivna kraven; det som inte kan mappas räknas
+// som saknat.
+function reconcile(requirements: string[], matching: string[]) {
+  const norm = (x: string) => x.toLowerCase().trim()
+  const met = new Set<string>()
+  for (const item of matching) {
+    let best: string | null = null
+    let bestDist = Infinity
+    for (const r of requirements) {
+      const d = editDistance(norm(item), norm(r))
+      if (d < bestDist) { bestDist = d; best = r }
+    }
+    if (best && bestDist <= Math.max(2, Math.floor(best.length / 4))) met.add(best)
+  }
+  return {
+    matching: requirements.filter(r => met.has(r)),
+    missing: requirements.filter(r => !met.has(r)),
+  }
+}
+
+// Krav som AI:n tagit fram får bara innehålla latinska bokstäver (inklusive å, ä, ö, é osv.),
+// siffror och vanliga skiljetecken
+const LATIN = /^[\p{Script=Latin}\d\s.,&/()+#-]+$/u
+
 export async function POST(req: Request) {
   const ip = clientIp(req)
   // Per IP-adress, och en grupp på samma nätverk delar adress. Demon kräver ingen
@@ -56,11 +97,13 @@ Jobb: ${job_title}
 ${requirementsBlock}
 Kandidatens kompetenser: ${candidate_skills.join(', ')}
 
+"matching" och "missing" innehåller BARA jobbets krav, med kravets namn så som det står ovan. Varje krav står i exakt en av listorna. Kandidatens kompetenser som inte motsvarar något krav ska inte stå i någon av listorna, men får nämnas i verdict. Ett krav räknas som uppfyllt om kandidaten har samma eller en tydligt likvärdig kompetens.
+
 Svara ENDAST med giltig JSON:
 {
   "score": <0-100>,
-  "matching": ["kompetens som matchar"],
-  "missing": ["kompetens som saknas"],
+  "matching": ["jobbkrav som kandidaten uppfyller"],
+  "missing": ["jobbkrav som kandidaten saknar"],
   "verdict": "<En mening på svenska om matchningen>"
 }`,
       }],
@@ -68,7 +111,10 @@ Svara ENDAST med giltig JSON:
 
     const text = message.content[0].type === 'text' ? message.content[0].text : ''
     const result = resultSchema.parse(JSON.parse(text.replace(/```json\n?|\n?```/g, '').trim()))
-    return NextResponse.json({ ...result, inferred_requirements: inferRequirements })
+    const lists = inferRequirements
+      ? { matching: result.matching.filter(x => LATIN.test(x)), missing: result.missing.filter(x => LATIN.test(x)) }
+      : reconcile(job_skills, result.matching)
+    return NextResponse.json({ ...result, ...lists, inferred_requirements: inferRequirements })
   } catch {
     return NextResponse.json({ error: 'Analys misslyckades. Försök igen.' }, { status: 500 })
   }
