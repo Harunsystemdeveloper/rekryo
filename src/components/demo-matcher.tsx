@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Loader2, X, Check, AlertTriangle, ArrowRight, Circle } from 'lucide-react'
 import Link from 'next/link'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ScoreRing, matchLevel, matchLevelLabel, matchLevelText } from '@/components/match/score-ring'
 
 type Persona = 'seeker' | 'recruiter'
@@ -15,6 +14,9 @@ interface DemoResult {
   matching: string[]
   missing: string[]
   verdict: string
+  // Sant när kraven togs fram av AI:n i stället för att komma från ett förvalt jobb
+  inferred_requirements?: boolean
+  title?: string
 }
 
 // Exempeljobb med typiska krav — så jobbsökaren slipper gissa vad en annons "kräver",
@@ -45,7 +47,7 @@ const examples: Record<Persona, { title: string; job: string[]; candidate: strin
 const ENTER_HINT = 'Tryck Enter efter varje'
 
 // Stegen visas medan AI:n arbetar. De speglar vad prompten i /api/demo/match ber om.
-const STEPS = ['Läser jobbets krav', 'Jämför kompetenserna', 'Skriver motiveringen']
+const STEPS = ['Tar fram jobbets krav', 'Jämför kompetenserna', 'Skriver motiveringen']
 
 const copy = {
   seeker: {
@@ -53,7 +55,7 @@ const copy = {
     jobSkillsPlaceholder: 't.ex. Patientvård, Excel, Projektledning',
     thirdLabel: 'Dina kompetenser',
     thirdPlaceholder: 't.ex. Kundservice, Redovisning, Omvårdnad',
-    validationError: 'Fyll i jobbtitel, jobbets krav och dina kompetenser.',
+    validationError: 'Skriv en jobbtitel och minst en av dina kompetenser.',
     ctaText: 'Ladda upp ditt CV så matchas du mot alla aktiva jobb, med intervjufrågor och kompetensgap.',
     ctaButton: 'Skapa konto som jobbsökare',
     ctaHref: '/register?roll=jobbsokare',
@@ -164,7 +166,9 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
       }
     }
 
-    if (!title || finalJobSkills.length === 0 || finalCandidateSkills.length === 0) {
+    // Jobbsökaren anger inga krav: utan förvalt jobb tar AI:n fram typiska krav för yrket
+    const needsJobSkills = persona === 'recruiter'
+    if (!title.trim() || (needsJobSkills && finalJobSkills.length === 0) || finalCandidateSkills.length === 0) {
       setError(c.validationError)
       return
     }
@@ -182,12 +186,12 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
       const res = await fetch('/api/demo/match', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ job_title: title, job_skills: finalJobSkills, candidate_skills: finalCandidateSkills }),
+        body: JSON.stringify({ job_title: title.trim(), job_skills: finalJobSkills, candidate_skills: finalCandidateSkills }),
       })
       const data = await res.json()
       if (!res.ok) { setError(data.error ?? 'Något gick fel. Försök igen.'); return }
       setElapsed((performance.now() - started) / 1000)
-      setResult(data)
+      setResult({ ...data, title: title.trim() })
     } catch {
       setError('Kunde inte nå tjänsten. Kontrollera din anslutning.')
     } finally {
@@ -214,24 +218,39 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
         <div className="space-y-5">
           {persona === 'seeker' ? (
             <div className="space-y-1.5">
-              <label className="text-sm font-medium">Jobbtitel</label>
-              <Select
+              <label htmlFor="demo-title-seeker" className="text-sm font-medium">Jobbtitel</label>
+              <Input
+                id="demo-title-seeker"
+                aria-describedby="demo-title-seeker-hint"
+                placeholder="Skriv ett yrke, t.ex. Elektriker"
+                maxLength={100}
                 value={jobTitle}
-                onValueChange={(v) => {
-                  setJobTitle(v as string)
-                  const preset = exampleJobs.find(j => j.title === v)
-                  if (preset) setJobSkills(preset.requirements)
+                onChange={e => {
+                  setJobTitle(e.target.value)
+                  // Förvalda krav gäller bara exakt det föreslagna jobbet; annars tar AI:n fram dem
+                  const preset = exampleJobs.find(j => j.title.toLowerCase() === e.target.value.trim().toLowerCase())
+                  setJobSkills(preset ? preset.requirements : [])
                 }}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Välj ett jobb du är intresserad av" />
-                </SelectTrigger>
-                <SelectContent>
-                  {exampleJobs.map(j => (
-                    <SelectItem key={j.title} value={j.title}>{j.title}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); runDemo() } }}
+              />
+              <div id="demo-title-seeker-hint" className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="text-xs text-muted-foreground">Förslag:</span>
+                {exampleJobs.map(j => (
+                  <button
+                    key={j.title}
+                    type="button"
+                    onClick={() => { setJobTitle(j.title); setJobSkills(j.requirements) }}
+                    aria-pressed={jobTitle === j.title}
+                    className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      jobTitle === j.title
+                        ? 'border-foreground/30 bg-muted text-foreground'
+                        : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground'
+                    }`}
+                  >
+                    {j.title}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -245,15 +264,7 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
             </div>
           )}
 
-          {persona === 'seeker' ? (
-            // Som jobbsökare kommer kraven från det valda jobbet, så de visas bara som chips
-            jobSkills.length > 0 && (
-              <div className="space-y-1.5">
-                <p className="text-sm font-medium">{c.jobSkillsLabel}</p>
-                <SkillChips skills={jobSkills} tone="job" onRemove={s => setJobSkills(jobSkills.filter(x => x !== s))} />
-              </div>
-            )
-          ) : (
+          {persona === 'recruiter' && (
             <div className="space-y-1.5">
               <label htmlFor={`demo-job-${persona}`} className="text-sm font-medium">{c.jobSkillsLabel}</label>
               <Input
@@ -333,6 +344,12 @@ export function DemoMatcher({ persona = 'seeker' }: { persona?: Persona }) {
                 )}
               </div>
             </div>
+
+            {result.inferred_requirements && result.matching.length + result.missing.length > 0 && (
+              <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
+                Kraven nedan är typiska för {result.title ? `"${result.title}"` : 'yrket'} enligt AI:n, inte från en riktig annons.
+              </p>
+            )}
 
             <blockquote className="mt-6 border-l-2 border-border pl-4">
               <p className="mb-1 text-xs font-medium text-foreground">Varför denna poäng</p>
