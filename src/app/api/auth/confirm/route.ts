@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse, after, type NextRequest } from 'next/server'
 import { sendWelcomeEmail } from '@/lib/email'
+import { alertNewRecruiter } from '@/lib/operator-alerts'
 
 // Mål för länken i bekräftelsemejlet från /api/auth/register. verifyOtp bekräftar
 // e-postadressen och sätter sessionscookies, så användaren hamnar inloggad i onboardingen.
@@ -33,6 +34,11 @@ export async function GET(request: NextRequest) {
       })
     } catch (err) {
       console.error('[confirm] welcome email error:', err)
+    }
+    // Först när e-posten är bekräftad: annars kunde vem som helst fylla inkorgen med
+    // registreringar på adresser som aldrig bekräftas
+    if (type === 'signup' && meta?.user_type === 'recruiter') {
+      await alertNewRecruiter(data.user!.id, email).catch(err => console.error('[confirm] operator alert failed:', err))
     }
   })
 

@@ -14,6 +14,7 @@
 //       BASE_URL=http://localhost:3000 npm run test:e2e
 
 import fs from 'node:fs'
+import { createHmac } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 
 for (const line of fs.readFileSync('.env.local', 'utf8').split(/\r?\n/)) {
@@ -198,13 +199,21 @@ async function main() {
       jobId = data?.id
     }
     ok(jobId, 'annonsens id saknas')
-    const { data: job } = await admin.from('jobs').select('status').eq('id', jobId).single()
-    ok(job.status === 'active', `annonsen publicerades inte direkt: ${job.status}`)
+    // Manuellt godkännande (sedan 2026-12-15): annonsen väntar tills rekryteraren är godkänd
+    const { data: pending } = await admin.from('jobs').select('status').eq('id', jobId).single()
+    ok(pending.status === 'paused', `annonsen publicerades utan godkännande: ${pending.status}`)
     const { data: rp } = await admin.from('profiles').select('recruiter_verified').eq('id', u.recruiter.id).single()
-    ok(rp.recruiter_verified === true, 'rekryteraren godkändes inte automatiskt')
+    ok(rp.recruiter_verified === false, 'rekryteraren godkändes utan granskning')
     const { data: sp } = await admin.from('profiles').select('recruiter_verified').eq('id', u.seeker.id).single()
     ok(sp.recruiter_verified !== true, 'jobbsökaren markerades som godkänd rekryterare')
-    log('rekryteraren godkändes automatiskt och annonsen publicerades direkt')
+    // Godkänn via granskningsroutens signerade länk, samma signatur som src/lib/admin-link.ts
+    const exp = String(Date.now() + 60_000)
+    const sig = createHmac('sha256', process.env.ADMIN_LINK_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY).update(`recruiter-review:${u.recruiter.id}:${exp}`).digest('base64url')
+    const approve = await fetch(`${BASE}/api/admin/recruiters`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ id: u.recruiter.id, exp, sig, action: 'approve' }) })
+    ok(approve.status === 303, `godkännandet misslyckades: ${approve.status}`)
+    const { data: job } = await admin.from('jobs').select('status').eq('id', jobId).single()
+    ok(job.status === 'active', `annonsen publicerades inte efter godkännandet: ${job.status}`)
+    log('annonsen väntade på godkännande och publicerades när rekryteraren godkändes')
     await page('recruiter', '/recruiter/jobs')
   })
 

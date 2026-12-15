@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { normalizeSkills } from '@/lib/ai/skill-ontology'
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
+import { alertNewJob } from '@/lib/operator-alerts'
 import { dbError } from '@/lib/api-errors'
 import { z } from 'zod'
 
@@ -53,5 +54,7 @@ export async function POST(req: Request) {
     .single()
 
   if (error) return dbError('jobs/create', error, 400)
+  // Du får ett mejl om varje ny annons, så att en falsk annons kan stoppas tidigt
+  after(() => alertNewJob(job).catch(err => console.error('[jobs/create] operator alert failed:', err)))
   return NextResponse.json({ job })
 }

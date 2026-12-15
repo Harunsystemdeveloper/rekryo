@@ -28,10 +28,12 @@ Senast uppdaterat: 2026-12-10. I prioritetsordning.
 12. **Åldersintervall i stället för födelseår** för rättviseanalysen: minskar uppgifterna men
     kräver att befintliga värden konverteras.
 
-12b. **Manuell kontroll av rekryterare före öppen lansering?** Sedan 2026-12-10 godkänns rekryterare
-    automatiskt. Stäng av en rekryterare som missbrukar tjänsten med
-    `update public.profiles set recruiter_verified = false where id = (select id from auth.users where email = '...');`
-    och pausa hens annonser.
+12b. ~~**Manuell kontroll av rekryterare före öppen lansering?**~~ Beslutat 2026-12-15: manuellt
+    godkännande. När en ny rekryterare har bekräftat sin e-post får `OPERATOR_ALERT_EMAIL`
+    (annars kontaktadressen) ett mejl med en signerad länk till `/admin/rekryterare/[id]`, där
+    rekryteraren godkänns eller får godkännandet indraget. Varje ny annons och varje anmäld
+    annons ger också ett mejl. Länkarna gäller i 30 dagar; sätt `ADMIN_LINK_SECRET` i Vercel för
+    en egen nyckel (annars används servicenyckeln). Testat i `tests/security/recruiter-approval.test.mjs`.
 
 ## Juridisk bedömning
 

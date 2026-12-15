@@ -1,5 +1,5 @@
 import { Resend } from 'resend'
-import { EMAIL_FROM, SITE_URL } from '@/lib/site'
+import { EMAIL_FROM, PRIVACY_EMAIL, SITE_URL } from '@/lib/site'
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
@@ -165,8 +165,8 @@ export async function sendWelcomeEmail({
       <div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#111">
         <h2 style="margin-bottom:8px">Välkommen, ${esc(name)}! 🎉</h2>
         <p>Ditt konto är nu aktivt. ${isSeeker
-          ? 'Du kan nu ladda upp ditt CV och börja matcha mot hundratals jobb med hjälp av AI.'
-          : 'Du kan nu publicera jobbannonser och låta AI rangordna kandidaterna åt dig.'
+          ? 'Du kan nu ladda upp ditt CV och börja matcha mot jobb med hjälp av AI.'
+          : 'Under betan granskar vi varje nytt rekryterarkonto innan annonser publiceras, för att skydda kandidaterna mot falska annonser. Du kan redan nu fylla i företagsprofilen och skriva annonser; de publiceras när kontot är godkänt, och då får du ett mejl.'
         }</p>
         <p>
           <a href="${dashboardUrl}"
@@ -260,6 +260,56 @@ export async function sendJobAlertEmail({
           <a href="${BASE_URL}/seeker/preferences" style="color:#555">Ändra bevakningen</a> ·
           <a href="${unsubscribePage}" style="color:#555">Avsluta bevakningen</a>
         </p>
+      </div>
+    `,
+  })
+}
+
+// Notiser till den som driver Rekryo, t.ex. när en ny rekryterare behöver granskas.
+// Adressen kan sättas med OPERATOR_ALERT_EMAIL; annars används kontaktadressen.
+export async function sendOperatorAlert({
+  subject,
+  lines,
+  link,
+  linkLabel,
+}: {
+  subject: string
+  lines: string[]
+  link?: string
+  linkLabel?: string
+}): Promise<boolean> {
+  const to = process.env.OPERATOR_ALERT_EMAIL ?? PRIVACY_EMAIL
+  return send({
+    from: FROM,
+    to,
+    subject: `[Rekryo] ${subject}`,
+    html: `
+      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#111">
+        ${lines.map(l => `<p style="margin:0 0 8px">${esc(l)}</p>`).join('')}
+        ${link ? `<p style="margin-top:16px"><a href="${link}" style="display:inline-block;background:#6d28d9;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">${esc(linkLabel ?? 'Öppna')}</a></p>` : ''}
+        <p style="color:#666;font-size:13px">Länken är personlig och gäller i 30 dagar. Vidarebefordra den inte.</p>
+      </div>
+    `,
+  })
+}
+
+export async function sendRecruiterApprovedEmail({ email, name }: { email: string; name: string }) {
+  await send({
+    from: FROM,
+    to: email,
+    subject: 'Ditt rekryterarkonto är godkänt',
+    html: `
+      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#111">
+        <h2 style="margin-bottom:8px">Ditt konto är godkänt</h2>
+        <p>Hej ${esc(name)},</p>
+        <p>Ditt rekryterarkonto på Rekryo är nu godkänt. Annonser du har sparat är publicerade, och du kan söka i talangpoolen.</p>
+        <p>
+          <a href="${BASE_URL}/recruiter/jobs"
+             style="display:inline-block;background:#6d28d9;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">
+            Gå till dina annonser
+          </a>
+        </p>
+        <p style="color:#666;font-size:13px">Rekryo · AI-driven jobbmatchning för den svenska arbetsmarknaden</p>
       </div>
     `,
   })

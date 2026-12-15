@@ -1,9 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { z } from 'zod'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 import { sendVerificationEmail } from '@/lib/email'
 import { SITE_URL } from '@/lib/site'
+import { alertNewRecruiter } from '@/lib/operator-alerts'
 
 const schema = z.object({
   email: z.string().email('Ogiltig e-postadress'),
@@ -58,7 +59,8 @@ export async function POST(req: Request) {
       email_confirm: true,
       user_metadata: { user_type, full_name, terms_accepted_at },
     })
-    if (created?.user) await supabaseAdmin.from('profiles').update({ recruiter_verified: user_type === 'recruiter' }).eq('id', created.user.id)
+    // Kontot är bekräftat direkt i det här läget, så notisen om ny rekryterare skickas här
+    if (created?.user && user_type === 'recruiter') after(() => alertNewRecruiter(created.user.id, email).catch(err => console.error('[register] operator alert failed:', err)))
     if (error) {
       const exists = error.code === 'email_exists' || error.code === 'user_already_exists'
       return NextResponse.json({ error: exists ? 'Det finns redan ett konto med den adressen.' : 'Kunde inte skapa kontot.' }, { status: exists ? 409 : 500 })
@@ -115,10 +117,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Kunde inte skapa kontot. Försök igen.' }, { status: 500 })
   }
 
-  // Rekryterare godkänns direkt, utan manuell kontroll: annonser publiceras och talangpoolen
-  // öppnas så snart e-posten är bekräftad. Kontrollerna i databasen (0028, 0029) finns kvar,
-  // så att godkännandet kan dras in för en rekryterare som missbrukar tjänsten.
-  await supabaseAdmin.from('profiles').update({ recruiter_verified: user_type === 'recruiter' }).eq('id', data.user.id)
+  // Rekryterare godkänns manuellt (sedan 2026-12-15). Kolumnen är false från början; den sätts
+  // ändå uttryckligen, så att en registrering aldrig kan ärva ett tidigare godkännande.
+  // Tills kontot är godkänt sparas annonser som pausade (0029) och talangpoolen är stängd (0028).
+  await supabaseAdmin.from('profiles').update({ recruiter_verified: false }).eq('id', data.user.id)
 
   const link = `${BASE_URL}/api/auth/confirm?token_hash=${data.properties.hashed_token}&type=signup`
   const sent = await sendVerificationEmail({ email, link })

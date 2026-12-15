@@ -56,8 +56,10 @@ export async function proxy(request: NextRequest) {
   const isApi = pathname.startsWith('/api/')
   // Export och radering ska gå att nå även för den som avbryter onboardingen (GDPR art. 15, 17)
   const isPrivacySettings = pathname === '/settings/privacy'
+  // Granskningssidan för den som driver Rekryo nås via en signerad länk, oavsett inloggning
+  const isAdminReview = pathname.startsWith('/admin/')
 
-  if (profile && !profile.onboarding_complete && pathname !== '/onboarding' && !isStaticMarketingPage && !isApi && !isPrivacySettings) {
+  if (profile && !profile.onboarding_complete && pathname !== '/onboarding' && !isStaticMarketingPage && !isApi && !isPrivacySettings && !isAdminReview) {
     return NextResponse.redirect(new URL('/onboarding', request.url))
   }
 
