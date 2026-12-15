@@ -7,6 +7,7 @@ import { DemoMatcher } from '@/components/demo-matcher'
 import { ScrollReveal } from '@/components/scroll-reveal'
 import { MatchCardMockup } from '@/components/landing/match-card-mockup'
 import { SectionHeader } from '@/components/landing/section-header'
+import { WhyCards } from '@/components/landing/why-cards'
 import { DualViewMockup } from '@/components/landing/dual-view-mockup'
 import { TrustSection } from '@/components/landing/trust-section'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
@@ -129,38 +130,9 @@ export default function HomePage() {
       {/* ── Paradoxen: samma problem sett från två håll ── */}
       <section id="problemet" className="scroll-mt-20 px-6 pt-10 pb-6 lg:pt-12 lg:pb-6">
         <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
-          <SectionHeader
-            eyebrow="Varför vi bygger Rekryo"
-            title="Den som söker jobb och den som anställer missar ofta varandra"
-            description="Det har blivit svårare att få fäste på arbetsmarknaden efter examen. Samtidigt säger arbetsgivare att de inte hittar rätt kompetens. Båda sidor letar, men hittar inte fram till varandra."
-          />
-
-          {/* Siffrorna kommer från SCB:s registerstatistik så som Realtid återger den
-              (9 september 2026). Inga egna exempel eller uppskattningar. */}
-          <ScrollReveal className="mb-10 max-w-5xl">
-            <div className="grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-16">
-              <p className="text-pretty text-lg leading-[1.6] text-foreground">
-                Andelen nyutexaminerade som får fäste på arbetsmarknaden har sjunkit sedan 2022, både
-                för högskolan och yrkeshögskolan.
-              </p>
-              <p className="text-pretty text-lg leading-[1.6] text-body">
-                Tolv månader efter examen syns en tydlig nedgång för dem som tog examen 2023 och 2024,
-                inom alla inriktningar utom hälso- och sjukvård. På yrkeshögskolan är tappet störst
-                inom data och it.
-              </p>
-            </div>
-            <p className="mt-6 text-sm text-muted-foreground">
-              Källa: SCB, registerbaserad statistik, via{' '}
-              <a
-                href="https://www.realtid.se/karriar-ledarskap/nyutexaminerade-har-svart-att-fa-jobb-varden-trotsar-trenden/"
-                className="underline underline-offset-4 hover:text-foreground"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Realtid, 9 september 2026
-              </a>
-            </p>
-          </ScrollReveal>
+          <div className="mb-14 lg:mb-16">
+            <WhyCards />
+          </div>
 
           <ScrollReveal className="mb-8">
             <ParadoxStats />
