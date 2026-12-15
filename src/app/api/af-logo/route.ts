@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { rateLimit, clientIp } from '@/lib/rate-limit'
 
 // Arbetsgivarnas logotyper från Arbetsförmedlingen hämtas via vår server, så att besökarens
 // IP-adress inte skickas till Arbetsförmedlingen (integritetspolicyn lovar att inga
@@ -12,6 +13,10 @@ export async function GET(req: Request) {
   const src = new URL(req.url).searchParams.get('src') ?? ''
   if (!src.startsWith(ALLOWED_PREFIX) || src.includes('..')) {
     return new NextResponse(null, { status: 400 })
+  }
+  // En jobblista visar ett tjugotal loggor; gränsen stoppar bara den som använder routen som proxy
+  if (!(await rateLimit(`af-logo:${clientIp(req)}`, 300, 60 * 60 * 1000))) {
+    return new NextResponse(null, { status: 429 })
   }
 
   try {

@@ -64,12 +64,20 @@ function reconcile(requirements: string[], matching: string[]) {
 // siffror och vanliga skiljetecken
 const LATIN = /^[\p{Script=Latin}\d\s.,&/()+#-]+$/u
 
+// Kan ändras med DEMO_DAILY_CAP i Vercel
+const DEMO_DAILY_CAP = Number(process.env.DEMO_DAILY_CAP) || 500
+
 export async function POST(req: Request) {
   const ip = clientIp(req)
   // Per IP-adress, och en grupp på samma nätverk delar adress. Demon kräver ingen
   // inloggning, så gränsen skyddar också mot att någon kör upp AI-kostnaden.
   if (!(await rateLimit(`demo:${ip}`, 30, 60 * 60 * 1000))) {
     return NextResponse.json({ error: 'För många försök. Prova igen om en timme.' }, { status: 429 })
+  }
+  // Totalt tak per dygn för alla besökare tillsammans. Gränsen per IP räcker inte mot den som
+  // byter adress; taket sätter en övre gräns för vad demon kan kosta.
+  if (!(await rateLimit('demo:global', DEMO_DAILY_CAP, 24 * 60 * 60 * 1000))) {
+    return NextResponse.json({ error: 'Demon är tillfälligt överbelastad. Skapa ett gratis konto, eller prova igen i morgon.' }, { status: 429 })
   }
 
   const parsed = schema.safeParse(await req.json().catch(() => null))
