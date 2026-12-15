@@ -21,7 +21,7 @@ import { createClient } from '@/lib/supabase/client'
 import { NotificationsBell } from '@/components/notifications-bell'
 import { Logo } from '@/components/logo'
 import type { Profile } from '@/types/database'
-import { clearPersonalLocalData } from '@/lib/local-data'
+import { clearPersonalLocalData, claimLocalData } from '@/lib/local-data'
 
 export function Navbar() {
   const { theme, setTheme } = useTheme()
@@ -38,6 +38,7 @@ export function Navbar() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
+      claimLocalData(user.id)
       setUserId(user.id)
       const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single()
       if (data) setProfile(data)
