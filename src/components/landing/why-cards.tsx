@@ -154,7 +154,7 @@ export function WhyCards() {
 
   return (
     // Höjden avgör hur långt man scrollar per kort
-    <div ref={outer} style={{ height: `${n * 85}svh` }} className="relative">
+    <div ref={outer} style={{ height: `${n * 68}svh` }} className="relative">
       <div className="sticky top-16 flex h-[calc(100svh-4rem)] flex-col justify-center">
         <div className="mx-auto w-full max-w-3xl">
           <p className="mb-6 text-sm text-muted-foreground">Varför vi bygger Rekryo</p>

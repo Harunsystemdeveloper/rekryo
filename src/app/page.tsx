@@ -128,9 +128,9 @@ export default function HomePage() {
       </section>
 
       {/* ── Paradoxen: samma problem sett från två håll ── */}
-      <section id="problemet" className="scroll-mt-20 px-6 pt-10 pb-6 lg:pt-12 lg:pb-6">
+      <section id="problemet" className="scroll-mt-20 px-6 pt-8 pb-6 lg:pt-10 lg:pb-6">
         <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
-          <div className="mb-14 lg:mb-16">
+          <div className="mb-8 lg:mb-10">
             <WhyCards />
           </div>
 
@@ -218,7 +218,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Övergång från problem till lösning: samma matchning sedd från båda håll ── */}
-      <section className="px-6 pt-6 pb-10 lg:pt-6 lg:pb-12">
+      <section className="px-6 pt-4 pb-8 lg:pt-6 lg:pb-10">
         <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
           <ScrollReveal>
             <SectionHeader
@@ -233,27 +233,24 @@ export default function HomePage() {
       </section>
 
       {/* ── Så fungerar det: tre steg i en numrerad lista ── */}
-      <section className="px-6 py-10 lg:py-12">
+      <section className="px-6 py-8 lg:py-10">
         <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
-          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <SectionHeader title="Så kommer du igång" description="Räkna med ungefär fem minuter, det mesta av tiden går åt till att hitta CV:t." />
-            </div>
-            <ol className="border-t border-border">
-              {steps.map(s => (
-                <li key={s.step} className="grid gap-2 border-b border-border py-6 sm:grid-cols-[3rem_11rem_1fr] sm:gap-6">
-                  <span className="font-mono text-sm text-muted-foreground">0{s.step}</span>
-                  <h3 className="font-semibold">{s.title}</h3>
-                  <p className="text-[15px] leading-relaxed text-body">{s.desc}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <SectionHeader title="Så kommer du igång" description="Räkna med ungefär fem minuter, det mesta av tiden går åt till att hitta CV:t." />
+          {/* Stegen bredvid varandra på desktop, under varandra på mobil */}
+          <ol className="grid border-t border-border md:grid-cols-3 md:gap-x-8">
+            {steps.map(s => (
+              <li key={s.step} className="border-b border-border py-5 md:border-b-0 md:pb-0 md:pt-5">
+                <span className="font-mono text-sm text-muted-foreground">0{s.step}</span>
+                <h3 className="mt-2 font-semibold">{s.title}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-body">{s.desc}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
       {/* ── Live Demo ── */}
-      <section id="demo" className="section-alt relative scroll-mt-20 overflow-hidden px-6 py-10 lg:py-12">
+      <section id="demo" className="section-alt relative scroll-mt-20 overflow-hidden px-6 py-8 lg:py-10">
         <div className="relative mx-auto max-w-6xl 2xl:max-w-7xl">
           <ScrollReveal>
             <SectionHeader
@@ -277,31 +274,28 @@ export default function HomePage() {
       </section>
 
       {/* ── Features ── */}
-      <section className="px-6 py-10 lg:py-12">
+      <section className="px-6 py-8 lg:py-10">
         <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
-          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <SectionHeader
-                title="Vad Rekryo gör"
-                description="Från första CV:t till intervjun, med samma tanke hela vägen: du ska alltid kunna se varför."
-              />
-            </div>
-            <ul className="grid gap-x-10 sm:grid-cols-2">
-              {features.map((f, i) => (
-                <li key={f.title} className="border-t border-border py-6">
-                  <ScrollReveal delay={(i % 2) * 80}>
-                    <h3 className="mb-2 text-base font-semibold">{f.title}</h3>
-                    <p className="text-[15px] leading-[1.65] text-body">{f.description}</p>
-                  </ScrollReveal>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <SectionHeader
+            title="Vad Rekryo gör"
+            description="Från första CV:t till intervjun, med samma tanke hela vägen: du ska alltid kunna se varför."
+          />
+          {/* Sex funktioner: tre kolumner på desktop fyller bredden, två på surfplatta */}
+          <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((f, i) => (
+              <li key={f.title} className="border-t border-border py-5">
+                <ScrollReveal delay={(i % 3) * 80}>
+                  <h3 className="mb-1.5 text-base font-semibold">{f.title}</h3>
+                  <p className="text-[15px] leading-[1.65] text-body">{f.description}</p>
+                </ScrollReveal>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* ── Två perspektiv: samma designspråk, var sin produktvy ── */}
-      <section className="px-6 py-10 lg:py-12">
+      <section className="px-6 py-8 lg:py-10">
         <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
           <SectionHeader
             title="Om du söker jobb, och om du anställer"
@@ -361,13 +355,11 @@ export default function HomePage() {
       <TrustSection />
 
       {/* ── FAQ ── */}
-      <section className="px-6 py-10 lg:py-12">
+      <section className="px-6 py-8 lg:py-10">
         <div className="mx-auto max-w-6xl 2xl:max-w-7xl">
-          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <SectionHeader title="Vanliga frågor" />
-          </div>
-          <Accordion className="border-y border-border">
+          <SectionHeader title="Vanliga frågor" />
+          {/* Smalare än sidan: långa svar blir svårlästa i full bredd */}
+          <Accordion className="max-w-3xl border-y border-border">
             {[
               {
                 id: 'faq-1',
@@ -414,13 +406,12 @@ export default function HomePage() {
               </AccordionItem>
             ))}
           </Accordion>
-          </div>
         </div>
       </section>
 
       {/* ── Avslutning: samma två ingångar som heron ── */}
-      <section className="px-6 py-10 lg:py-12">
-        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl gap-8 border-t border-border pt-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+      <section className="px-6 py-8 lg:py-10">
+        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl gap-8 border-t border-border pt-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <h2 className="max-w-xl text-3xl font-medium tracking-[-0.02em] sm:text-[2.125rem]">
             Gratis under betan. Börja med ett CV eller en annons.
           </h2>
