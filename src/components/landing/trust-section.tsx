@@ -24,7 +24,7 @@ const pillars = [
   },
   {
     title: 'Namn skickas inte till AI:n vid matchning',
-    text: 'Vid matchning får modellen kompetenser och erfarenhet, aldrig namnet, så att kön eller ursprung inte påverkar poängen.',
+    text: 'Vid matchning får modellen kompetenser och erfarenhet, aldrig namnet. Det minskar risken att namnet, och det som kan utläsas av det, påverkar poängen.',
     tag: 'Biashantering',
   },
   {
