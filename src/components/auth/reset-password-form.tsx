@@ -34,7 +34,11 @@ export function ResetPasswordForm() {
     const supabase = createClient()
     const { error } = await supabase.auth.updateUser({ password: data.password })
     if (error) {
-      toast.error('Kunde inte uppdatera lösenord', { description: error.message })
+      // Skyddet mot läckta lösenord i Supabase svarar med koden weak_password
+      const description = error.code === 'weak_password'
+        ? 'Lösenordet finns i kända dataläckor eller är för lätt att gissa. Välj ett annat lösenord.'
+        : error.message
+      toast.error('Kunde inte uppdatera lösenord', { description })
       setLoading(false)
       return
     }

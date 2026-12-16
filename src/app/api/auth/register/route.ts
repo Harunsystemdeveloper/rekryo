@@ -17,6 +17,11 @@ const schema = z.object({
 
 const BASE_URL = SITE_URL
 
+// Supabase nekar lösenord som finns i kända läckor (skyddet mot läckta lösenord). Att försöka
+// igen hjälper inte, så användaren får veta varför.
+const WEAK_PASSWORD = { error: 'Lösenordet finns i kända dataläckor eller är för lätt att gissa. Välj ett annat lösenord.' }
+const isWeakPassword = (error: { code?: string } | null | undefined) => error?.code === 'weak_password'
+
 // Samma svar oavsett om adressen redan har ett konto, så att routen inte kan användas
 // för att ta reda på vilka e-postadresser som är registrerade.
 const SENT = { message: 'Om adressen inte redan är registrerad har vi skickat en bekräftelselänk.' }
@@ -61,6 +66,7 @@ export async function POST(req: Request) {
     })
     // Kontot är bekräftat direkt i det här läget, så notisen om ny rekryterare skickas här
     if (created?.user && user_type === 'recruiter') after(() => alertNewRecruiter(created.user.id, email).catch(err => console.error('[register] operator alert failed:', err)))
+    if (isWeakPassword(error)) return NextResponse.json(WEAK_PASSWORD, { status: 400 })
     if (error) {
       const exists = error.code === 'email_exists' || error.code === 'user_already_exists'
       return NextResponse.json({ error: exists ? 'Det finns redan ett konto med den adressen.' : 'Kunde inte skapa kontot.' }, { status: exists ? 409 : 500 })
@@ -84,6 +90,7 @@ export async function POST(req: Request) {
     // Bekräftade konton får inget mejl. Svaret är detsamma, så att ingen kan ta reda på
     // vilka adresser som har konto.
     if (error.code === 'email_exists' || error.code === 'user_already_exists') return NextResponse.json(SENT)
+    if (isWeakPassword(error)) return NextResponse.json(WEAK_PASSWORD, { status: 400 })
     console.error('[register] generateLink failed:', error.message)
     return NextResponse.json({ error: 'Kunde inte skapa kontot. Försök igen.' }, { status: 500 })
   }
@@ -101,6 +108,7 @@ export async function POST(req: Request) {
       password,
       user_metadata: { user_type, full_name, terms_accepted_at },
     })
+    if (isWeakPassword(updateError)) return NextResponse.json(WEAK_PASSWORD, { status: 400 })
     if (updateError) {
       console.error('[register] update of unconfirmed account failed:', updateError.message)
       return NextResponse.json({ error: 'Kunde inte skapa kontot. Försök igen.' }, { status: 500 })
