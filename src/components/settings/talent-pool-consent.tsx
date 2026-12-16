@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, Users, Eye, EyeOff } from 'lucide-react'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 
@@ -33,7 +35,9 @@ export function TalentPoolConsentCheckbox({
             <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Frivilligt · av som standard</span>
           </span>
           <span className="mt-1 block text-xs text-muted-foreground">
-            Du kan ändra dig när som helst under Inställningar → Integritet & GDPR.
+            Att synas ökar dina chanser att bli kontaktad av rekryterare som söker någon med din
+            bakgrund. Du kan stänga av det när som helst, på din profil eller under Inställningar →
+            Integritet & GDPR.
           </span>
         </span>
       </label>
@@ -69,6 +73,88 @@ export function TalentPoolConsentCheckbox({
   )
 }
 
+// Visar tydligt om jobbsökaren syns i talangpoolen. Fördelen beskrivs sakligt, men valet är
+// fritt: ingen förbockning och inga upprepade påminnelser (GDPR art. 4.11 och 7).
+export function TalentPoolStatusNote({ visible }: { visible: boolean }) {
+  return visible ? (
+    <div className="flex items-start gap-2.5 rounded-xl border border-mint/40 bg-mint/[0.07] p-3.5 text-sm">
+      <Eye className="mt-0.5 h-4 w-4 shrink-0 text-mint-foreground" aria-hidden />
+      <p>
+        <strong className="font-medium">Du syns i talangpoolen.</strong>{' '}
+        <span className="text-muted-foreground">Det ökar dina chanser att bli kontaktad av rekryterare som söker någon med din bakgrund. Du kan stänga av det när som helst.</span>
+      </p>
+    </div>
+  ) : (
+    <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted/40 p-3.5 text-sm">
+      <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      <p>
+        <strong className="font-medium">Du syns inte i talangpoolen.</strong>{' '}
+        <span className="text-muted-foreground">Rekryterare kan inte hitta dig. Bara de som har annonsen du själv söker ser din ansökan.</span>
+      </p>
+    </div>
+  )
+}
+
+async function saveVisibility(visible: boolean): Promise<{ visible: boolean; consent_at: string | null } | null> {
+  const res = await fetch('/api/talent-pool/visibility', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visible }),
+  })
+  if (!res.ok) return null
+  return res.json()
+}
+
+// Rad på profilsidan. Att stänga av går med ett klick (återkallelsen ska vara minst lika
+// enkel som samtycket, art. 7.3). Att slå på leder till inställningarna, där all information
+// om vad rekryterare ser visas innan samtycket ges.
+export function TalentPoolProfileRow({ initialVisible }: { initialVisible: boolean }) {
+  const [visible, setVisible] = useState(initialVisible)
+  const [saving, setSaving] = useState(false)
+
+  async function turnOff() {
+    setSaving(true)
+    const data = await saveVisibility(false)
+    setSaving(false)
+    if (!data) { toast.error('Kunde inte spara ditt val'); return }
+    setVisible(data.visible)
+    toast.success('Du syns inte längre i talangpoolen')
+  }
+
+  return (
+    <div className={`flex flex-col gap-3 rounded-xl border p-4 text-sm sm:flex-row sm:items-center ${visible ? 'border-mint/40 bg-mint/[0.07]' : 'border-border bg-muted/40'}`}>
+      <div className="flex flex-1 items-start gap-2.5">
+        {visible
+          ? <Eye className="mt-0.5 h-4 w-4 shrink-0 text-mint-foreground" aria-hidden />
+          : <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
+        <p>
+          {visible ? (
+            <>
+              <strong className="font-medium">Du syns i talangpoolen.</strong>{' '}
+              <span className="text-muted-foreground">Det ökar dina chanser att bli kontaktad av rekryterare.</span>
+            </>
+          ) : (
+            <>
+              <strong className="font-medium">Du syns inte i talangpoolen.</strong>{' '}
+              <span className="text-muted-foreground">Att synas ökar dina chanser att bli kontaktad av rekryterare som söker någon med din bakgrund.</span>
+            </>
+          )}
+        </p>
+      </div>
+      {visible ? (
+        <Button variant="outline" size="sm" className="shrink-0" onClick={turnOff} disabled={saving}>
+          {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+          Stäng av
+        </Button>
+      ) : (
+        <Button asChild variant="outline" size="sm" className="shrink-0">
+          <Link href="/settings/privacy#talangpool">Läs mer och slå på</Link>
+        </Button>
+      )}
+    </div>
+  )
+}
+
 export function TalentPoolConsentCard() {
   const [userType, setUserType] = useState<'job_seeker' | 'recruiter' | null>(null)
   const [loading, setLoading] = useState(true)
@@ -99,14 +185,9 @@ export function TalentPoolConsentCard() {
 
   async function update(next: boolean) {
     setSaving(true)
-    const res = await fetch('/api/talent-pool/visibility', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visible: next }),
-    })
-    const data = await res.json()
+    const data = await saveVisibility(next)
     setSaving(false)
-    if (!res.ok) { toast.error('Kunde inte spara ditt val'); return }
+    if (!data) { toast.error('Kunde inte spara ditt val'); return }
     setVisible(data.visible)
     setConsentAt(data.consent_at)
     toast.success(next ? 'Du syns nu i talangpoolen' : 'Du är inte längre synlig i talangpoolen')
@@ -124,6 +205,7 @@ export function TalentPoolConsentCard() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
+        <TalentPoolStatusNote visible={visible} />
         <TalentPoolConsentCheckbox checked={visible} onChange={update} disabled={saving} />
         {visible && consentAt && (
           <p className="text-xs text-muted-foreground">

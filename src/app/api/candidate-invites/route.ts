@@ -131,7 +131,7 @@ export async function POST(req: Request) {
       user_id: seeker_id,
       type: 'message',
       title: 'Ett företag har skrivit till dig',
-      body: `${company?.company_name ?? 'En rekryterare'} har skickat dig ett meddelande om tjänsten "${job.title}".`,
+      body: `${company?.company_name ?? 'En rekryterare'} har skickat dig ett meddelande om tjänsten "${job.title}". Du fick det för att du syns i talangpoolen. Du kan stänga av det på din profil eller under Inställningar.`,
       href: '/messages',
     })
 

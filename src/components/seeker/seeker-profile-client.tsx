@@ -21,6 +21,7 @@ import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { checkCvUpload, checkImageUpload, CV_ACCEPT, IMAGE_ACCEPT } from '@/lib/uploads'
 import type { Profile, CvProfile } from '@/types/database'
+import { TalentPoolProfileRow } from '@/components/settings/talent-pool-consent'
 
 const profileSchema = z.object({
   full_name: z.string().min(2),
@@ -179,6 +180,8 @@ export function SeekerProfileClient({ profile, cvProfile: initialCv, aiProcessed
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <h1 className="text-2xl font-bold">Min profil</h1>
+
+      <TalentPoolProfileRow initialVisible={initialCv?.talent_pool_visible ?? false} />
 
       {/* Avatar */}
       <Card>
