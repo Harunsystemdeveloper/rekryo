@@ -131,6 +131,13 @@ export function MessagesClient({
       setMessages(prev => prev.map(m => m.id === tmpId ? (inserted as Message) : m))
       supabase.from('conversations').update({ last_message_at: new Date().toISOString() }).eq('id', activeConv)
 
+      // Mottagaren får en notis, och ett mejl om hen inte redan har olästa meddelanden här
+      fetch('/api/messages/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message_id: (inserted as Message).id }),
+      }).catch(() => {})
+
       // Steg 8: spåra "svarat" om detta är en kandidat som svarar på en inbjudan.
       if (currentUser.user_type === 'job_seeker') {
         fetch('/api/candidate-invites/track', {

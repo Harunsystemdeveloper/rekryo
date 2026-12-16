@@ -195,7 +195,7 @@ export async function sendNewMessageEmail({
     subject: `Nytt meddelande från ${senderName}`,
     html: `
       <div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#111">
-        <h2 style="margin-bottom:8px">Nytt meddelande 💬</h2>
+        <h2 style="margin-bottom:8px">Nytt meddelande</h2>
         <p>Hej ${esc(recipientName)},</p>
         <p><strong>${esc(senderName)}</strong> har skickat dig ett meddelande på Rekryo.</p>
         <p>

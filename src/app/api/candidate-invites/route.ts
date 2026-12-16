@@ -7,6 +7,7 @@ import { NextResponse, after } from 'next/server'
 import { dbError } from '@/lib/api-errors'
 import { z } from 'zod'
 import { rateLimit } from '@/lib/rate-limit'
+import { sendNewMessageEmail } from '@/lib/email'
 
 // Två steg: utan message skriver AI:n ett förslag som returneras utan att skickas. Med
 // message skickas exakt den texten, som rekryteraren har läst och kan ha ändrat. Samma
@@ -133,6 +134,21 @@ export async function POST(req: Request) {
       title: 'Ett företag har skrivit till dig',
       body: `${company?.company_name ?? 'En rekryterare'} har skickat dig ett meddelande om tjänsten "${job.title}". Du fick det för att du syns i talangpoolen. Du kan stänga av det på din profil eller under Inställningar.`,
       href: '/messages',
+    })
+
+    // Mejl så att kandidaten märker meddelandet även utan att logga in
+    after(async () => {
+      try {
+        const { data: auth } = await admin.auth.admin.getUserById(seeker_id)
+        if (!auth?.user?.email) return
+        await sendNewMessageEmail({
+          recipientEmail: auth.user.email,
+          recipientName: seekerProfile?.full_name?.trim().split(/\s+/)[0] || 'där',
+          senderName: company?.company_name ?? profile?.full_name ?? 'En rekryterare',
+        })
+      } catch (err) {
+        console.error('[candidate-invites] email error:', err)
+      }
     })
 
     return NextResponse.json({ invite, message: outreachText })
